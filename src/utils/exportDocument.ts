@@ -259,6 +259,7 @@ export async function buildWordDocumentHtml(
     const instructionsHtml =
       data.generalInstructions.length > 0
         ? `
+          <div style="border-top:0.6pt solid #777777; height:0; margin:7pt 0 8pt 0; font-size:0; line-height:0;">&nbsp;</div>
           <div style="font-family:'Times New Roman', serif; font-size:12pt; margin-bottom:12pt;">
             <div style="font-weight:bold; margin-bottom:3pt;">PETUNJUK:</div>
             <ol style="margin:0; padding-left:20pt;">
