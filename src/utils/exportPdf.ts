@@ -1,4 +1,4 @@
-import { PaperSize, ExamData } from '../types/exam';
+import { PaperSize } from '../types/exam';
 
 declare global {
   interface Window {
@@ -50,9 +50,19 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     background: '#ffffff',
     zIndex: '-1',
   });
+  clone.style.border = '0';
+  clone.style.outline = '0';
+  clone.style.boxShadow = 'none';
   clone.querySelectorAll<HTMLElement>('*').forEach((node) => {
     node.style.boxShadow = 'none';
     node.style.outline = 'none';
+  });
+  // Remove gray table/cell borders from the exported PDF, but preserve
+  // the intentional divider rules used in the school letterhead.
+  clone.querySelectorAll<HTMLElement>('table, table *, .exam-paper-sheet').forEach((node) => {
+    node.style.border = '0';
+    node.style.outline = '0';
+    node.style.boxShadow = 'none';
   });
   document.body.appendChild(clone);
   try {
