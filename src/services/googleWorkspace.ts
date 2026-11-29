@@ -207,7 +207,7 @@ function serializeQuestionsToRows(data: ExamData): string[][] {
     'Font_Pertanyaan',
     'Ukuran_Font_Pertanyaan',
     'HTML_Pertanyaan',
-    'Kelas',
+    'Kelas', 'HTML_Opsi_Alif', 'HTML_Opsi_Ba', 'HTML_Opsi_Jim', 'HTML_Opsi_Dal',
   ];
 
   const rows = data.questions.map((q) => {
@@ -232,6 +232,7 @@ function serializeQuestionsToRows(data: ExamData): string[][] {
       String(q.promptFontSize || 20),
       q.promptHtml || '',
       String(q.gradeLevel || 3),
+      q.options?.find(o=>o.key==='أ')?.html || '', q.options?.find(o=>o.key==='ب')?.html || '', q.options?.find(o=>o.key==='ج')?.html || '', q.options?.find(o=>o.key==='د')?.html || '',
     ];
   });
 
@@ -344,7 +345,7 @@ export async function syncExamDataToSpreadsheet(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ranges: [`${QUESTIONS_SHEET_TITLE}!A1:R1000`, `${CONFIG_SHEET_TITLE}!A1:B100`],
+        ranges: [`${QUESTIONS_SHEET_TITLE}!A1:V1000`, `${CONFIG_SHEET_TITLE}!A1:B100`],
       }),
     }
   );
@@ -396,7 +397,7 @@ export async function loadExamDataFromSpreadsheet(
     throw new Error('Spreadsheet tidak memiliki lembar kerja (sheet) yang dapat dibaca.');
   }
 
-  const ranges = [encodeURIComponent(`${questionsTab}!A1:R1000`)];
+  const ranges = [encodeURIComponent(`${questionsTab}!A1:V1000`)];
   const hasConfigTab = sheetTitles.includes(CONFIG_SHEET_TITLE);
   if (hasConfigTab) {
     ranges.push(encodeURIComponent(`${CONFIG_SHEET_TITLE}!A1:B100`));
@@ -456,6 +457,7 @@ export async function loadExamDataFromSpreadsheet(
         promptFontSize: Number(row[15]) === 12 ? 12 : 20,
         promptHtml: row[16] ? String(row[16]) : undefined,
         gradeLevel: ([3, 4, 5, 6].includes(Number(row[17])) ? Number(row[17]) : 3) as 3 | 4 | 5 | 6,
+        options: options?.map((o, i) => ({...o, html: row[18+i] || undefined})),
       };
     });
 
