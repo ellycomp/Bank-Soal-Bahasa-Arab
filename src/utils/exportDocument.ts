@@ -276,6 +276,7 @@ export async function buildWordDocumentHtml(
     // A. Pilihan Ganda
     if (pgQuestions.length > 0) {
       bodyContent += `
+        <div style="border-top:0.75pt solid #777777; height:0; margin:10pt 0 8pt 0; font-size:0; line-height:0;"></div>
         <div style="font-family:'Times New Roman', serif; font-size:12pt; margin-top:10pt; margin-bottom:6pt;">
           <div><strong>${escapeHtml(data.sections.pilihan_ganda.label)} ${escapeHtml(data.sections.pilihan_ganda.title)}</strong> <span style="font-size:10.5pt; color:#444;">(${pgQuestions.length} soal &times; ${data.scores.pilihan_ganda} poin = ${pgSubtotal} poin)</span></div>
           <div style="font-style:italic;">${escapeHtml(data.sections.pilihan_ganda.instruction)}</div>
