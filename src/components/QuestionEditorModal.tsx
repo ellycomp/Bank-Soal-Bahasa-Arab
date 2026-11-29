@@ -12,6 +12,36 @@ interface QuestionEditorModalProps {
   onSave: (question: Omit<Question, 'id' | 'order'>, existingId?: string) => void;
 }
 
+const cleanPromptHtml = (html: string): string => {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const walk = (node: ParentNode) => {
+    Array.from(node.childNodes).forEach((child) => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const el = child as HTMLElement;
+        if (el.tagName !== 'SPAN' && el.tagName !== 'BR') {
+          el.replaceWith(...Array.from(el.childNodes));
+          return;
+        }
+        if (el.tagName === 'SPAN') {
+          const family = el.style.fontFamily.includes('Times New Roman') ? 'Times New Roman' :
+            el.style.fontFamily.includes('Traditional Arabic') ? 'Traditional Arabic' : '';
+          const size = el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '20pt' ? '20pt' : '';
+          Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
+          if (family) el.style.fontFamily = family;
+          if (size) el.style.fontSize = size;
+        } else {
+          Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
+        }
+        walk(el);
+      } else if (child.nodeType !== Node.TEXT_NODE) {
+        child.parentNode?.removeChild(child);
+      }
+    });
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+};
+
 const DEFAULT_OPTIONS: QuestionOption[] = [
   { key: 'أ', text: '' },
   { key: 'ب', text: '' },
@@ -204,7 +234,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         type,
         topic: topic.trim() || 'Umum',
         promptArabic: promptArabic.trim(),
-        promptHtml: promptHtml || undefined,
+        promptHtml: promptHtml ? cleanPromptHtml(promptHtml) : undefined,
         promptFontFamily,
         promptFontSize,
         promptNoteLatin: promptNoteLatin.trim() || undefined,
