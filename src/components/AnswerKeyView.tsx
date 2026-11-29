@@ -113,8 +113,8 @@ export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
 
           {/* Rekapitulasi Bobot Skor */}
           <section className="mb-6 font-latin-exam">
-            <h2 className="text-[12pt] font-bold mb-2">Rekapitulasi Pembagian Soal dan Skor</h2>
-            <table className="w-full border-collapse border border-neutral-400 text-[11.5pt]">
+            <h2 className="text-[11pt] font-bold mb-2">Rekapitulasi Pembagian Soal dan Skor</h2>
+            <table className="w-full border-collapse border border-neutral-400 text-[11pt]">
               <thead>
                 <tr className="bg-neutral-100">
                   <th className="border border-neutral-400 px-3 py-1.5 text-left">Jenis Soal</th>
@@ -186,13 +186,13 @@ export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
           {/* A. Kunci Pilihan Ganda */}
           {pgQuestions.length > 0 && (
             <section className="mb-6">
-              <h2 className="font-latin-exam text-[12pt] font-bold mb-2">
+              <h2 className="font-latin-exam text-[11pt] font-bold mb-2">
                 {data.sections.pilihan_ganda.label} Kunci Jawaban {data.sections.pilihan_ganda.title}{' '}
                 ({data.scores.pilihan_ganda} poin / soal)
               </h2>
               <table className="w-full border-collapse border border-neutral-400">
                 <thead>
-                  <tr className="bg-neutral-100 font-latin-exam text-[11.5pt]">
+                  <tr className="bg-neutral-100 font-latin-exam text-[11pt]">
                     <th className="border border-neutral-400 px-2.5 py-1.5 w-[10%] text-center">No</th>
                     <th className="border border-neutral-400 px-2.5 py-1.5 w-[10%] text-center">Kunci</th>
                     <th className="border border-neutral-400 px-3 py-1.5 w-[35%] text-right">
@@ -236,13 +236,13 @@ export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
           {/* B. Kunci Isian Singkat */}
           {isianQuestions.length > 0 && (
             <section className="mb-6">
-              <h2 className="font-latin-exam text-[12pt] font-bold mb-2">
+              <h2 className="font-latin-exam text-[11pt] font-bold mb-2">
                 {data.sections.isian_singkat.label} Kunci Jawaban {data.sections.isian_singkat.title}{' '}
                 ({data.scores.isian_singkat} poin / soal)
               </h2>
               <table className="w-full border-collapse border border-neutral-400">
                 <thead>
-                  <tr className="bg-neutral-100 font-latin-exam text-[11.5pt]">
+                  <tr className="bg-neutral-100 font-latin-exam text-[11pt]">
                     <th className="border border-neutral-400 px-2.5 py-1.5 w-[10%] text-center">No</th>
                     <th className="border border-neutral-400 px-3 py-1.5 w-[42%] text-right">
                       Jawaban Tepat (Arab)
@@ -287,7 +287,7 @@ export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
           {/* C. Kunci Essay */}
           {essayQuestions.length > 0 && (
             <section className="mb-4">
-              <h2 className="font-latin-exam text-[12pt] font-bold mb-2">
+              <h2 className="font-latin-exam text-[11pt] font-bold mb-2">
                 {data.sections.essay.label} Kunci Jawaban {data.sections.essay.title} (
                 {data.scores.essay} poin / soal)
               </h2>
