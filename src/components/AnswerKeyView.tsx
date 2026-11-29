@@ -90,7 +90,7 @@ export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            Unduh PDF / Cetak ({data.paperSize})
+            Unduh PDF ({data.paperSize})
           </button>
         </div>
       </div>
