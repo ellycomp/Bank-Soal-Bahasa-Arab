@@ -7,8 +7,8 @@ import { ExamHeaderKop } from './ExamHeaderKop';
 
 /** Keep Latin words and numbers in mixed Arabic questions at the required Latin type size. */
 const renderMixedScriptText = (value: string): React.ReactNode =>
-  value.split(/([\\p{Script=Latin}\\p{Number}]+(?:[ \\t]+[\\p{Script=Latin}\\p{Number}]+)*)/gu).map((part, index) =>
-    /[\\p{Script=Latin}\\p{Number}]/u.test(part)
+  value.split(/([\p{Script=Latin}\p{Number}]+(?:[ \t]+[\p{Script=Latin}\p{Number}]+)*)/gu).map((part, index) =>
+    /[\p{Script=Latin}\p{Number}]/u.test(part)
       ? <span key={index} className="font-latin-body" dir="ltr">{part}</span>
       : part
   );
