@@ -243,14 +243,14 @@ export default function App() {
     setIsQuickSaving(true);
     try {
       const saved = await saveExamToGoogleDrive(googleAccessToken, examData, {
-        format: 'word',
+        format: 'pdf',
         includeAnswerKey: showInlineAnswerKey,
         answerKeyOnly: false,
       });
       setQuickSaveModalOpen(false);
       showGlobalNotice(
         'success',
-        `File "${saved.name}" tersimpan di Google Drive (folder Bank Soal Bahasa Arab).`
+        `File PDF "${saved.name}" tersimpan di Google Drive (folder Bank Soal Bahasa Arab).`
       );
     } catch (err) {
       setQuickSaveModalOpen(false);
@@ -419,14 +419,14 @@ export default function App() {
       {/* Mandatory Confirmation Dialog for Quick Google Drive Upload */}
       <ConfirmActionModal
         isOpen={quickSaveModalOpen}
-        title="Simpan Naskah Soal ke Google Drive?"
-        description="File naskah soal berbahasa Arab dalam format Microsoft Word (.doc) akan disimpan ke folder Google Drive Anda."
+        title="Simpan Naskah Soal PDF ke Google Drive?"
+        description="File naskah soal akan disimpan dalam format PDF ke folder Google Drive Anda."
         details={[
           `Ukuran kertas: ${examData.paperSize === 'F4' ? 'F4 / Folio (215 × 330 mm)' : 'A4 (210 × 297 mm)'}`,
           `Konten: ${showInlineAnswerKey ? 'Naskah Soal + Kunci Jawaban' : 'Naskah Soal'}`,
           `Tata letak PG: ${examData.mcOptionLayout === 'single_row' ? '1 Baris (أ ب ج د)' : 'Bersusun 2 (أ·ج / ب·د)'}`,
         ]}
-        confirmLabel="Simpan ke Drive"
+        confirmLabel="Simpan PDF ke Drive"
         isBusy={isQuickSaving}
         onCancel={() => setQuickSaveModalOpen(false)}
         onConfirm={() => void handleConfirmQuickSaveDrive()}
