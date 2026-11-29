@@ -69,22 +69,17 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
   const totalPoints = pgSubtotal + isianSubtotal + essaySubtotal;
 
   const renderSectionHeader = (
-    type: 'pilihan_ganda' | 'isian_singkat' | 'essay',
-    count: number,
-    unitScore: number,
-    subtotal: number
+    type: 'pilihan_ganda' | 'isian_singkat' | 'essay'
   ) => {
     const sec = data.sections[type];
     return (
       <div className="font-latin-exam mb-3 mt-5 first:mt-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[11pt] font-bold text-black">
-            {sec.label} {sec.title}
-          </h2>
-          <span className="text-[11pt] text-neutral-700 whitespace-nowrap">
-            ({count} soal × {unitScore} poin = {subtotal} poin)
-          </span>
-        </div>
+        {type === 'pilihan_ganda' && (
+          <div className="exam-section-rule mb-2" aria-hidden="true" />
+        )}
+        <h2 className="text-[11pt] font-bold text-black">
+          {sec.label} {sec.title}
+        </h2>
         <p className="italic text-[11pt] text-black mt-0.5">{sec.instruction}</p>
       </div>
     );
@@ -239,12 +234,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           {/* ================= BAGIAN A: PILIHAN GANDA ================= */}
           {pgQuestions.length > 0 && (
             <section className="mb-6">
-              {renderSectionHeader(
-                'pilihan_ganda',
-                pgQuestions.length,
-                data.scores.pilihan_ganda,
-                pgSubtotal
-              )}
+              {renderSectionHeader('pilihan_ganda')}
 
               <div dir="rtl" className="space-y-4">
                 {pgQuestions.map((q: Question, idx: number) => {
@@ -332,12 +322,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           {/* ================= BAGIAN B: ISIAN SINGKAT ================= */}
           {isianQuestions.length > 0 && (
             <section className="mb-6">
-              {renderSectionHeader(
-                'isian_singkat',
-                isianQuestions.length,
-                data.scores.isian_singkat,
-                isianSubtotal
-              )}
+              {renderSectionHeader('isian_singkat')}
 
               <div dir="rtl" className="space-y-4">
                 {isianQuestions.map((q: Question, idx: number) => (
@@ -388,12 +373,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           {/* ================= BAGIAN C: ESSAY (URAIAN) ================= */}
           {essayQuestions.length > 0 && (
             <section className="mb-8">
-              {renderSectionHeader(
-                'essay',
-                essayQuestions.length,
-                data.scores.essay,
-                essaySubtotal
-              )}
+              {renderSectionHeader('essay')}
 
               <div dir="rtl" className="space-y-5">
                 {essayQuestions.map((q: Question, idx: number) => (
