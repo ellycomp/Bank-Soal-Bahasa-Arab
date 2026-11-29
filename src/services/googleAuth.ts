@@ -2,6 +2,8 @@ import { initializeApp, getApps } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  browserLocalPersistence,
+  setPersistence,
   onAuthStateChanged,
   signInWithPopup,
   User,
@@ -28,7 +30,7 @@ const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 WORKSPACE_SCOPES.forEach((scope) => provider.addScope(scope));
-provider.setCustomParameters({ prompt: 'consent', login_hint: 'arsipadmn.qudwah@gmail.com' });
+provider.setCustomParameters({ login_hint: 'arsipadm.qudwah@gmail.com' });
 
 // In-memory access token cache ONLY (never stored in localStorage/sessionStorage)
 let isSigningIn = false;
@@ -59,6 +61,8 @@ export const signInWithGoogleWorkspace = async (): Promise<{
 }> => {
   try {
     isSigningIn = true;
+    // Keep the selected Google account signed in across browser restarts.
+    await setPersistence(auth, browserLocalPersistence);
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
