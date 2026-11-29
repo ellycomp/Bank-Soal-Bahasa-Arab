@@ -107,8 +107,9 @@
 
 /* Double-line official school header rule matching screenshot */
 .kop-double-rule {
-  border-top: 4px solid #595959;
-  height: 4px;
+  border-top: 2.5pt solid #595959;
+  border-bottom: 1pt solid #595959;
+  height: 4pt;
   width: 100%;
 }
 
