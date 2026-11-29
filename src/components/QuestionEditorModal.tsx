@@ -130,6 +130,16 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     setFocusedField({ kind: 'prompt' });
   }, [isOpen, editingQuestion, defaultType]);
 
+  useEffect(() => {
+    if (!isOpen || !editingQuestion) return;
+    requestAnimationFrame(() => {
+      editingQuestion.options?.forEach(opt => {
+        const editor = optionEditorRefs.current[opt.key];
+        if (editor) editor.innerHTML = opt.html || opt.text || '';
+      });
+    });
+  }, [isOpen, editingQuestion]);
+
   if (!isOpen) return null;
 
   const activeOptions = options.slice(0, optionCount);
