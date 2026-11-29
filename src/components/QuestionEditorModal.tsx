@@ -132,6 +132,22 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const rememberOptionRange = () => {
+      const sel = window.getSelection();
+      const key = activeOptionKey.current;
+      const editor = key ? optionEditorRefs.current[key] : null;
+      if (!sel || !sel.rangeCount || sel.isCollapsed || !editor) return;
+      const range = sel.getRangeAt(0);
+      if (editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
+        optionSelections.current[key!] = range.cloneRange();
+      }
+    };
+    document.addEventListener('selectionchange', rememberOptionRange);
+    return () => document.removeEventListener('selectionchange', rememberOptionRange);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     setErrorMessage('');
     if (editingQuestion) {
       setType(editingQuestion.type);
@@ -272,21 +288,6 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     }
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const rememberOptionRange = () => {
-      const sel = window.getSelection();
-      const key = activeOptionKey.current;
-      const editor = key ? optionEditorRefs.current[key] : null;
-      if (!sel || !sel.rangeCount || sel.isCollapsed || !editor) return;
-      const range = sel.getRangeAt(0);
-      if (editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
-        optionSelections.current[key!] = range.cloneRange();
-      }
-    };
-    document.addEventListener('selectionchange', rememberOptionRange);
-    return () => document.removeEventListener('selectionchange', rememberOptionRange);
-  }, [isOpen]);
 
 
   const applyPromptFormat = (font: string, size: 12 | 20) => {
