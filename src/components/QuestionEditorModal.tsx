@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
-import { Question, QuestionOption, QuestionType, ScoreConfig } from '../types/exam';
+import { GradeLevel, Question, QuestionOption, QuestionType, ScoreConfig } from '../types/exam';
 import { ARABIC_QUICK_SYMBOLS, OPTION_KEYS } from '../utils/arabic';
 
 interface QuestionEditorModalProps {
@@ -65,6 +65,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 }) => {
   const [type, setType] = useState<QuestionType>(defaultType);
   const [topic, setTopic] = useState('');
+  const [gradeLevel, setGradeLevel] = useState<GradeLevel>(3);
   const [promptArabic, setPromptArabic] = useState('');
   const [promptFontFamily, setPromptFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
   const [promptFontSize, setPromptFontSize] = useState<12 | 20>(20);
@@ -89,6 +90,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     if (editingQuestion) {
       setType(editingQuestion.type);
       setTopic(editingQuestion.topic);
+      setGradeLevel(editingQuestion.gradeLevel || 3);
       setPromptArabic(editingQuestion.promptArabic);
       setPromptHtml(editingQuestion.promptHtml || '');
       if (promptEditableRef.current) promptEditableRef.current.innerHTML = editingQuestion.promptHtml || editingQuestion.promptArabic;
@@ -259,6 +261,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       {
         type,
         topic: topic.trim() || 'Umum',
+        gradeLevel,
         promptArabic: promptArabic.trim(),
         promptHtml: promptHtml ? cleanPromptHtml(promptHtml) : undefined,
         promptFontFamily,
@@ -393,6 +396,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="mb-4 max-w-xs">
+            <label className="block text-xs font-semibold text-[#2A3D35] mb-1">Klasifikasi Kelas Soal</label>
+            <select value={gradeLevel} onChange={(e) => setGradeLevel(Number(e.target.value) as GradeLevel)} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md bg-white">
+              <option value={3}>Kelas 3</option><option value={4}>Kelas 4</option><option value={5}>Kelas 5</option><option value={6}>Kelas 6</option>
+            </select>
+            <p className="text-[11px] text-[#718078] mt-1">Soal akan tersimpan dalam bank soal sesuai kelas yang dipilih.</p>
           </div>
 
           {/* Arabic Question Prompt */}
