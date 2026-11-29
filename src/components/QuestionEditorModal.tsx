@@ -488,6 +488,31 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               contentEditable
               suppressContentEditableWarning
               onInput={(e) => { const el=e.currentTarget; setPromptHtml(el.innerHTML); setPromptArabic(el.innerText); }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || e.shiftKey) return;
+                e.preventDefault();
+                const editor = e.currentTarget;
+                const selection = window.getSelection();
+                if (!selection || !selection.rangeCount) return;
+                const range = selection.getRangeAt(0);
+                if (!editor.contains(range.commonAncestorContainer)) return;
+                range.deleteContents();
+                const br = document.createElement('br');
+                range.insertNode(br);
+                const next = document.createRange();
+                next.setStartAfter(br);
+                next.collapse(true);
+                // A zero-width character keeps the caret on the new line in contenteditable.
+                const spacer = document.createTextNode('\u200B');
+                next.insertNode(spacer);
+                next.setStartAfter(spacer);
+                next.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(next);
+                setPromptHtml(editor.innerHTML);
+                setPromptArabic(editor.innerText.replace(/\u200B/g, '\n'));
+                promptSelection.current = next.cloneRange();
+              }}
               onMouseUp={rememberPromptSelection}
               onKeyUp={rememberPromptSelection}
               onFocus={() => setFocusedField({ kind: 'prompt' })}
