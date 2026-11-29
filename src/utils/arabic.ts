@@ -109,6 +109,7 @@ export const ARABIC_QUICK_SYMBOLS: Array<{ label: string; char: string; name: st
   { label: 'ـً', char: '\u064B', name: 'Fathatain' },
   { label: 'ـٍ', char: '\u064D', name: 'Kasratain' },
   { label: 'ـٌ', char: '\u064C', name: 'Dhammatain' },
+  { label: 'ـٰ', char: '\u0670', name: 'Alif Khanjariyah (dibaca 2 harakat)' },
   { label: 'أ', char: 'أ', name: 'Alif Hamzah Atas' },
   { label: 'إ', char: 'إ', name: 'Alif Hamzah Bawah' },
   { label: 'ة', char: 'ة', name: 'Ta Marbutah' },
