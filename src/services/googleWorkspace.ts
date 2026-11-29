@@ -206,6 +206,7 @@ function serializeQuestionsToRows(data: ExamData): string[][] {
     'Urutan',
     'Font_Pertanyaan',
     'Ukuran_Font_Pertanyaan',
+    'HTML_Pertanyaan',
   ];
 
   const rows = data.questions.map((q) => {
@@ -228,6 +229,7 @@ function serializeQuestionsToRows(data: ExamData): string[][] {
       String(q.order),
       q.promptFontFamily || 'Traditional Arabic',
       String(q.promptFontSize || 20),
+      q.promptHtml || '',
     ];
   });
 
@@ -339,7 +341,7 @@ export async function syncExamDataToSpreadsheet(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ranges: [`${QUESTIONS_SHEET_TITLE}!A1:P1000`, `${CONFIG_SHEET_TITLE}!A1:B100`],
+        ranges: [`${QUESTIONS_SHEET_TITLE}!A1:Q1000`, `${CONFIG_SHEET_TITLE}!A1:B100`],
       }),
     }
   );
@@ -449,6 +451,7 @@ export async function loadExamDataFromSpreadsheet(
         order: Number(row[13]) || idx + 1,
         promptFontFamily: row[14] === 'Times New Roman' ? 'Times New Roman' : 'Traditional Arabic',
         promptFontSize: Number(row[15]) === 12 ? 12 : 20,
+        promptHtml: row[16] ? String(row[16]) : undefined,
       };
     });
 
