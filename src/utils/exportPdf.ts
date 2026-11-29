@@ -127,12 +127,10 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
     const pageHeight = isF4 ? 330 : 297;
-    // Safe print margins: 10 mm top/bottom, with the sheet's own
-    // horizontal padding retained. Keep each question together where possible.
-    const marginTopMm = 10;
-    const marginBottomMm = 10;
-    const usableHeightMm = pageHeight - marginTopMm - marginBottomMm;
-    const maxContentPixels = Math.round(canvas.width * usableHeightMm / pageWidth);
+    // The paper sheet itself now carries the requested page margins:
+    // top 10 mm, bottom 20 mm, left/right 12.5 mm. Do not add a second
+    // outer margin in the PDF, or the printed margins would be doubled.
+    const maxContentPixels = Math.round(canvas.width * pageHeight / pageWidth);
     const pixelScale = canvas.width / clone.scrollWidth;
     const questionTops = Array.from(clone.querySelectorAll<HTMLElement>('.exam-question-item'))
       .map((node) => Math.max(0, Math.round((node.getBoundingClientRect().top - clone.getBoundingClientRect().top) * pixelScale)))
@@ -168,7 +166,7 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       if (page > 0) pdf.addPage([pageWidth, pageHeight], 'portrait');
       const image = slice.toDataURL('image/jpeg', 0.96);
       const imageHeightMm = slice.height * pageWidth / canvas.width;
-      pdf.addImage(image, 'JPEG', 0, marginTopMm, pageWidth, Math.min(imageHeightMm, usableHeightMm), undefined, 'FAST');
+      pdf.addImage(image, 'JPEG', 0, 0, pageWidth, Math.min(imageHeightMm, pageHeight), undefined, 'FAST');
     });
     return pdf.output('blob');
   } finally {
