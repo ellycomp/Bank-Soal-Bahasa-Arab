@@ -159,3 +159,14 @@
     page-break-inside: avoid;
   }
 }
+
+
+/* Latin text and Western numerals inside Arabic exam questions */
+.font-latin-body {
+  font-family: 'Times New Roman', Times, serif !important;
+  font-size: 11pt !important;
+  line-height: 1.4 !important;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: normal;
+}
