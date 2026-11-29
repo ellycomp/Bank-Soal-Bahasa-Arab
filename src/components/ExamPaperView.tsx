@@ -5,11 +5,26 @@ import { formatArabicQuestionNumber, orderOptionsForLayout } from '../utils/arab
 import { ExamHeaderKop } from './ExamHeaderKop';
 
 
-/** Keep Latin words and numbers in mixed Arabic questions at the required Latin type size. */
+/** Split mixed Arabic/Latin text so Latin characters get an explicit font in PDF output. */
 const renderMixedScriptText = (value: string): React.ReactNode =>
-  value.split(/([\p{Script=Latin}\p{Number}]+(?:[ \t]+[\p{Script=Latin}\p{Number}]+)*)/gu).map((part, index) =>
-    /[\p{Script=Latin}\p{Number}]/u.test(part)
-      ? <span key={index} className="font-latin-body" dir="ltr">{part}</span>
+  value.split(/([A-Za-z0-9]+(?:[ \\t]+[A-Za-z0-9]+)*)/g).map((part, index) =>
+    /^[A-Za-z0-9]/.test(part)
+      ? (
+        <span
+          key={index}
+          dir="ltr"
+          style={{
+            fontFamily: "'Times New Roman', Times, serif",
+            fontSize: "11pt",
+            lineHeight: 1.4,
+            direction: "ltr",
+            unicodeBidi: "isolate",
+            fontWeight: "normal",
+          }}
+        >
+          {part}
+        </span>
+      )
       : part
   );
 
@@ -324,7 +339,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
-                        <p className="m-0">{q.promptArabic}</p>
+                        <p className="m-0">{renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
@@ -380,7 +395,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
-                        <p className="m-0">{q.promptArabic}</p>
+                        <p className="m-0">{renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
