@@ -42,6 +42,47 @@ const cleanPromptHtml = (html: string): string => {
   return doc.body.innerHTML;
 };
 
+type SavedTextSelection = { start: number; end: number };
+
+function getEditorTextOffset(root: HTMLElement, target: Node, offset: number): number {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let total = 0;
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    if (node === target) return total + offset;
+    total += node.textContent?.length || 0;
+  }
+  return total;
+}
+
+function makeRangeFromTextOffsets(root: HTMLElement, start: number, end: number): Range | null {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let total = 0;
+  let startNode: Node | null = null;
+  let endNode: Node | null = null;
+  let startOffset = 0;
+  let endOffset = 0;
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const length = node.textContent?.length || 0;
+    if (!startNode && start <= total + length) {
+      startNode = node;
+      startOffset = Math.max(0, start - total);
+    }
+    if (end <= total + length) {
+      endNode = node;
+      endOffset = Math.max(0, end - total);
+      break;
+    }
+    total += length;
+  }
+  if (!startNode || !endNode) return null;
+  const range = document.createRange();
+  range.setStart(startNode, Math.min(startOffset, startNode.textContent?.length || 0));
+  range.setEnd(endNode, Math.min(endOffset, endNode.textContent?.length || 0));
+  return range;
+}
+
 const DEFAULT_OPTIONS: QuestionOption[] = [
   { key: 'أ', text: '' },
   { key: 'ب', text: '' },
@@ -72,7 +113,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [promptHtml, setPromptHtml] = useState('');
   const promptSelection = useRef<Range | null>(null);
   const optionEditorRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const optionSelections = useRef<Record<string, Range | null>>({});
+  const optionSelections = useRef<Record<string, SavedTextSelection | null>>({});
   const activeOptionKey = useRef<string | null>(null);
   const [optionFontFamily, setOptionFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
   const [optionFontSize, setOptionFontSize] = useState<12 | 20>(20);
@@ -569,28 +610,28 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   onClick={()=>{
                     const key=activeOptionKey.current;
                     const editor=key?optionEditorRefs.current[key]:null;
-                    const savedRange=key?optionSelections.current[key]:null;
-                    if(!editor||!savedRange||savedRange.collapsed||!editor.contains(savedRange.commonAncestorContainer)){
-                      setErrorMessage('Blok teks pada salah satu pilihan jawaban terlebih dahulu, lalu tekan Terapkan.');
+                    const saved=key?optionSelections.current[key]:null;
+                    if(!editor||!saved||saved.start===saved.end){
+                      setErrorMessage('Blok teks yang ingin diubah pada salah satu pilihan jawaban terlebih dahulu.');
                       return;
                     }
                     try{
-                      const range=savedRange.cloneRange();
+                      const range=makeRangeFromTextOffsets(editor,saved.start,saved.end);
+                      if(!range){setErrorMessage('Posisi teks tidak ditemukan. Blok ulang teks, lalu coba lagi.');return;}
                       const span=document.createElement('span');
                       span.style.fontFamily=optionFontFamily;
                       span.style.fontSize=optionFontSize+'pt';
-                      span.appendChild(range.extractContents());
-                      range.insertNode(span);
+                      range.surroundContents(span);
                       const nextRange=document.createRange();
                       nextRange.selectNodeContents(span);
                       const selection=window.getSelection();
                       selection?.removeAllRanges();
                       selection?.addRange(nextRange);
-                      optionSelections.current[key]=nextRange.cloneRange();
+                      optionSelections.current[key]={start:saved.start,end:saved.start+(span.textContent?.length||0)};
                       editor.focus();
                       setOptions(prev=>prev.map(o=>o.key===key?{...o,html:editor.innerHTML,text:editor.innerText}:o));
                     }catch{
-                      setErrorMessage('Format tidak dapat diterapkan. Blok ulang teks pilihan jawaban, lalu coba lagi.');
+                      setErrorMessage('Format tidak dapat diterapkan pada pilihan ini. Blok ulang teks yang diinginkan, lalu tekan Terapkan.');
                     }
                   }}
                   className="rounded bg-[#0E6B47] text-white px-3 py-1.5 text-xs"
@@ -628,13 +669,13 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         dir="auto"
                         onFocus={() => { activeOptionKey.current=opt.key; setFocusedField({ kind: 'option', key: opt.key }); }}
                         onInput={e=>{const el=e.currentTarget;setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:el.innerHTML}:item));}}
-                        onMouseUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}}
-                        onPointerUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}}
-                        onTouchEnd={()=>{window.setTimeout(()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}},0);}}
-                        onKeyUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}}
+                        onMouseUp={()=>{const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode)){const r=sel.getRangeAt(0);activeOptionKey.current=opt.key;optionSelections.current[opt.key]={start:getEditorTextOffset(root,r.startContainer,r.startOffset),end:getEditorTextOffset(root,r.endContainer,r.endOffset)};}}}
+                        onPointerUp={()=>{const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode)){const r=sel.getRangeAt(0);activeOptionKey.current=opt.key;optionSelections.current[opt.key]={start:getEditorTextOffset(root,r.startContainer,r.startOffset),end:getEditorTextOffset(root,r.endContainer,r.endOffset)};}}}
+                        onTouchEnd={()=>{window.setTimeout(()=>{const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode)){const r=sel.getRangeAt(0);activeOptionKey.current=opt.key;optionSelections.current[opt.key]={start:getEditorTextOffset(root,r.startContainer,r.startOffset),end:getEditorTextOffset(root,r.endContainer,r.endOffset)};}},0);}}
+                        onKeyUp={()=>{const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode)){const r=sel.getRangeAt(0);activeOptionKey.current=opt.key;optionSelections.current[opt.key]={start:getEditorTextOffset(root,r.startContainer,r.startOffset),end:getEditorTextOffset(root,r.endContainer,r.endOffset)};}}}
                         data-placeholder={"Teks pilihan "+opt.key+"..."}
                         className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
-                        style={{fontFamily:optionFontFamily,fontSize:optionFontSize+"pt",lineHeight:1.6,textAlign:"start"}}
+                        style={{fontFamily:opt.fontFamily || "Traditional Arabic",fontSize:(opt.fontSize || 20)+"pt",lineHeight:1.6,textAlign:"start"}}
                       />
                       {isSelected && (
                         <span
