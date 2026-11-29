@@ -1,0 +1,8 @@
+{
+  "name": "Bank Soal Bahasa Arab — SD IT Qudwah Sungai Rengit",
+  "description": "Aplikasi bank soal, penyusun naskah ujian Bahasa Arab berformat RTL dengan kop baku, kunci jawaban, penskoran otomatis, dan panel admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

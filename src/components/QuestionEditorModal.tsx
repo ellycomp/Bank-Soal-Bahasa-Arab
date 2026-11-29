@@ -1,0 +1,543 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
+import { Question, QuestionOption, QuestionType, ScoreConfig } from '../types/exam';
+import { ARABIC_QUICK_SYMBOLS, OPTION_KEYS } from '../utils/arabic';
+
+interface QuestionEditorModalProps {
+  isOpen: boolean;
+  editingQuestion: Question | null;
+  scores: ScoreConfig;
+  defaultType?: QuestionType;
+  onClose: () => void;
+  onSave: (question: Omit<Question, 'id' | 'order'>, existingId?: string) => void;
+}
+
+const DEFAULT_OPTIONS: QuestionOption[] = [
+  { key: 'أ', text: '' },
+  { key: 'ب', text: '' },
+  { key: 'ج', text: '' },
+  { key: 'د', text: '' },
+];
+
+type FocusedField =
+  | { kind: 'prompt' }
+  | { kind: 'option'; key: 'أ' | 'ب' | 'ج' | 'د' }
+  | { kind: 'answerKey' }
+  | { kind: 'alternatives' };
+
+export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
+  isOpen,
+  editingQuestion,
+  scores,
+  defaultType = 'pilihan_ganda',
+  onClose,
+  onSave,
+}) => {
+  const [type, setType] = useState<QuestionType>(defaultType);
+  const [topic, setTopic] = useState('');
+  const [promptArabic, setPromptArabic] = useState('');
+  const [promptNoteLatin, setPromptNoteLatin] = useState('');
+  const [optionCount, setOptionCount] = useState<3 | 4>(4);
+  const [options, setOptions] = useState<QuestionOption[]>(DEFAULT_OPTIONS);
+  const [answerKey, setAnswerKey] = useState('أ');
+  const [alternativesText, setAlternativesText] = useState('');
+  const [explanationLatin, setExplanationLatin] = useState('');
+  const [includedInExam, setIncludedInExam] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const [focusedField, setFocusedField] = useState<FocusedField>({ kind: 'prompt' });
+  const promptRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMessage('');
+    if (editingQuestion) {
+      setType(editingQuestion.type);
+      setTopic(editingQuestion.topic);
+      setPromptArabic(editingQuestion.promptArabic);
+      setPromptNoteLatin(editingQuestion.promptNoteLatin || '');
+      const existingLen = editingQuestion.options?.length === 3 ? 3 : 4;
+      setOptionCount(existingLen);
+      const mergedOptions = DEFAULT_OPTIONS.map((defOpt) => {
+        const found = editingQuestion.options?.find((o) => o.key === defOpt.key);
+        return found ? { ...found } : { ...defOpt };
+      });
+      setOptions(mergedOptions);
+      setAnswerKey(editingQuestion.answerKey);
+      setAlternativesText((editingQuestion.acceptedAlternatives || []).join('، '));
+      setExplanationLatin(editingQuestion.explanationLatin || '');
+      setIncludedInExam(editingQuestion.includedInExam);
+    } else {
+      setType(defaultType);
+      setTopic('Bahasa Arab');
+      setPromptArabic('');
+      setPromptNoteLatin('');
+      setOptionCount(4);
+      setOptions(DEFAULT_OPTIONS.map((o) => ({ ...o })));
+      setAnswerKey(defaultType === 'pilihan_ganda' ? 'أ' : '');
+      setAlternativesText('');
+      setExplanationLatin('');
+      setIncludedInExam(true);
+    }
+    setFocusedField({ kind: 'prompt' });
+  }, [isOpen, editingQuestion, defaultType]);
+
+  if (!isOpen) return null;
+
+  const activeOptions = options.slice(0, optionCount);
+
+  const handleOptionCountChange = (count: 3 | 4) => {
+    setOptionCount(count);
+    if (count === 3 && answerKey === 'د') {
+      setAnswerKey('أ');
+    }
+  };
+
+  const handleTypeChange = (nextType: QuestionType) => {
+    setType(nextType);
+    if (nextType === 'pilihan_ganda' && !OPTION_KEYS.includes(answerKey as 'أ' | 'ب' | 'ج' | 'د')) {
+      setAnswerKey('أ');
+    } else if (nextType !== 'pilihan_ganda' && OPTION_KEYS.includes(answerKey as 'أ' | 'ب' | 'ج' | 'د')) {
+      setAnswerKey('');
+    }
+  };
+
+  const insertArabicSymbol = (char: string) => {
+    if (focusedField.kind === 'prompt') {
+      setPromptArabic((prev) => prev + char);
+      promptRef.current?.focus();
+    } else if (focusedField.kind === 'option') {
+      setOptions((prev) =>
+        prev.map((opt) =>
+          opt.key === focusedField.key ? { ...opt, text: opt.text + char } : opt
+        )
+      );
+    } else if (focusedField.kind === 'answerKey') {
+      setAnswerKey((prev) => prev + char);
+    } else if (focusedField.kind === 'alternatives') {
+      setAlternativesText((prev) => prev + char);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!promptArabic.trim()) {
+      setErrorMessage('Teks soal berbahasa Arab wajib diisi.');
+      return;
+    }
+
+    if (type === 'pilihan_ganda') {
+      const visibleOpts = options.slice(0, optionCount);
+      const hasEmptyOption = visibleOpts.some((opt) => !opt.text.trim());
+      if (hasEmptyOption) {
+        setErrorMessage(
+          optionCount === 3
+            ? 'Ketiga pilihan jawaban (أ، ب، ج) harus diisi lengkap.'
+            : 'Keempat pilihan jawaban (أ، ب، ج، د) harus diisi lengkap.'
+        );
+        return;
+      }
+      const allowedKeys = visibleOpts.map((o) => o.key);
+      if (!allowedKeys.includes(answerKey as 'أ' | 'ب' | 'ج' | 'د')) {
+        setErrorMessage(
+          optionCount === 3
+            ? 'Pilih salah satu huruf kunci jawaban (أ، ب، atau ج).'
+            : 'Pilih salah satu huruf kunci jawaban (أ، ب، ج، atau د).'
+        );
+        return;
+      }
+    } else if (!answerKey.trim()) {
+      setErrorMessage('Kunci jawaban bahasa Arab wajib diisi.');
+      return;
+    }
+
+    const parsedAlternatives = alternativesText
+      .split(/[،,]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    onSave(
+      {
+        type,
+        topic: topic.trim() || 'Umum',
+        promptArabic: promptArabic.trim(),
+        promptNoteLatin: promptNoteLatin.trim() || undefined,
+        options:
+          type === 'pilihan_ganda'
+            ? options.slice(0, optionCount).map((o) => ({ ...o, text: o.text.trim() }))
+            : undefined,
+        answerKey: answerKey.trim(),
+        acceptedAlternatives:
+          type !== 'pilihan_ganda' && parsedAlternatives.length > 0 ? parsedAlternatives : undefined,
+        explanationLatin: explanationLatin.trim(),
+        includedInExam,
+      },
+      editingQuestion?.id
+    );
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="question-editor-title"
+    >
+      <div className="bg-white border border-[#D4DDD8] rounded-xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-[#E3EAE6] flex items-center justify-between gap-4">
+          <div>
+            <h2 id="question-editor-title" className="text-base font-semibold text-[#14211C]">
+              {editingQuestion ? 'Edit Soal Bahasa Arab' : 'Tambah Soal Bahasa Arab Baru'}
+            </h2>
+            <p className="text-xs text-[#54685F] mt-0.5">
+              Input kanan ke kiri (RTL) · Font Arab Traditional Arabic 20pt · Latin Times New Roman 12pt
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup editor"
+            className="p-2 rounded-md text-[#54685F] hover:text-[#14211C] hover:bg-[#F2F5F3] transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Modal Body */}
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-5 flex-1">
+          {errorMessage && (
+            <div className="px-4 py-3 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
+              {errorMessage}
+            </div>
+          )}
+
+          {/* Row 1: Type & Topic */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#2A3D35] mb-1.5">
+                Jenis Soal & Bobot Skor
+              </label>
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F2F5F3] rounded-lg border border-[#E0E7E3]">
+                {(
+                  [
+                    { id: 'pilihan_ganda', label: `PG (${scores.pilihan_ganda})` },
+                    { id: 'isian_singkat', label: `Isian (${scores.isian_singkat})` },
+                    { id: 'essay', label: `Essay (${scores.essay})` },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleTypeChange(item.id)}
+                    className={`py-2 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                      type === item.id
+                        ? 'bg-white text-[#0E6B47] shadow-xs border border-[#D4E2DA]'
+                        : 'text-[#4C6158] hover:text-[#14211C]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="question-topic"
+                className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+              >
+                Bab / Topik Materi
+              </label>
+              <input
+                id="question-topic"
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="Contoh: Peralatan Sekolah, Sapaan, Hewan"
+                className="w-full px-3.5 py-2 text-sm bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              />
+            </div>
+          </div>
+
+          {/* Quick Arabic Harakat & Symbol Bar */}
+          <div className="bg-[#F7FAF8] border border-[#E0E8E4] rounded-lg p-3">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-medium text-[#344A40]">
+                Bantuan Harakat & Simbol Arab (klik untuk menyisipkan ke kolom aktif)
+              </span>
+              <span className="text-xs text-[#64786F]">
+                Kolom aktif:{' '}
+                {focusedField.kind === 'prompt'
+                  ? 'Teks Soal'
+                  : focusedField.kind === 'option'
+                  ? `Pilihan ${focusedField.key}`
+                  : focusedField.kind === 'answerKey'
+                  ? 'Kunci Jawaban'
+                  : 'Alternatif Jawaban'}
+              </span>
+            </div>
+            <div dir="rtl" className="flex flex-wrap gap-1.5">
+              {ARABIC_QUICK_SYMBOLS.map((sym) => (
+                <button
+                  key={sym.name}
+                  type="button"
+                  title={sym.name}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => insertArabicSymbol(sym.char)}
+                  className="min-w-[34px] h-9 px-2 rounded bg-white border border-[#D5E0DA] hover:border-[#0E6B47] hover:bg-[#ECFDF5] font-arabic-inline text-[17pt] leading-none text-[#14211C] transition-colors cursor-pointer"
+                >
+                  {sym.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Arabic Question Prompt */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="question-prompt-ar"
+                className="text-xs font-semibold text-[#2A3D35]"
+              >
+                Teks Pertanyaan (Bahasa Arab — Kanan ke Kiri)
+              </label>
+              <span className="text-xs text-[#5E736A]">Pratinjau langsung Traditional Arabic 20pt</span>
+            </div>
+            <textarea
+              ref={promptRef}
+              id="question-prompt-ar"
+              dir="rtl"
+              rows={2}
+              value={promptArabic}
+              onFocus={() => setFocusedField({ kind: 'prompt' })}
+              onChange={(e) => setPromptArabic(e.target.value)}
+              placeholder="اُكْتُبْ نَصَّ السُّؤَالِ هُنَا..."
+              className="w-full px-4 py-2.5 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+            />
+          </div>
+
+          {/* Options Builder for Pilihan Ganda */}
+          {type === 'pilihan_ganda' && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#2A3D35]">
+                  Pilihan Jawaban ({optionCount === 3 ? 'أ، ب، ج' : 'أ، ب، ج، د'}) & Kunci Jawaban
+                </span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1 p-0.5 bg-[#EEF2F0] rounded border border-[#DCE4E0]">
+                    <button
+                      type="button"
+                      onClick={() => handleOptionCountChange(4)}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                        optionCount === 4
+                          ? 'bg-white text-[#0E6B47] shadow-xs'
+                          : 'text-[#4F635B] hover:text-[#14211C]'
+                      }`}
+                    >
+                      4 Opsi (أ – د)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOptionCountChange(3)}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                        optionCount === 3
+                          ? 'bg-white text-[#0E6B47] shadow-xs'
+                          : 'text-[#4F635B] hover:text-[#14211C]'
+                      }`}
+                    >
+                      3 Opsi (أ – ج)
+                    </button>
+                  </div>
+                  <span className="text-xs text-[#0E6B47] font-medium">
+                    Kunci: {answerKey}
+                  </span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3" dir="rtl">
+                {activeOptions.map((opt) => {
+                  const isSelected = answerKey === opt.key;
+                  return (
+                    <div
+                      key={opt.key}
+                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${
+                        isSelected
+                          ? 'bg-[#ECFDF5] border-[#0E6B47]'
+                          : 'bg-white border-[#D6E0DA]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setAnswerKey(opt.key)}
+                        title={`Tandai ${opt.key} sebagai kunci jawaban`}
+                        className={`w-9 h-9 rounded-md shrink-0 flex items-center justify-center font-arabic-inline text-[18pt] leading-none border transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#0E6B47] text-white border-[#0E6B47]'
+                            : 'bg-[#F5F8F6] text-[#14211C] border-[#CFDAD4] hover:border-[#0E6B47]'
+                        }`}
+                      >
+                        {opt.key}
+                      </button>
+                      <input
+                        type="text"
+                        dir="rtl"
+                        value={opt.text}
+                        onFocus={() => setFocusedField({ kind: 'option', key: opt.key })}
+                        onChange={(e) =>
+                          setOptions((prev) =>
+                            prev.map((item) =>
+                              item.key === opt.key ? { ...item, text: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder={`Teks pilihan ${opt.key}...`}
+                        className="flex-1 px-2.5 py-1 font-arabic-exam bg-transparent focus:outline-none"
+                      />
+                      {isSelected && (
+                        <span
+                          dir="ltr"
+                          className="text-[11px] font-semibold text-[#0E6B47] px-1.5 whitespace-nowrap"
+                        >
+                          Benar
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Answer Key for Isian Singkat & Essay */}
+          {type !== 'pilihan_ganda' && (
+            <div className="space-y-3">
+              <div>
+                <label
+                  htmlFor="answer-key-ar"
+                  className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+                >
+                  {type === 'isian_singkat'
+                    ? 'Kunci Jawaban Tepat (Bahasa Arab)'
+                    : 'Model Kunci Jawaban Essay (Bahasa Arab)'}
+                </label>
+                {type === 'isian_singkat' ? (
+                  <input
+                    id="answer-key-ar"
+                    type="text"
+                    dir="rtl"
+                    value={answerKey}
+                    onFocus={() => setFocusedField({ kind: 'answerKey' })}
+                    onChange={(e) => setAnswerKey(e.target.value)}
+                    placeholder="اُكْتُبِ الإِجَابَةَ الصَّحِيحَةَ..."
+                    className="w-full px-4 py-2 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+                  />
+                ) : (
+                  <textarea
+                    id="answer-key-ar"
+                    dir="rtl"
+                    rows={2}
+                    value={answerKey}
+                    onFocus={() => setFocusedField({ kind: 'answerKey' })}
+                    onChange={(e) => setAnswerKey(e.target.value)}
+                    placeholder="اُكْتُبْ نَمُوذَجَ الإِجَابَةِ هُنَا..."
+                    className="w-full px-4 py-2 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+                  />
+                )}
+              </div>
+
+              {type === 'isian_singkat' && (
+                <div>
+                  <label
+                    htmlFor="answer-alt-ar"
+                    className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+                  >
+                    Alternatif Jawaban Diterima (opsional, pisahkan dengan koma)
+                  </label>
+                  <input
+                    id="answer-alt-ar"
+                    type="text"
+                    dir="rtl"
+                    value={alternativesText}
+                    onFocus={() => setFocusedField({ kind: 'alternatives' })}
+                    onChange={(e) => setAlternativesText(e.target.value)}
+                    placeholder="Contoh: بِخَيْرٍ، أَنَا بِخَيْرٍ"
+                    className="w-full px-4 py-2 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Pembahasan / Rubrik (Times New Roman 12pt) */}
+          <div>
+            <label
+              htmlFor="explanation-latin"
+              className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+            >
+              Pembahasan / Terjemahan / Pedoman Penskoran (Times New Roman 12pt)
+            </label>
+            <textarea
+              id="explanation-latin"
+              rows={2}
+              value={explanationLatin}
+              onChange={(e) => setExplanationLatin(e.target.value)}
+              placeholder="Tuliskan arti soal atau pedoman penilaian untuk guru..."
+              className="w-full px-3.5 py-2 font-latin-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+            />
+          </div>
+
+          {/* Optional Latin note */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pt-1">
+            <div>
+              <label
+                htmlFor="prompt-note-latin"
+                className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+              >
+                Catatan Tambahan Latin di Bawah Soal (opsional)
+              </label>
+              <input
+                id="prompt-note-latin"
+                type="text"
+                value={promptNoteLatin}
+                onChange={(e) => setPromptNoteLatin(e.target.value)}
+                placeholder="Kosongkan jika murni bahasa Arab"
+                className="w-full px-3.5 py-2 text-sm bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              />
+            </div>
+
+            <label className="flex items-center gap-2.5 pt-5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={includedInExam}
+                onChange={(e) => setIncludedInExam(e.target.checked)}
+                className="w-4 h-4 accent-[#0E6B47] rounded cursor-pointer"
+              />
+              <span className="text-sm text-[#1F312A] font-medium">
+                Tampilkan langsung pada Naskah Ujian aktif
+              </span>
+            </label>
+          </div>
+        </form>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-3.5 bg-[#F8FAF9] border-t border-[#E3EAE6] flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 text-xs font-medium rounded-md border border-[#CFDAD4] bg-white text-[#2A3D35] hover:bg-[#F2F5F3] transition-colors cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors cursor-pointer"
+          >
+            <Check className="w-3.5 h-3.5" />
+            {editingQuestion ? 'Simpan Perubahan' : 'Tambahkan ke Bank Soal'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

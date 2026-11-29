@@ -1,0 +1,457 @@
+import React from 'react';
+import { CloudUpload, Eye, EyeOff, FileDown, Printer } from 'lucide-react';
+import { ExamData, MultipleChoiceLayout, PaperSize, Question } from '../types/exam';
+import { formatArabicQuestionNumber, orderOptionsForLayout } from '../utils/arabic';
+import { ExamHeaderKop } from './ExamHeaderKop';
+
+interface ExamPaperViewProps {
+  data: ExamData;
+  showAnswerKey: boolean;
+  onToggleAnswerKey: () => void;
+  onChangeMcLayout: (layout: MultipleChoiceLayout) => void;
+  onChangePaperSize: (size: PaperSize) => void;
+  onDownloadWord: () => void;
+  onRequestSaveToDrive: () => void;
+  onPrint: () => void;
+  isExportingWord?: boolean;
+}
+
+export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
+  data,
+  showAnswerKey,
+  onToggleAnswerKey,
+  onChangeMcLayout,
+  onChangePaperSize,
+  onDownloadWord,
+  onRequestSaveToDrive,
+  onPrint,
+  isExportingWord = false,
+}) => {
+  const activeQuestions = data.questions.filter((q) => q.includedInExam);
+  const pgQuestions = activeQuestions
+    .filter((q) => q.type === 'pilihan_ganda')
+    .sort((a, b) => a.order - b.order);
+  const isianQuestions = activeQuestions
+    .filter((q) => q.type === 'isian_singkat')
+    .sort((a, b) => a.order - b.order);
+  const essayQuestions = activeQuestions
+    .filter((q) => q.type === 'essay')
+    .sort((a, b) => a.order - b.order);
+
+  const pgSubtotal = pgQuestions.length * data.scores.pilihan_ganda;
+  const isianSubtotal = isianQuestions.length * data.scores.isian_singkat;
+  const essaySubtotal = essayQuestions.length * data.scores.essay;
+  const totalQuestions = activeQuestions.length;
+  const totalPoints = pgSubtotal + isianSubtotal + essaySubtotal;
+
+  const renderSectionHeader = (
+    type: 'pilihan_ganda' | 'isian_singkat' | 'essay',
+    count: number,
+    unitScore: number,
+    subtotal: number
+  ) => {
+    const sec = data.sections[type];
+    return (
+      <div className="font-latin-exam mb-3 mt-5 first:mt-2">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-[12pt] font-bold text-black">
+            {sec.label} {sec.title}
+          </h2>
+          <span className="text-[10.5pt] text-neutral-700 whitespace-nowrap">
+            ({count} soal × {unitScore} poin = {subtotal} poin)
+          </span>
+        </div>
+        <p className="italic text-[12pt] text-black mt-0.5">{sec.instruction}</p>
+      </div>
+    );
+  };
+
+  return (
+    <div className="w-full">
+      {/* Workspace Sub-Toolbar (Hidden on Print) */}
+      <div className="no-print max-w-[1160px] mx-auto mb-6 bg-white border border-[#DCE4E0] rounded-lg px-5 py-3.5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#42554D]">
+            <span className="font-semibold text-[#14211C]">
+              Naskah Ujian ({data.paperSize === 'F4' ? 'F4 · 215×330mm' : 'A4 · 210×297mm'})
+            </span>
+            <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
+            <span>Traditional Arabic 20pt (RTL)</span>
+            <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
+            <span>Times New Roman 12pt</span>
+            <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
+            <span className="font-ui-mono text-xs text-[#14211C] font-medium">
+              {totalQuestions} soal / {totalPoints} poin
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {/* Paper size toggle: A4 vs F4 */}
+            <div
+              className="flex items-center gap-1 p-0.5 bg-[#EEF2F0] border border-[#DCE4E0] rounded-md"
+              role="group"
+              aria-label="Pilih ukuran kertas"
+            >
+              {(['A4', 'F4'] as PaperSize[]).map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => onChangePaperSize(size)}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    data.paperSize === size
+                      ? 'bg-white text-[#0E6B47] shadow-xs'
+                      : 'text-[#4F635B] hover:text-[#14211C]'
+                  }`}
+                >
+                  Kertas {size}
+                </button>
+              ))}
+            </div>
+
+            {/* Multiple-choice layout switch */}
+            <div
+              className="flex items-center gap-1 p-0.5 bg-[#EEF2F0] border border-[#DCE4E0] rounded-md"
+              role="group"
+              aria-label="Tata letak opsi pilihan ganda"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeMcLayout('single_row')}
+                className={`px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  data.mcOptionLayout === 'single_row'
+                    ? 'bg-white text-[#14211C] shadow-xs'
+                    : 'text-[#4F635B] hover:text-[#14211C]'
+                }`}
+              >
+                1 Baris (أ–د)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeMcLayout('two_rows')}
+                className={`px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  data.mcOptionLayout === 'two_rows'
+                    ? 'bg-white text-[#14211C] shadow-xs'
+                    : 'text-[#4F635B] hover:text-[#14211C]'
+                }`}
+              >
+                Susun 2 (أ·ج / ب·د)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Row */}
+        <div className="pt-2.5 border-t border-[#EEF3F0] flex flex-wrap items-center justify-between gap-2.5">
+          <button
+            type="button"
+            onClick={onToggleAnswerKey}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              showAnswerKey
+                ? 'bg-[#FFF7ED] border-[#E0A46A] text-[#9A4D0D]'
+                : 'bg-white border-[#D0DCD6] text-[#283B33] hover:bg-[#F5F8F6]'
+            }`}
+          >
+            {showAnswerKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            {showAnswerKey ? 'Sembunyikan Kunci Jawaban' : 'Tampilkan Kunci Jawaban'}
+          </button>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onRequestSaveToDrive}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D0DCD6] bg-white text-[#283B33] hover:bg-[#F5F8F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <CloudUpload className="w-3.5 h-3.5" />
+              Simpan ke Drive
+            </button>
+
+            <button
+              type="button"
+              disabled={isExportingWord}
+              onClick={onDownloadWord}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D0DCD6] bg-white text-[#283B33] hover:bg-[#F5F8F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              {isExportingWord ? 'Menyiapkan...' : 'Unduh Word (.doc)'}
+            </button>
+
+            <button
+              type="button"
+              onClick={onPrint}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Unduh PDF / Cetak ({data.paperSize})
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Printable A4 / F4 Exam Sheet */}
+      <div className="print-only-container flex justify-center overflow-x-auto pb-10">
+        <article
+          className={`exam-paper-sheet ${
+            data.paperSize === 'F4' ? 'paper-f4' : 'paper-a4'
+          }`}
+        >
+          <ExamHeaderKop
+            kop={data.kop}
+            identity={data.identity}
+            totalQuestions={totalQuestions}
+            totalPoints={totalPoints}
+            generalInstructions={data.generalInstructions}
+            documentSubtitle={showAnswerKey ? 'Naskah + Kunci Jawaban' : undefined}
+            showInstructions={true}
+          />
+
+          {/* Empty state if admin unchecked all questions */}
+          {totalQuestions === 0 && (
+            <div className="font-latin-exam text-center py-14 border border-dashed border-neutral-300 text-neutral-600">
+              Belum ada soal aktif yang dimasukkan ke dalam naskah ujian. Buka Panel Admin untuk
+              mengaktifkan atau menambahkan soal.
+            </div>
+          )}
+
+          {/* ================= BAGIAN A: PILIHAN GANDA ================= */}
+          {pgQuestions.length > 0 && (
+            <section className="mb-6">
+              {renderSectionHeader(
+                'pilihan_ganda',
+                pgQuestions.length,
+                data.scores.pilihan_ganda,
+                pgSubtotal
+              )}
+
+              <div dir="rtl" className="space-y-4">
+                {pgQuestions.map((q: Question, idx: number) => {
+                  const orderedOptions = q.options
+                    ? orderOptionsForLayout(q.options, data.mcOptionLayout)
+                    : [];
+                  const optionGridClass =
+                    data.mcOptionLayout === 'single_row'
+                      ? orderedOptions.length === 3
+                        ? 'grid-cols-3 gap-x-5 gap-y-1.5'
+                        : 'grid-cols-4 gap-x-4 gap-y-1.5'
+                      : 'grid-cols-2 gap-x-8 gap-y-1.5';
+
+                  return (
+                    <div key={q.id} className="exam-question-item">
+                      <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                        <span className="font-bold shrink-0 min-w-[28px] text-right">
+                          {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
+                        </span>
+                        <div className="flex-1">
+                          <p className="m-0">{q.promptArabic}</p>
+                          {q.promptNoteLatin && (
+                            <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
+                              ({q.promptNoteLatin})
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* RTL Options Grid: Single Row (أ ب ج د) or Stacked 2 (Top: أ & ج, Bottom: ب & د) */}
+                      {orderedOptions.length > 0 && (
+                        <div className={`grid ${optionGridClass} pr-9 mt-1.5 font-arabic-exam`}>
+                          {orderedOptions.map((opt) => {
+                            const isCorrect = showAnswerKey && q.answerKey === opt.key;
+                            return (
+                              <div
+                                key={opt.key}
+                                className={`flex items-baseline gap-1.5 px-1.5 py-0.5 rounded ${
+                                  isCorrect
+                                    ? 'bg-[#ECFDF5] border border-[#0E6B47]'
+                                    : ''
+                                }`}
+                              >
+                                <span className="font-bold shrink-0">{opt.key}.</span>
+                                <span>{opt.text}</span>
+                                {isCorrect && (
+                                  <span
+                                    dir="ltr"
+                                    className="font-latin-exam text-[9pt] font-bold text-[#0E6B47] mr-auto whitespace-nowrap"
+                                  >
+                                    [Kunci]
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Inline Explanation when Show Answer Key is active */}
+                      {showAnswerKey && q.explanationLatin && (
+                        <div
+                          dir="ltr"
+                          className="mt-2 ml-2 mr-9 px-3 py-1.5 bg-[#FFFBF5] border border-[#E8C8A0] rounded font-latin-exam text-[11pt] text-[#3B2A18]"
+                        >
+                          <span className="font-bold">Pembahasan ({data.scores.pilihan_ganda} poin): </span>
+                          {q.explanationLatin}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* ================= BAGIAN B: ISIAN SINGKAT ================= */}
+          {isianQuestions.length > 0 && (
+            <section className="mb-6">
+              {renderSectionHeader(
+                'isian_singkat',
+                isianQuestions.length,
+                data.scores.isian_singkat,
+                isianSubtotal
+              )}
+
+              <div dir="rtl" className="space-y-4">
+                {isianQuestions.map((q: Question, idx: number) => (
+                  <div key={q.id} className="exam-question-item">
+                    <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                      <span className="font-bold shrink-0 min-w-[28px] text-right">
+                        {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
+                      </span>
+                      <div className="flex-1">
+                        <p className="m-0">{q.promptArabic}</p>
+                      </div>
+                    </div>
+
+                    {showAnswerKey ? (
+                      <div className="pr-9 mt-1.5 space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-4 bg-[#ECFDF5] border border-[#0E6B47] rounded px-3 py-1">
+                          <span className="font-arabic-exam text-[#0A4D33]">
+                            الجَوَابُ: {q.answerKey}
+                          </span>
+                          <span dir="ltr" className="font-latin-exam text-[10pt] font-bold text-[#0E6B47] shrink-0">
+                            Kunci · {data.scores.isian_singkat} poin
+                          </span>
+                        </div>
+                        {q.explanationLatin && (
+                          <div
+                            dir="ltr"
+                            className="px-3 py-1 bg-[#FFFBF5] border border-[#E8C8A0] rounded font-latin-exam text-[11pt] text-[#3B2A18]"
+                          >
+                            <span className="font-bold">Catatan: </span>
+                            {q.explanationLatin}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="pr-9 mt-1 flex items-end gap-2">
+                        <span className="font-arabic-exam text-[16pt] text-neutral-700 shrink-0">
+                          الجَوَابُ:
+                        </span>
+                        <div className="flex-1 answer-line-dotted mb-2" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ================= BAGIAN C: ESSAY (URAIAN) ================= */}
+          {essayQuestions.length > 0 && (
+            <section className="mb-8">
+              {renderSectionHeader(
+                'essay',
+                essayQuestions.length,
+                data.scores.essay,
+                essaySubtotal
+              )}
+
+              <div dir="rtl" className="space-y-5">
+                {essayQuestions.map((q: Question, idx: number) => (
+                  <div key={q.id} className="exam-question-item">
+                    <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                      <span className="font-bold shrink-0 min-w-[28px] text-right">
+                        {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
+                      </span>
+                      <div className="flex-1">
+                        <p className="m-0">{q.promptArabic}</p>
+                      </div>
+                    </div>
+
+                    {showAnswerKey ? (
+                      <div className="pr-9 mt-2 space-y-1.5">
+                        <div className="bg-[#ECFDF5] border border-[#0E6B47] rounded px-3.5 py-2">
+                          <div dir="ltr" className="font-latin-exam text-[10pt] font-bold text-[#0E6B47] mb-1">
+                            Kunci Jawaban Essay ({data.scores.essay} poin):
+                          </div>
+                          <div className="font-arabic-exam text-[#0A4D33]">{q.answerKey}</div>
+                        </div>
+                        {q.explanationLatin && (
+                          <div
+                            dir="ltr"
+                            className="px-3 py-1.5 bg-[#FFFBF5] border border-[#E8C8A0] rounded font-latin-exam text-[11pt] text-[#3B2A18]"
+                          >
+                            <span className="font-bold">Pedoman Penskoran: </span>
+                            {q.explanationLatin}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="pr-9 mt-2 space-y-1">
+                        <div className="answer-line-dotted" />
+                        <div className="answer-line-dotted" />
+                        <div className="answer-line-dotted" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Closing Arabic Greeting & Teacher Score Table */}
+          {totalQuestions > 0 && (
+            <footer className="mt-8 pt-4 border-t border-neutral-300 flex items-center justify-between gap-6">
+              <div className="font-latin-exam text-[10.5pt] text-neutral-700">
+                <table className="border-collapse border border-neutral-400 text-center">
+                  <thead>
+                    <tr className="bg-neutral-50">
+                      <th className="border border-neutral-400 px-3 py-1 font-bold">Bagian A</th>
+                      <th className="border border-neutral-400 px-3 py-1 font-bold">Bagian B</th>
+                      <th className="border border-neutral-400 px-3 py-1 font-bold">Bagian C</th>
+                      <th className="border border-neutral-400 px-3 py-1 font-bold">Total Nilai</th>
+                      <th className="border border-neutral-400 px-3 py-1 font-bold">Paraf Guru</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                        / {pgSubtotal}
+                      </td>
+                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                        / {isianSubtotal}
+                      </td>
+                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                        / {essaySubtotal}
+                      </td>
+                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                        / {totalPoints}
+                      </td>
+                      <td className="border border-neutral-400 px-4 py-3" />
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="text-center">
+                <p className="font-arabic-exam text-[20pt] m-0 leading-snug">
+                  مَعَ النَّجَاحِ وَالتَّوْفِيقِ
+                </p>
+                <p className="font-latin-exam text-[10.5pt] italic text-neutral-600">
+                  Selamat Mengerjakan
+                </p>
+              </div>
+            </footer>
+          )}
+        </article>
+      </div>
+    </div>
+  );
+};
