@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import {
   ArabicNumberingMode,
+  GradeLevel,
+  ExamType,
   ExamData,
   PaperSize,
   Question,
@@ -63,6 +65,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [filterType, setFilterType] = useState<'all' | QuestionType>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'draft'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterGrade, setFilterGrade] = useState<'all' | GradeLevel>('all');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
@@ -103,6 +106,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const filteredQuestions = useMemo(() => {
     const qLower = searchQuery.trim().toLowerCase();
     return [...data.questions]
+      .filter((q) => (filterGrade === 'all' ? true : (q.gradeLevel || 3) === filterGrade))
       .filter((q) => (filterType === 'all' ? true : q.type === filterType))
       .filter((q) =>
         filterStatus === 'all'
@@ -131,7 +135,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         }
         return a.order - b.order;
       });
-  }, [data.questions, filterType, filterStatus, searchQuery]);
+  }, [data.questions, filterType, filterStatus, filterGrade, searchQuery]);
 
   // CRUD Handlers
   const handleOpenAddModal = (type: QuestionType = 'pilihan_ganda') => {
@@ -410,6 +414,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* Filter & Search Controls */}
               <div className="px-6 py-3.5 bg-[#FAFBFB] border-b border-[#E5ECE8] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
+                  <select aria-label="Filter kelas soal" value={filterGrade} onChange={(e) => setFilterGrade(e.target.value === 'all' ? 'all' : Number(e.target.value) as GradeLevel)} className="px-3 py-2 text-xs border border-[#CFDAD4] rounded-md bg-white">
+                    <option value="all">Semua Kelas</option><option value={3}>Kelas 3</option><option value={4}>Kelas 4</option><option value={5}>Kelas 5</option><option value={6}>Kelas 6</option>
+                  </select>
                   {/* Type segmented filter */}
                   <div className="flex items-center gap-1 p-1 bg-[#EEF2F0] rounded-md">
                     {(
@@ -881,6 +888,39 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
                       />
                     </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Jadwal Ujian */}
+              <section className="bg-white border border-[#DCE4E0] rounded-lg p-6 space-y-4">
+                <div className="border-b border-[#E5ECE8] pb-3">
+                  <h2 className="text-base font-semibold text-[#14211C]">Penyusunan Jadwal Ujian</h2>
+                  <p className="text-xs text-[#54685F] mt-1">Data jadwal mengisi identitas ujian yang sudah tersedia. Nama pengawas disimpan sebagai data administrasi dan tidak menambah baris atau kolom pada lembar soal.</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  <div><label className="block text-xs font-semibold mb-1">Jenis Ujian</label>
+                    <select value={data.examSchedule?.examType || 'Harian'} onChange={(e) => {
+                      const examType = e.target.value as ExamType;
+                      onUpdateData(prev => ({...prev, examSchedule:{examType, semester:prev.examSchedule?.semester || 'Ganjil', academicYear:prev.examSchedule?.academicYear || prev.identity.academicYear, examDate:prev.examSchedule?.examDate || '', supervisor:prev.examSchedule?.supervisor || '', gradeLevel:prev.examSchedule?.gradeLevel || 3}, identity:{...prev.identity, examTitle:examType}}));
+                    }} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md bg-white">
+                      <option>Harian</option><option>Sumatif Tengah Semester</option><option>Sumatif Akhir Semester</option><option>Sumatif Akhir Tahun</option>
+                    </select>
+                  </div>
+                  <div><label className="block text-xs font-semibold mb-1">Semester</label>
+                    <select value={data.examSchedule?.semester || 'Ganjil'} onChange={e=>onUpdateData(prev=>{const semester=e.target.value as 'Ganjil'|'Genap';return {...prev,examSchedule:{examType:prev.examSchedule?.examType||'Harian',semester,academicYear:prev.examSchedule?.academicYear||prev.identity.academicYear,examDate:prev.examSchedule?.examDate||'',supervisor:prev.examSchedule?.supervisor||'',gradeLevel:prev.examSchedule?.gradeLevel||3},identity:{...prev.identity,semester}}})} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md bg-white"><option>Ganjil</option><option>Genap</option></select>
+                  </div>
+                  <div><label className="block text-xs font-semibold mb-1">Tahun Ajaran</label>
+                    <input type="text" placeholder="Contoh: 2026/2027" value={data.examSchedule?.academicYear ?? data.identity.academicYear} onChange={e=>onUpdateData(prev=>({...prev,examSchedule:{examType:prev.examSchedule?.examType||'Harian',semester:prev.examSchedule?.semester||'Ganjil',academicYear:e.target.value,examDate:prev.examSchedule?.examDate||'',supervisor:prev.examSchedule?.supervisor||'',gradeLevel:prev.examSchedule?.gradeLevel||3},identity:{...prev.identity,academicYear:e.target.value}}))} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md"/>
+                  </div>
+                  <div><label className="block text-xs font-semibold mb-1">Kelas Ujian</label>
+                    <select value={data.examSchedule?.gradeLevel || 3} onChange={e=>onUpdateData(prev=>{const gradeLevel=Number(e.target.value) as GradeLevel;return {...prev,examSchedule:{examType:prev.examSchedule?.examType||'Harian',semester:prev.examSchedule?.semester||'Ganjil',academicYear:prev.examSchedule?.academicYear||prev.identity.academicYear,examDate:prev.examSchedule?.examDate||'',supervisor:prev.examSchedule?.supervisor||'',gradeLevel},identity:{...prev.identity,className:String(gradeLevel)}}})} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md bg-white"><option value={3}>Kelas 3</option><option value={4}>Kelas 4</option><option value={5}>Kelas 5</option><option value={6}>Kelas 6</option></select>
+                  </div>
+                  <div><label className="block text-xs font-semibold mb-1">Tanggal Pelaksanaan</label>
+                    <input type="date" value={data.examSchedule?.examDate || ''} onChange={e=>onUpdateData(prev=>{const examDate=e.target.value;const dayDate=examDate?new Date(examDate+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';return {...prev,examSchedule:{examType:prev.examSchedule?.examType||'Harian',semester:prev.examSchedule?.semester||'Ganjil',academicYear:prev.examSchedule?.academicYear||prev.identity.academicYear,examDate,supervisor:prev.examSchedule?.supervisor||'',gradeLevel:prev.examSchedule?.gradeLevel||3},identity:{...prev.identity,dayDate}}})} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md"/>
+                  </div>
+                  <div><label className="block text-xs font-semibold mb-1">Nama Pengawas Ujian</label>
+                    <input type="text" placeholder="Nama lengkap pengawas" value={data.examSchedule?.supervisor || ''} onChange={e=>onUpdateData(prev=>({...prev,examSchedule:{examType:prev.examSchedule?.examType||'Harian',semester:prev.examSchedule?.semester||'Ganjil',academicYear:prev.examSchedule?.academicYear||prev.identity.academicYear,examDate:prev.examSchedule?.examDate||'',supervisor:e.target.value,gradeLevel:prev.examSchedule?.gradeLevel||3}}))} className="w-full px-3 py-2 text-sm border border-[#CFDAD4] rounded-md"/>
                   </div>
                 </div>
               </section>
