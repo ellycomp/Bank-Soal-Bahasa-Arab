@@ -10,7 +10,7 @@ export interface QuestionOption {
   key: 'أ' | 'ب' | 'ج' | 'د';
   text: string;
   html?: string;
-  fontFamily?: 'Traditional Arabic' | 'Times New Roman';
+  fontFamily?: 'Amiri Quran' | 'Times New Roman';
   fontSize?: 12 | 20;
 }
 
@@ -34,7 +34,7 @@ export interface Question {
   gradeLevel?: GradeLevel;
   promptArabic: string;
   promptHtml?: string;
-  promptFontFamily?: 'Traditional Arabic' | 'Times New Roman';
+  promptFontFamily?: 'Amiri Quran' | 'Times New Roman';
   promptFontSize?: 12 | 20;
   /** Optional Latin prompt note if needed */
   promptNoteLatin?: string;
