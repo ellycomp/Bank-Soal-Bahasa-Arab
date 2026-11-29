@@ -14,13 +14,13 @@ import { PracticeExamView } from './components/PracticeExamView';
 import { AdminPanel, AdminSection } from './components/AdminPanel';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { applyPrintPaperSize, downloadExamAsWord } from './utils/exportDocument';
-import { downloadExamElementAsPdf } from './utils/exportPdf';
+import { createExamPdfBlob, downloadExamElementAsPdf } from './utils/exportPdf';
 import {
   initGoogleAuth,
   signInWithGoogleWorkspace,
   signOutGoogleWorkspace,
 } from './services/googleAuth';
-import { saveExamToGoogleDrive } from './services/googleWorkspace';
+import { savePdfBlobToGoogleDrive } from './services/googleWorkspace';
 
 const STORAGE_KEY = 'bank_soal_bahasa_arab_qudwah_v1';
 const SHEET_LINK_STORAGE_KEY = 'bank_soal_bahasa_arab_sheet_link_v1';
@@ -242,11 +242,10 @@ export default function App() {
     if (!googleAccessToken) return;
     setIsQuickSaving(true);
     try {
-      const saved = await saveExamToGoogleDrive(googleAccessToken, examData, {
-        format: 'pdf',
-        includeAnswerKey: showInlineAnswerKey,
-        answerKeyOnly: false,
-      });
+      const paper = document.querySelector<HTMLElement>('.exam-paper-sheet');
+      if (!paper) throw new Error('Lembar soal belum siap. Buka tab Naskah Soal lalu coba lagi.');
+      const pdfBlob = await createExamPdfBlob(paper, examData.paperSize);
+      const saved = await savePdfBlobToGoogleDrive(googleAccessToken, examData, pdfBlob);
       setQuickSaveModalOpen(false);
       showGlobalNotice(
         'success',
