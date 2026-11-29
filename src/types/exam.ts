@@ -16,6 +16,7 @@ export interface Question {
   type: QuestionType;
   topic: string;
   promptArabic: string;
+  promptHtml?: string;
   promptFontFamily?: 'Traditional Arabic' | 'Times New Roman';
   promptFontSize?: 12 | 20;
   /** Optional Latin prompt note if needed */
