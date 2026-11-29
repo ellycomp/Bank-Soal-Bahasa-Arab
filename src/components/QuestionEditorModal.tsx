@@ -329,7 +329,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-5 flex-1">
+        <form id="question-editor-form" onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-5 flex-1">
           {errorMessage && (
             <div className="px-4 py-3 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
               {errorMessage}
@@ -689,6 +689,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           </button>
           <button
             type="submit"
+            form="question-editor-form"
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors cursor-pointer"
           >
             <Check className="w-3.5 h-3.5" />
