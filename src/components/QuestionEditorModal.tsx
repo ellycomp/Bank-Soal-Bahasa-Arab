@@ -83,6 +83,86 @@ function makeRangeFromTextOffsets(root: HTMLElement, start: number, end: number)
   return range;
 }
 
+
+/** Otomatis membungkus rangkaian huruf Arab/Latin dengan font dan ukuran masing-masing. */
+function applyAutomaticMixedFonts(editor: HTMLElement): void {
+  const selection = window.getSelection();
+  let caretStart = 0;
+  let caretEnd = 0;
+  const getOffset = (container: Node, offset: number) => {
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    let total = 0;
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      if (node === container) return total + offset;
+      total += node.textContent?.length || 0;
+    }
+    return total;
+  };
+  if (selection?.rangeCount) {
+    const r = selection.getRangeAt(0);
+    if (editor.contains(r.startContainer) && editor.contains(r.endContainer)) {
+      caretStart = getOffset(r.startContainer, r.startOffset);
+      caretEnd = getOffset(r.endContainer, r.endOffset);
+    }
+  }
+
+  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  let node: Node | null;
+  while ((node = walker.nextNode())) nodes.push(node as Text);
+
+  const arabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  const latin = /[A-Za-z0-9]/;
+  nodes.forEach(textNode => {
+    const value = textNode.data;
+    if (!value || !textNode.parentNode) return;
+    const runs: Array<{ text: string; family: string; size: string }> = [];
+    for (const ch of value) {
+      const family = arabic.test(ch) ? 'Amiri Quran' : latin.test(ch) ? 'Times New Roman' : '';
+      const size = family === 'Amiri Quran' ? '20pt' : family === 'Times New Roman' ? '11pt' : '';
+      const last = runs[runs.length - 1];
+      if (last && last.family === family && last.size === size) last.text += ch;
+      else runs.push({ text: ch, family, size });
+    }
+    if (runs.length === 1 && !runs[0].family) return;
+    const fragment = document.createDocumentFragment();
+    runs.forEach(run => {
+      if (!run.family) {
+        fragment.appendChild(document.createTextNode(run.text));
+      } else {
+        const span = document.createElement('span');
+        span.style.fontFamily = run.family;
+        span.style.fontSize = run.size;
+        span.appendChild(document.createTextNode(run.text));
+        fragment.appendChild(span);
+      }
+    });
+    textNode.replaceWith(fragment);
+  });
+
+  const locate = (target: number) => {
+    const tw = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    let total = 0;
+    let current: Node | null;
+    while ((current = tw.nextNode())) {
+      const len = current.textContent?.length || 0;
+      if (target <= total + len) return { node: current, offset: Math.max(0, target - total) };
+      total += len;
+    }
+    return { node: editor, offset: editor.childNodes.length };
+  };
+  if (selection) {
+    const a = locate(caretStart);
+    const b = locate(caretEnd);
+    const restored = document.createRange();
+    restored.setStart(a.node, Math.min(a.offset, a.node.textContent?.length ?? a.node.childNodes.length));
+    restored.setEnd(b.node, Math.min(b.offset, b.node.textContent?.length ?? b.node.childNodes.length));
+    selection.removeAllRanges();
+    selection.addRange(restored);
+  }
+}
+
 const DEFAULT_OPTIONS: QuestionOption[] = [
   { key: 'أ', text: '' },
   { key: 'ب', text: '' },
@@ -558,7 +638,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               dir="rtl"
               contentEditable
               suppressContentEditableWarning
-              onInput={(e) => { const el=e.currentTarget; setPromptHtml(el.innerHTML); setPromptArabic(el.innerText); }}
+              onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setPromptHtml(cleanPromptHtml(el.innerHTML)); setPromptArabic(el.innerText); }}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' || e.shiftKey) return;
                 e.preventDefault();
@@ -700,7 +780,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         suppressContentEditableWarning
                         dir="auto"
                         onFocus={() => { activeOptionKey.current=opt.key; setFocusedField({ kind: 'option', key: opt.key }); }}
-                        onInput={e=>{const el=e.currentTarget;setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:el.innerHTML}:item));}}
+                        onInput={e=>{const el=e.currentTarget;applyAutomaticMixedFonts(el);setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:cleanPromptHtml(el.innerHTML)}:item));}}
                         onMouseUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         onPointerUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         onTouchEnd={()=>{activeOptionKey.current=opt.key;window.setTimeout(()=>{const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();},100);}}
