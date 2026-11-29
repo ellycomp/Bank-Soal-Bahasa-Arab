@@ -269,7 +269,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          <p className="m-0" style={{ fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
