@@ -248,8 +248,12 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
               <div dir="rtl" className="space-y-4">
                 {pgQuestions.map((q: Question, idx: number) => {
-                  const orderedOptions = q.options
-                    ? orderOptionsForLayout(q.options, data.mcOptionLayout)
+                  // Pilihan د hanya ditampilkan jika teksnya diisi.
+                  const filledOptions = (q.options || []).filter(
+                    (option) => Boolean((option.text || '').trim())
+                  );
+                  const orderedOptions = filledOptions.length
+                    ? orderOptionsForLayout(filledOptions, data.mcOptionLayout)
                     : [];
                   const optionGridClass =
                     data.mcOptionLayout === 'single_row'
