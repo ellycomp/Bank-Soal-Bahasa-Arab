@@ -169,6 +169,35 @@ export async function saveExamToGoogleDrive(
   return savedPdf;
 }
 
+
+/** Uploads the exact PDF blob generated from the visible exam sheet. */
+export async function savePdfBlobToGoogleDrive(
+  accessToken: string,
+  data: ExamData,
+  pdfBlob: Blob
+): Promise<DriveSavedFile> {
+  const folderId = await ensureAppDriveFolder(accessToken);
+  const suffix = 'Naskah Soal';
+  const fileName = `${data.identity.subject} ${data.identity.className} (${data.paperSize}) - ${suffix}.pdf`;
+  const boundary = `-------banksoal_pdf_${Date.now()}`;
+  const metadata = { name: fileName, parents: [folderId], mimeType: 'application/pdf' };
+  const body = new Blob([
+    `--${boundary}\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n${JSON.stringify(metadata)}\\r\\n`,
+    `--${boundary}\\r\\nContent-Type: application/pdf\\r\\n\\r\\n`,
+    pdfBlob,
+    `\\r\\n--${boundary}--\\r\\n`,
+  ]);
+  return await fetchGoogleJson<DriveSavedFile>(
+    `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,webViewLink`,
+    accessToken,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+      body,
+    }
+  );
+}
+
 /**
  * Exports a Google Doc saved in Drive directly as a native PDF file.
  */
