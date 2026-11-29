@@ -72,6 +72,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [promptHtml, setPromptHtml] = useState('');
   const promptSelection = useRef<Range | null>(null);
   const optionEditorRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const optionSelections = useRef<Record<string, Range | null>>({});
   const [optionFontFamily, setOptionFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
   const [optionFontSize, setOptionFontSize] = useState<12 | 20>(20);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
@@ -191,11 +192,29 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     }
 
     if (focusedField.kind === 'option') {
-      setOptions((prev) =>
-        prev.map((opt) =>
-          opt.key === focusedField.key ? { ...opt, text: opt.text + char } : opt
-        )
-      );
+      const editor = optionEditorRefs.current[focusedField.key];
+      if (!editor) return;
+      editor.focus();
+      const selection = window.getSelection();
+      const savedRange = optionSelections.current[focusedField.key];
+      const range = savedRange && editor.contains(savedRange.commonAncestorContainer)
+        ? savedRange.cloneRange()
+        : document.createRange();
+      if (!savedRange || !editor.contains(range.commonAncestorContainer)) {
+        range.selectNodeContents(editor);
+        range.collapse(false);
+      }
+      range.deleteContents();
+      const textNode = document.createTextNode(char);
+      range.insertNode(textNode);
+      range.setStartAfter(textNode);
+      range.collapse(true);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      optionSelections.current[focusedField.key] = range.cloneRange();
+      setOptions(prev => prev.map(opt => opt.key === focusedField.key
+        ? { ...opt, text: editor.innerText, html: editor.innerHTML }
+        : opt));
     } else if (focusedField.kind === 'answerKey') {
       setAnswerKey((prev) => prev + char);
     } else if (focusedField.kind === 'alternatives') {
@@ -551,6 +570,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         dir="auto"
                         onFocus={() => setFocusedField({ kind: 'option', key: opt.key })}
                         onInput={e=>{const el=e.currentTarget;setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:el.innerHTML}:item));}}
+                        onMouseUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
+                        onKeyUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         data-placeholder={"Teks pilihan "+opt.key+"..."}
                         className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
                         style={{fontFamily:optionFontFamily,fontSize:optionFontSize+"pt",lineHeight:1.6,textAlign:"start"}}
