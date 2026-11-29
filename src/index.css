@@ -113,6 +113,13 @@
   width: 100%;
 }
 
+/* Thin single divider above exam sections; independent from the school header rule */
+.section-divider-rule {
+  border-top: 0.75pt solid #777777;
+  height: 0;
+  width: 100%;
+}
+
 /* Dotted writing lines for essay & short answers */
 .answer-line-dotted {
   border-bottom: 1.25px dotted #222222;
