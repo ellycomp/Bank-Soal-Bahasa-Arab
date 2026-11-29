@@ -16,6 +16,8 @@ export interface Question {
   type: QuestionType;
   topic: string;
   promptArabic: string;
+  promptFontFamily?: 'Traditional Arabic' | 'Times New Roman';
+  promptFontSize?: 12 | 20;
   /** Optional Latin prompt note if needed */
   promptNoteLatin?: string;
   /** Only for pilihan_ganda (3 options أ–ج or 4 options أ–د) */
