@@ -108,12 +108,12 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
       </div>
 
       {/* Identitas Soal Table */}
-      <table className="w-full font-latin-exam border-collapse mb-4">
+      <table className="w-full font-latin-exam border-collapse mb-4 border-0">
         <tbody>
-          <tr className="border border-neutral-300">
+          <tr>
             <td className="py-1.5 px-2.5 w-[19%] align-top whitespace-nowrap">Mata Pelajaran</td>
             <td className="py-1.5 px-1 w-[2%] align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 w-[31%] align-top border-r border-neutral-300">
+            <td className="py-1.5 px-2.5 w-[31%] align-top">
               {identity.subject}
             </td>
             <td className="py-1.5 px-2.5 w-[21%] align-top whitespace-nowrap">Kelas</td>
@@ -123,7 +123,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
           <tr className="border border-neutral-300">
             <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Hari/Tanggal</td>
             <td className="py-1.5 px-1 align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 align-top border-r border-neutral-300">
+            <td className="py-1.5 px-2.5 align-top">
               {identity.dayDate}
             </td>
             <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Waktu</td>
