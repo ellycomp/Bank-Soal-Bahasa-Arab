@@ -9,6 +9,9 @@ export type PaperSize = 'A4' | 'F4';
 export interface QuestionOption {
   key: 'أ' | 'ب' | 'ج' | 'د';
   text: string;
+  html?: string;
+  fontFamily?: 'Traditional Arabic' | 'Times New Roman';
+  fontSize?: 12 | 20;
 }
 
 export type GradeLevel = 3 | 4 | 5 | 6;
