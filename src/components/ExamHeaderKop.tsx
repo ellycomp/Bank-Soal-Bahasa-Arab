@@ -151,6 +151,11 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
         </tbody>
       </table>
 
+      {/* Garis pemisah tipis sebelum petunjuk */}
+      {showInstructions && generalInstructions.length > 0 && (
+        <div className="border-t border-neutral-400 w-full mb-2.5" aria-hidden="true" />
+      )}
+
       {/* Petunjuk Pengerjaan */}
       {showInstructions && generalInstructions.length > 0 && (
         <div className="font-latin-exam mb-5">
