@@ -25,9 +25,6 @@ function loadScript(src: string, test: () => boolean): Promise<void> {
   });
 }
 
-function frameSafeTreeWalker(root: Node): TreeWalker {
-  return document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-}
 
 async function ensurePdfLibraries() {
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => !!window.html2canvas);
@@ -94,38 +91,9 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     paddingTop: '0',
     paddingBottom: '0',
   });
-  // Normalize mixed Arabic/Latin runs before canvas rendering. Explicit
-  // bidi isolation prevents Latin words (for example "orange") from being
-  // reordered into Arabic glyphs or causing glyph overlap in the PDF.
-  clone.querySelectorAll<HTMLElement>('.exam-question-item p[dir="rtl"]').forEach((paragraph) => {
-    const walker = frameSafeTreeWalker(paragraph);
-    const textNodes: Text[] = [];
-    let current: Node | null;
-    while ((current = walker.nextNode())) textNodes.push(current as Text);
-    textNodes.forEach((textNode) => {
-      const value = textNode.data;
-      if (!/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(value) &&
-          !/[A-Za-z0-9]/.test(value)) return;
-      const parts = value.match(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+|[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*/g);
-      if (!parts || !textNode.parentNode) return;
-      const fragment = frameDoc.createDocumentFragment();
-      let offset = 0;
-      parts.forEach((part) => {
-        const at = value.indexOf(part, offset);
-        if (at > offset) fragment.appendChild(frameDoc.createTextNode(value.slice(offset, at)));
-        const span = frameDoc.createElement('span');
-        const isArabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part);
-        span.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
-        span.style.unicodeBidi = 'isolate';
-        span.style.direction = isArabic ? 'rtl' : 'ltr';
-        span.appendChild(frameDoc.createTextNode(part));
-        fragment.appendChild(span);
-        offset = at + part.length;
-      });
-      if (offset < value.length) fragment.appendChild(frameDoc.createTextNode(value.slice(offset)));
-      textNode.replaceWith(fragment);
-    });
-  });
+  // Preserve the exact Arabic/Latin DOM produced by the exam preview.
+  // Do not split or rebuild Arabic text nodes: doing so can break joining,
+  // ligatures, and harakat placement during canvas rendering.
 
   // Remove gray borders from identity tables, but keep a clearly boxed
   // assessment table. Reapply its grid after the generic cleanup.
