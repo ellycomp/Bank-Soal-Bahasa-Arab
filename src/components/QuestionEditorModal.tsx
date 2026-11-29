@@ -235,13 +235,19 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!promptArabic.trim()) {
+    const currentPrompt = promptEditableRef.current?.innerText ?? promptArabic;
+    const currentPromptHtml = promptEditableRef.current?.innerHTML ?? promptHtml;
+    const currentOptions = options.map((opt) => {
+      const editor = optionEditorRefs.current[opt.key];
+      return editor ? { ...opt, text: editor.innerText, html: editor.innerHTML } : opt;
+    });
+    if (!currentPrompt.trim()) {
       setErrorMessage('Teks soal berbahasa Arab wajib diisi.');
       return;
     }
 
     if (type === 'pilihan_ganda') {
-      const visibleOpts = options.slice(0, optionCount);
+      const visibleOpts = currentOptions.slice(0, optionCount);
       const hasEmptyOption = visibleOpts.some((opt) => !opt.text.trim());
       if (hasEmptyOption) {
         setErrorMessage(
@@ -275,14 +281,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         type,
         topic: topic.trim() || 'Umum',
         gradeLevel,
-        promptArabic: promptArabic.trim(),
-        promptHtml: promptHtml ? cleanPromptHtml(promptHtml) : undefined,
+        promptArabic: currentPrompt.trim(),
+        promptHtml: currentPromptHtml ? cleanPromptHtml(currentPromptHtml) : undefined,
         promptFontFamily,
         promptFontSize,
         promptNoteLatin: promptNoteLatin.trim() || undefined,
         options:
           type === 'pilihan_ganda'
-            ? options.slice(0, optionCount).map((o) => ({ ...o, text: o.text.trim(), html: o.html ? cleanPromptHtml(o.html) : undefined }))
+            ? currentOptions.slice(0, optionCount).map((o) => ({ ...o, text: o.text.trim(), html: o.html ? cleanPromptHtml(o.html) : undefined }))
             : undefined,
         answerKey: answerKey.trim(),
         acceptedAlternatives:
@@ -682,8 +688,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             Batal
           </button>
           <button
-            type="button"
-            onClick={handleSubmit}
+            type="submit"
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors cursor-pointer"
           >
             <Check className="w-3.5 h-3.5" />
