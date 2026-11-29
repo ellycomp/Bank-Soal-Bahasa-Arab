@@ -420,6 +420,19 @@ export async function buildWordDocumentHtml(
       font-family: 'Times New Roman', serif;
       font-size: 12pt;
       color: #000000;
+      border: none !important;
+      outline: none !important;
+      background: #ffffff !important;
+    }
+    /* Hilangkan bingkai/batas area luar yang dapat ditampilkan WPS Office. */
+    div.Section1,
+    div.Section1 > table,
+    div.Section1 table,
+    div.Section1 tr,
+    div.Section1 td {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
     }
     /* Arabic typography tuned for Microsoft Word and WPS Office.
        Extra leading prevents harakat (tashkeel) from colliding with adjacent lines. */
