@@ -297,7 +297,7 @@ export async function buildWordDocumentHtml(
                   ${orderedOpts
                     .map((opt) => {
                       const isCorrect = options.includeAnswerKey && q.answerKey === opt.key;
-                      return `<td style="width:${colWidth}; text-align:right; padding:2pt 4pt; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><strong>${escapeHtml(opt.key)}.</strong> ${escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
+                      return `<td style="width:${colWidth}; text-align:right; padding:2pt 4pt; font-family:'Amiri Quran','Arial',serif; font-size:20pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><strong>${escapeHtml(opt.key)}.</strong> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
                     })
                     .join('')}
                 </tr>
@@ -307,10 +307,10 @@ export async function buildWordDocumentHtml(
             // Two rows: Top row = أ (right) & ج (left), Bottom row = ب (right) & د (left)
             const row1 = orderedOpts.slice(0, 2);
             const row2 = orderedOpts.slice(2, 4);
-            const renderCell = (opt?: { key: string; text: string }) => {
+            const renderCell = (opt?: { key: string; text: string; html?: string }) => {
               if (!opt) return '<td style="width:50%;"></td>';
               const isCorrect = options.includeAnswerKey && q.answerKey === opt.key;
-              return `<td style="width:50%; text-align:right; padding:2pt 6pt; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><strong>${escapeHtml(opt.key)}.</strong> ${escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
+              return `<td style="width:50%; text-align:right; padding:2pt 6pt; font-family:'Amiri Quran','Arial',serif; font-size:20pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><strong>${escapeHtml(opt.key)}.</strong> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
             };
             optionsTable = `
               <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">
