@@ -281,12 +281,16 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                       {/* RTL Options Grid: Single Row (أ ب ج د) or Stacked 2 (Top: أ & ج, Bottom: ب & د) */}
                       {orderedOptions.length > 0 && (
                         <div className={`grid ${optionGridClass} pr-9 mt-1.5 font-arabic-exam`}>
-                          {orderedOptions.map((opt) => {
+                          {orderedOptions.map((opt, optionIndex) => {
                             const isCorrect = showAnswerKey && q.answerKey === opt.key;
+                            const expandLastOption =
+                              data.mcOptionLayout !== 'single_row' &&
+                              orderedOptions.length === 3 &&
+                              optionIndex === 2;
                             return (
                               <div
                                 key={opt.key}
-                                className={`flex items-baseline gap-1.5 px-1.5 py-0.5 rounded ${
+                                className={`flex items-baseline gap-1.5 px-1.5 py-0.5 rounded ${expandLastOption ? 'col-span-2' : ''} ${
                                   isCorrect
                                     ? 'bg-[#ECFDF5] border border-[#0E6B47]'
                                     : ''
