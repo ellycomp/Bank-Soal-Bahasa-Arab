@@ -132,18 +132,28 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    const rememberOptionRange = () => {
+    const rememberEditorRange = () => {
       const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+
+      // Simpan posisi kursor/seleksi prompt, termasuk posisi kursor tunggal
+      // yang diperlukan untuk menempelkan harakat tepat setelah huruf.
+      const promptEditor = promptEditableRef.current;
+      if (focusedField.kind === 'prompt' && promptEditor &&
+          promptEditor.contains(range.startContainer) && promptEditor.contains(range.endContainer)) {
+        promptSelection.current = range.cloneRange();
+        return;
+      }
+
       const key = activeOptionKey.current;
       const editor = key ? optionEditorRefs.current[key] : null;
-      if (!sel || !sel.rangeCount || sel.isCollapsed || !editor) return;
-      const range = sel.getRangeAt(0);
-      if (editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
+      if (editor && editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
         optionSelections.current[key!] = range.cloneRange();
       }
     };
-    document.addEventListener('selectionchange', rememberOptionRange);
-    return () => document.removeEventListener('selectionchange', rememberOptionRange);
+    document.addEventListener('selectionchange', rememberEditorRange);
+    return () => document.removeEventListener('selectionchange', rememberEditorRange);
   }, [isOpen]);
 
   useEffect(() => {
@@ -283,7 +293,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   const rememberPromptSelection = () => {
     const selection = window.getSelection();
-    if (selection && selection.rangeCount && promptEditableRef.current?.contains(selection.anchorNode)) {
+    const editor = promptEditableRef.current;
+    if (selection && selection.rangeCount && editor &&
+        editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
       promptSelection.current = selection.getRangeAt(0).cloneRange();
     }
   };
