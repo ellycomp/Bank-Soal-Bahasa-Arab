@@ -1,128 +1,79 @@
 import { PaperSize } from '../types/exam';
 
-type Html2PdfWorker = {
-  set(options: Record<string, unknown>): Html2PdfWorker;
-  from(element: HTMLElement): Html2PdfWorker;
-  save(): Promise<void>;
-};
-
-type Html2PdfFactory = () => Html2PdfWorker;
-
-declare global {
-  interface Window {
-    html2pdf?: Html2PdfFactory;
-  }
-}
-
-let libraryPromise: Promise<Html2PdfFactory> | null = null;
-
-function loadHtml2Pdf(): Promise<Html2PdfFactory> {
-  if (window.html2pdf) return Promise.resolve(window.html2pdf);
-  if (libraryPromise) return libraryPromise;
-
-  libraryPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-html2pdf]');
-    const script = existing || document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-    script.async = true;
-    script.dataset.html2pdf = 'true';
-    script.onload = () => {
-      if (window.html2pdf) resolve(window.html2pdf);
-      else reject(new Error('Pustaka PDF berhasil dimuat tetapi tidak tersedia.'));
-    };
-    script.onerror = () => {
-      libraryPromise = null;
-      reject(new Error('Pustaka PDF tidak dapat dimuat. Periksa koneksi internet lalu coba lagi.'));
-    };
-    if (!existing) document.head.appendChild(script);
-  });
-
-  return libraryPromise;
-}
-
 /**
- * Tailwind CSS v4 emits oklch() colors. html2canvas does not understand
- * that color syntax, so copy browser-computed styles (resolved to RGB)
- * onto a standalone export clone and remove stylesheets from its snapshot.
+ * Export with the browser's native print engine instead of html2canvas.
+ * html2canvas rasterizes Arabic text and can lose Arabic glyph shaping,
+ * ligatures and harakat positioning. Native printing preserves the browser's
+ * Arabic text shaping and produces a crisp PDF.
  */
-function createPdfSafeClone(source: HTMLElement): HTMLElement {
-  const clone = source.cloneNode(true) as HTMLElement;
-  const sourceNodes = [source, ...Array.from(source.querySelectorAll<HTMLElement>('*'))];
-  const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
-
-  sourceNodes.forEach((sourceNode, index) => {
-    const cloneNode = cloneNodes[index];
-    const computed = window.getComputedStyle(sourceNode);
-
-    for (let i = 0; i < computed.length; i += 1) {
-      const property = computed.item(i);
-      let value = computed.getPropertyValue(property);
-      if (!value) continue;
-
-      // Browser computed colors are normally RGB; guard against any
-      // remaining modern color functions that html2canvas cannot parse.
-      if (/oklch\(|oklab\(|color\(/i.test(value)) {
-        if (property === 'color') value = '#000000';
-        else if (property.includes('background')) value = '#ffffff';
-        else if (property.includes('border')) value = '0px none transparent';
-        else continue;
-      }
-      cloneNode.style.setProperty(property, value, computed.getPropertyPriority(property));
-    }
-  });
-
-  return clone;
-}
-
 export async function downloadExamElementAsPdf(
   element: HTMLElement,
   paperSize: PaperSize,
   filename: string
 ): Promise<void> {
-  await document.fonts.ready;
-  const html2pdf = await loadHtml2Pdf();
-  const format: string | number[] =
-    paperSize === 'F4' ? [215, 330] : 'a4';
+  if (!element.isConnected) {
+    throw new Error('Lembar soal tidak ditemukan pada halaman.');
+  }
 
-  const exportClone = createPdfSafeClone(element);
-  const holder = document.createElement('div');
-  holder.style.position = 'fixed';
-  holder.style.left = '-10000px';
-  holder.style.top = '0';
-  holder.style.width = paperSize === 'F4' ? '215mm' : '210mm';
-  holder.style.background = '#ffffff';
-  holder.appendChild(exportClone);
-  document.body.appendChild(holder);
+  await document.fonts.ready;
+
+  const previousTitle = document.title;
+  const pageSize = paperSize === 'F4' ? '215mm 330mm' : '210mm 297mm';
+  const styleId = 'native-pdf-export-page-style';
+  let pageStyle = document.getElementById(styleId) as HTMLStyleElement | null;
+
+  if (!pageStyle) {
+    pageStyle = document.createElement('style');
+    pageStyle.id = styleId;
+    document.head.appendChild(pageStyle);
+  }
+
+  pageStyle.textContent = `
+    @media print {
+      @page {
+        size: ${pageSize} portrait;
+        margin: 12mm 14mm 14mm 14mm;
+      }
+      html, body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-only-container {
+        display: block !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .exam-paper-sheet {
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      .font-arabic-exam, .font-arabic-inline {
+        direction: rtl !important;
+        unicode-bidi: isolate !important;
+        font-feature-settings: "kern" 1, "liga" 1, "calt" 1 !important;
+        text-rendering: optimizeLegibility !important;
+      }
+    }
+  `;
+
+  // The browser uses this title as the suggested PDF filename.
+  document.title = filename.replace(/\\.pdf$/i, '');
 
   try {
-    await html2pdf()
-      .set({
-        margin: 0,
-        filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: '#ffffff',
-          scrollX: 0,
-          scrollY: 0,
-          logging: false,
-          onclone: (clonedDocument: Document) => {
-            clonedDocument.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => node.remove());
-          },
-        },
-        jsPDF: {
-          unit: 'mm',
-          format,
-          orientation: 'portrait',
-          compress: true,
-        },
-        pagebreak: { mode: ['css', 'legacy'] },
-      })
-      .from(exportClone)
-      .save();
+    // Allow the print stylesheet and title to be applied before opening print.
+    await new Promise<void>((resolve) =>
+      window.requestAnimationFrame(() => resolve())
+    );
+    window.print();
   } finally {
-    holder.remove();
+    document.title = previousTitle;
   }
 }
