@@ -156,7 +156,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setPromptArabic(editingQuestion.promptArabic);
       setPromptHtml(editingQuestion.promptHtml || '');
       if (promptEditableRef.current) promptEditableRef.current.innerHTML = editingQuestion.promptHtml || editingQuestion.promptArabic;
-      setPromptFontFamily(editingQuestion.promptFontFamily || 'Amiri Quran');
+      setPromptFontFamily(editingQuestion.promptFontFamily === 'Times New Roman' ? 'Times New Roman' : 'Amiri Quran');
       setPromptFontSize(editingQuestion.promptFontSize || 20);
       setPromptNoteLatin(editingQuestion.promptNoteLatin || '');
       const existingLen = editingQuestion.options?.length === 3 ? 3 : 4;
@@ -695,7 +695,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         onKeyUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         data-placeholder={"Teks pilihan "+opt.key+"..."}
                         className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
-                        style={{fontFamily:opt.fontFamily || "Amiri Quran",fontSize:(opt.fontSize || 20)+"pt",lineHeight:1.6,textAlign:"start"}}
+                        style={{fontFamily:opt.fontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran",fontSize:(opt.fontSize || 20)+"pt",lineHeight:1.6,textAlign:"start"}}
                       />
                       {isSelected && (
                         <span
