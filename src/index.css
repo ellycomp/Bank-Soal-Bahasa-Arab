@@ -14,8 +14,8 @@
 /* Official Exam Document Typography — Exact User Specification */
 .font-latin-exam {
   font-family: 'Times New Roman', 'Tinos', Times, Georgia, serif;
-  font-size: 12pt;
-  line-height: 1.45;
+  font-size: 11pt;
+  line-height: 1.4;
   color: #000000;
 }
 
