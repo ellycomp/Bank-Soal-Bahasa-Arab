@@ -284,8 +284,25 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     requestAnimationFrame(() => {
       editingQuestion.options?.forEach(opt => {
         const editor = optionEditorRefs.current[opt.key];
-        if (editor) editor.innerHTML = opt.html || opt.text || '';
+        if (editor) {
+          // Pulihkan HTML tersimpan, lalu kenali ulang tiap karakter agar format
+          // Arab 20pt dan Latin 11pt tetap benar setelah halaman/modal dibuka ulang.
+          editor.innerHTML = opt.html || opt.text || '';
+          applyAutomaticMixedFonts(editor);
+          const normalizedHtml = cleanPromptHtml(editor.innerHTML);
+          setOptions(prev => prev.map(item => item.key === opt.key
+            ? { ...item, text: editor.innerText, html: normalizedHtml }
+            : item));
+        }
       });
+      const promptEditor = promptEditableRef.current;
+      if (promptEditor) {
+        promptEditor.innerHTML = editingQuestion.promptHtml || editingQuestion.promptArabic || '';
+        applyAutomaticMixedFonts(promptEditor);
+        const normalizedPromptHtml = cleanPromptHtml(promptEditor.innerHTML);
+        setPromptHtml(normalizedPromptHtml);
+        setPromptArabic(promptEditor.innerText);
+      }
     });
   }, [isOpen, editingQuestion]);
 
