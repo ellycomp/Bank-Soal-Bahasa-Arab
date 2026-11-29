@@ -127,9 +127,9 @@ export async function saveExamToGoogleDrive(
     `--${boundary}`,
     `Content-Type: ${contentMime}; charset=UTF-8`,
     '',
-    `\\ufeff${html}`,
+    `\ufeff${html}`,
     `--${boundary}--`,
-  ].join('\\r\\n');
+  ].join('\r\n');
 
   const created = await fetchGoogleJson<DriveSavedFile>(
     `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,webViewLink`,
@@ -151,10 +151,10 @@ export async function saveExamToGoogleDrive(
   const pdfBoundary = `-------banksoal_pdf_${Date.now()}`;
   const pdfMetadata = { name: fileName, parents: [folderId], mimeType: 'application/pdf' };
   const pdfBody = new Blob([
-    `--${pdfBoundary}\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n${JSON.stringify(pdfMetadata)}\\r\\n`,
-    `--${pdfBoundary}\\r\\nContent-Type: application/pdf\\r\\n\\r\\n`,
+    `--${pdfBoundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(pdfMetadata)}\r\n`,
+    `--${pdfBoundary}\r\nContent-Type: application/pdf\r\n\r\n`,
     pdfBlob,
-    `\\r\\n--${pdfBoundary}--`,
+    `\r\n--${pdfBoundary}--`,
   ]);
   const savedPdf = await fetchGoogleJson<DriveSavedFile>(
     `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,webViewLink`,
