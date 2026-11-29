@@ -14,6 +14,7 @@ import { PracticeExamView } from './components/PracticeExamView';
 import { AdminPanel, AdminSection } from './components/AdminPanel';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { applyPrintPaperSize, downloadExamAsWord } from './utils/exportDocument';
+import { downloadExamElementAsPdf } from './utils/exportPdf';
 import {
   initGoogleAuth,
   signInWithGoogleWorkspace,
@@ -180,13 +181,32 @@ export default function App() {
     }
   };
 
-  const handlePrintPdf = () => {
-    applyPrintPaperSize(examData.paperSize);
+  const handlePrintPdf = async () => {
+    const tabToExport = activeTab === 'kunci' ? 'kunci' : 'naskah';
     if (activeTab !== 'naskah' && activeTab !== 'kunci') {
-      setActiveTab('naskah');
-      window.setTimeout(() => window.print(), 180);
-    } else {
-      window.print();
+      setActiveTab(tabToExport);
+      await new Promise((resolve) => window.setTimeout(resolve, 300));
+    }
+
+    try {
+      const paper = document.querySelector<HTMLElement>('.exam-paper-sheet');
+      if (!paper) {
+        throw new Error('Lembar soal belum siap. Buka tab Naskah atau Kunci Jawaban lalu coba lagi.');
+      }
+
+      const safeName = (value: string) =>
+        value.trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '');
+      const documentType = tabToExport === 'kunci' ? 'Kunci-Jawaban' : 'Naskah-Soal';
+      const filename = `Bank-Soal-Bahasa-Arab-${safeName(examData.identity.className)}-${examData.paperSize}-${documentType}.pdf`;
+
+      showGlobalNotice('success', 'PDF sedang disiapkan. Tunggu hingga unduhan dimulai.');
+      await downloadExamElementAsPdf(paper, examData.paperSize, filename);
+      showGlobalNotice('success', `PDF berhasil dibuat: ${filename}`);
+    } catch (error) {
+      showGlobalNotice(
+        'error',
+        error instanceof Error ? error.message : 'PDF gagal dibuat. Periksa koneksi internet dan coba lagi.'
+      );
     }
   };
 
