@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap");
 @import "tailwindcss";
 
 @layer base {
@@ -20,7 +21,7 @@
 }
 
 .font-arabic-exam {
-  font-family: 'Traditional Arabic', 'Amiri', serif;
+  font-family: 'Amiri Quran', 'Amiri Quran', 'Amiri', serif;
   font-size: 20pt;
   line-height: 1.85;
   color: #000000;
@@ -29,7 +30,7 @@
 }
 
 .font-arabic-inline {
-  font-family: 'Traditional Arabic', 'Amiri', serif;
+  font-family: 'Amiri Quran', 'Amiri Quran', 'Amiri', serif;
   font-size: 20pt;
   line-height: 1.6;
   direction: rtl;
