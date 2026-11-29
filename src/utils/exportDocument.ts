@@ -240,7 +240,7 @@ export async function buildWordDocumentHtml(
             (q, idx) => `
             <div style="border:0.75pt solid #666; padding:6pt 8pt; margin-bottom:8pt;">
               <div dir="rtl" style="font-family:'Traditional Arabic','Arial',serif; mso-bidi-font-family:'Traditional Arabic'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right;">
-                <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong> ${escapeHtml(q.promptArabic)}
+                <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong> ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
               </div>
               <div dir="rtl" style="font-family:'Traditional Arabic','Arial',serif; mso-bidi-font-family:'Traditional Arabic'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; color:#0E6B47; text-align:right; margin-top:4pt;">
                 ${escapeHtml(q.answerKey)}
@@ -324,7 +324,7 @@ export async function buildWordDocumentHtml(
         bodyContent += `
           <div style="margin-bottom:8pt;">
             <div dir="rtl" style="font-family:'Traditional Arabic','Arial',serif; mso-bidi-font-family:'Traditional Arabic'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
-              <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${escapeHtml(q.promptArabic)}
+              <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
             </div>
             ${optionsTable}
             ${
@@ -350,7 +350,7 @@ export async function buildWordDocumentHtml(
         bodyContent += `
           <div style="margin-bottom:10pt;">
             <div dir="rtl" style="font-family:'Traditional Arabic','Arial',serif; mso-bidi-font-family:'Traditional Arabic'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
-              <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${escapeHtml(q.promptArabic)}
+              <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
             </div>
             ${
               options.includeAnswerKey
@@ -375,7 +375,7 @@ export async function buildWordDocumentHtml(
         bodyContent += `
           <div style="margin-bottom:12pt;">
             <div dir="rtl" style="font-family:'Traditional Arabic','Arial',serif; mso-bidi-font-family:'Traditional Arabic'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
-              <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${escapeHtml(q.promptArabic)}
+              <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
             </div>
             ${
               options.includeAnswerKey
