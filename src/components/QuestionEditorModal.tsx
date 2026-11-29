@@ -563,7 +563,38 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 <span className="text-xs font-semibold text-[#344A40]">Format pilihan:</span>
                 <select aria-label="Font pilihan jawaban" value={optionFontFamily} onChange={e=>setOptionFontFamily(e.target.value as 'Traditional Arabic'|'Times New Roman')} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option>Traditional Arabic</option><option>Times New Roman</option></select>
                 <select aria-label="Ukuran pilihan jawaban" value={optionFontSize} onChange={e=>setOptionFontSize(Number(e.target.value) as 12|20)} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option value={12}>12 pt</option><option value={20}>20 pt</option></select>
-                <button type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{const sel=window.getSelection();if(!sel||!sel.rangeCount)return;const range=sel.getRangeAt(0);const editor=Object.values(optionEditorRefs.current).find(el=>el?.contains(range.commonAncestorContainer));if(!editor||range.collapsed)return;const span=document.createElement('span');span.style.fontFamily=optionFontFamily;span.style.fontSize=optionFontSize+'pt';try{span.appendChild(range.extractContents());range.insertNode(span);const key=Object.keys(optionEditorRefs.current).find(k=>optionEditorRefs.current[k]===editor);if(key)setOptions(prev=>prev.map(o=>o.key===key?{...o,html:editor.innerHTML,text:editor.innerText}:o));}catch{/* selection unavailable */}}} className="rounded bg-[#0E6B47] text-white px-3 py-1.5 text-xs">Terapkan pada teks terpilih</button>
+                <button
+                  type="button"
+                  onMouseDown={e=>e.preventDefault()}
+                  onClick={()=>{
+                    const key=activeOptionKey.current;
+                    const editor=key?optionEditorRefs.current[key]:null;
+                    const savedRange=key?optionSelections.current[key]:null;
+                    if(!editor||!savedRange||savedRange.collapsed||!editor.contains(savedRange.commonAncestorContainer)){
+                      setErrorMessage('Blok teks pada salah satu pilihan jawaban terlebih dahulu, lalu tekan Terapkan.');
+                      return;
+                    }
+                    try{
+                      const range=savedRange.cloneRange();
+                      const span=document.createElement('span');
+                      span.style.fontFamily=optionFontFamily;
+                      span.style.fontSize=optionFontSize+'pt';
+                      span.appendChild(range.extractContents());
+                      range.insertNode(span);
+                      const nextRange=document.createRange();
+                      nextRange.selectNodeContents(span);
+                      const selection=window.getSelection();
+                      selection?.removeAllRanges();
+                      selection?.addRange(nextRange);
+                      optionSelections.current[key]=nextRange.cloneRange();
+                      editor.focus();
+                      setOptions(prev=>prev.map(o=>o.key===key?{...o,html:editor.innerHTML,text:editor.innerText}:o));
+                    }catch{
+                      setErrorMessage('Format tidak dapat diterapkan. Blok ulang teks pilihan jawaban, lalu coba lagi.');
+                    }
+                  }}
+                  className="rounded bg-[#0E6B47] text-white px-3 py-1.5 text-xs"
+                >Terapkan pada teks terpilih</button>
                 <span className="text-[11px] text-[#64786F]">Pilih huruf pada salah satu jawaban, lalu terapkan font dan ukuran.</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3" dir="rtl">
