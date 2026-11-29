@@ -265,7 +265,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                   return (
                     <div key={q.id} className="exam-question-item">
                       <div className="flex items-baseline gap-2.5 font-arabic-exam">
-                        <span className="font-bold shrink-0 min-w-[28px] text-right">
+                        <span className="font-normal shrink-0 min-w-[28px] text-right">
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
@@ -343,7 +343,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                 {isianQuestions.map((q: Question, idx: number) => (
                   <div key={q.id} className="exam-question-item">
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
-                      <span className="font-bold shrink-0 min-w-[28px] text-right">
+                      <span className="font-normal shrink-0 min-w-[28px] text-right">
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
@@ -399,7 +399,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                 {essayQuestions.map((q: Question, idx: number) => (
                   <div key={q.id} className="exam-question-item">
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
-                      <span className="font-bold shrink-0 min-w-[28px] text-right">
+                      <span className="font-normal shrink-0 min-w-[28px] text-right">
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
