@@ -75,7 +75,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
     return (
       <div className="font-latin-exam mb-3 mt-5 first:mt-2">
         {type === 'pilihan_ganda' && (
-          <div className="kop-double-rule mb-2" aria-hidden="true" />
+          <div className="section-divider-rule mb-2" aria-hidden="true" />
         )}
         <h2 className="text-[11pt] font-bold text-black">
           {sec.label} {sec.title}
