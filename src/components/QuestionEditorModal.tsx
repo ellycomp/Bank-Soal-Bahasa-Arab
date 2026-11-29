@@ -679,7 +679,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         </form>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 bg-[#F8FAF9] border-t border-[#E3EAE6] flex items-center justify-end gap-3">
+        <div className="px-6 py-3.5 bg-[#F8FAF9] border-t-2 border-[#C7D2CC] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
