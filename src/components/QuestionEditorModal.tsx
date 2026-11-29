@@ -618,18 +618,31 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     try{
                       const range=makeRangeFromTextOffsets(editor,saved.start,saved.end);
                       if(!range){setErrorMessage('Posisi teks tidak ditemukan. Blok ulang teks, lalu coba lagi.');return;}
+                      const selectedContent=range.extractContents();
                       const span=document.createElement('span');
                       span.style.fontFamily=optionFontFamily;
                       span.style.fontSize=optionFontSize+'pt';
-                      range.surroundContents(span);
+                      span.appendChild(selectedContent);
+                      range.insertNode(span);
                       const nextRange=document.createRange();
                       nextRange.selectNodeContents(span);
                       const selection=window.getSelection();
+                      editor.focus();
                       selection?.removeAllRanges();
                       selection?.addRange(nextRange);
-                      optionSelections.current[key]={start:saved.start,end:saved.start+(span.textContent?.length||0)};
-                      editor.focus();
-                      setOptions(prev=>prev.map(o=>o.key===key?{...o,html:editor.innerHTML,text:editor.innerText}:o));
+                      const updatedText=editor.innerText;
+                      const updatedHtml=editor.innerHTML;
+                      optionSelections.current[key]={
+                        start:saved.start,
+                        end:saved.start+(span.textContent?.length||0)
+                      };
+                      setOptions(prev=>prev.map(o=>o.key===key?{
+                        ...o,
+                        text:updatedText,
+                        html:updatedHtml,
+                        fontFamily:optionFontFamily,
+                        fontSize:optionFontSize
+                      }:o));
                     }catch{
                       setErrorMessage('Format tidak dapat diterapkan pada pilihan ini. Blok ulang teks yang diinginkan, lalu tekan Terapkan.');
                     }
