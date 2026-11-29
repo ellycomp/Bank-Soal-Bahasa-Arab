@@ -47,13 +47,33 @@ export async function downloadExamElementAsPdf(
         padding: 0 !important;
         margin: 0 !important;
       }
-      .exam-paper-sheet {
+      .exam-paper-sheet,
+      article.exam-paper-sheet {
         width: 100% !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
-        border: 0 !important;
+        border: none !important;
+        outline: none !important;
         box-shadow: none !important;
+        background: #fff !important;
+      }
+      /* Hilangkan seluruh garis tabel pada hasil cetak/PDF,
+         termasuk border inline dari komponen React. */
+      .exam-paper-sheet table,
+      .exam-paper-sheet thead,
+      .exam-paper-sheet tbody,
+      .exam-paper-sheet tr,
+      .exam-paper-sheet th,
+      .exam-paper-sheet td {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        border-collapse: collapse !important;
+      }
+      .exam-paper-sheet th,
+      .exam-paper-sheet td {
+        background-image: none !important;
       }
       .font-arabic-exam, .font-arabic-inline {
         direction: rtl !important;
