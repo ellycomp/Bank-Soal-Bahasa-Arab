@@ -40,6 +40,40 @@ function loadHtml2Pdf(): Promise<Html2PdfFactory> {
   return libraryPromise;
 }
 
+/**
+ * Tailwind CSS v4 emits oklch() colors. html2canvas does not understand
+ * that color syntax, so copy browser-computed styles (resolved to RGB)
+ * onto a standalone export clone and remove stylesheets from its snapshot.
+ */
+function createPdfSafeClone(source: HTMLElement): HTMLElement {
+  const clone = source.cloneNode(true) as HTMLElement;
+  const sourceNodes = [source, ...Array.from(source.querySelectorAll<HTMLElement>('*'))];
+  const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
+
+  sourceNodes.forEach((sourceNode, index) => {
+    const cloneNode = cloneNodes[index];
+    const computed = window.getComputedStyle(sourceNode);
+
+    for (let i = 0; i < computed.length; i += 1) {
+      const property = computed.item(i);
+      let value = computed.getPropertyValue(property);
+      if (!value) continue;
+
+      // Browser computed colors are normally RGB; guard against any
+      // remaining modern color functions that html2canvas cannot parse.
+      if (/oklch\(|oklab\(|color\(/i.test(value)) {
+        if (property === 'color') value = '#000000';
+        else if (property.includes('background')) value = '#ffffff';
+        else if (property.includes('border')) value = '0px none transparent';
+        else continue;
+      }
+      cloneNode.style.setProperty(property, value, computed.getPropertyPriority(property));
+    }
+  });
+
+  return clone;
+}
+
 export async function downloadExamElementAsPdf(
   element: HTMLElement,
   paperSize: PaperSize,
@@ -50,28 +84,45 @@ export async function downloadExamElementAsPdf(
   const format: string | number[] =
     paperSize === 'F4' ? [215, 330] : 'a4';
 
-  await html2pdf()
-    .set({
-      margin: 0,
-      filename,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: '#ffffff',
-        scrollX: 0,
-        scrollY: 0,
-        logging: false,
-      },
-      jsPDF: {
-        unit: 'mm',
-        format,
-        orientation: 'portrait',
-        compress: true,
-      },
-      pagebreak: { mode: ['css', 'legacy'] },
-    })
-    .from(element)
-    .save();
+  const exportClone = createPdfSafeClone(element);
+  const holder = document.createElement('div');
+  holder.style.position = 'fixed';
+  holder.style.left = '-10000px';
+  holder.style.top = '0';
+  holder.style.width = paperSize === 'F4' ? '215mm' : '210mm';
+  holder.style.background = '#ffffff';
+  holder.appendChild(exportClone);
+  document.body.appendChild(holder);
+
+  try {
+    await html2pdf()
+      .set({
+        margin: 0,
+        filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0,
+          logging: false,
+          onclone: (clonedDocument: Document) => {
+            clonedDocument.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => node.remove());
+          },
+        },
+        jsPDF: {
+          unit: 'mm',
+          format,
+          orientation: 'portrait',
+          compress: true,
+        },
+        pagebreak: { mode: ['css', 'legacy'] },
+      })
+      .from(exportClone)
+      .save();
+  } finally {
+    holder.remove();
+  }
 }
