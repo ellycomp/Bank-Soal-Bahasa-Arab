@@ -11,10 +11,24 @@ export interface QuestionOption {
   text: string;
 }
 
+export type GradeLevel = 3 | 4 | 5 | 6;
+
+export type ExamType = 'Harian' | 'Sumatif Tengah Semester' | 'Sumatif Akhir Semester' | 'Sumatif Akhir Tahun';
+
+export interface ExamSchedule {
+  examType: ExamType;
+  semester: 'Ganjil' | 'Genap';
+  academicYear: string;
+  examDate: string;
+  supervisor: string;
+  gradeLevel: GradeLevel;
+}
+
 export interface Question {
   id: string;
   type: QuestionType;
   topic: string;
+  gradeLevel?: GradeLevel;
   promptArabic: string;
   promptHtml?: string;
   promptFontFamily?: 'Traditional Arabic' | 'Times New Roman';
@@ -75,6 +89,7 @@ export interface ScoreConfig {
 export interface ExamData {
   kop: KopConfig;
   identity: ExamIdentity;
+  examSchedule?: ExamSchedule;
   generalInstructions: string[];
   sections: Record<QuestionType, SectionInstruction>;
   scores: ScoreConfig;
