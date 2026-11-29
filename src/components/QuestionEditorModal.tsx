@@ -71,6 +71,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [promptFontSize, setPromptFontSize] = useState<12 | 20>(20);
   const [promptHtml, setPromptHtml] = useState('');
   const promptSelection = useRef<Range | null>(null);
+  const optionEditorRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [optionFontFamily, setOptionFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
+  const [optionFontSize, setOptionFontSize] = useState<12 | 20>(20);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
   const [optionCount, setOptionCount] = useState<3 | 4>(4);
   const [options, setOptions] = useState<QuestionOption[]>(DEFAULT_OPTIONS);
@@ -269,7 +272,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         promptNoteLatin: promptNoteLatin.trim() || undefined,
         options:
           type === 'pilihan_ganda'
-            ? options.slice(0, optionCount).map((o) => ({ ...o, text: o.text.trim() }))
+            ? options.slice(0, optionCount).map((o) => ({ ...o, text: o.text.trim(), html: o.html ? cleanPromptHtml(o.html) : undefined }))
             : undefined,
         answerKey: answerKey.trim(),
         acceptedAlternatives:
@@ -491,6 +494,13 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   </span>
                 </div>
               </div>
+              <div className="flex flex-wrap items-center gap-2 rounded-md bg-[#F2F5F3] p-2">
+                <span className="text-xs font-semibold text-[#344A40]">Format pilihan:</span>
+                <select aria-label="Font pilihan jawaban" value={optionFontFamily} onChange={e=>setOptionFontFamily(e.target.value as 'Traditional Arabic'|'Times New Roman')} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option>Traditional Arabic</option><option>Times New Roman</option></select>
+                <select aria-label="Ukuran pilihan jawaban" value={optionFontSize} onChange={e=>setOptionFontSize(Number(e.target.value) as 12|20)} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option value={12}>12 pt</option><option value={20}>20 pt</option></select>
+                <button type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{const sel=window.getSelection();if(!sel||!sel.rangeCount)return;const range=sel.getRangeAt(0);const editor=Object.values(optionEditorRefs.current).find(el=>el?.contains(range.commonAncestorContainer));if(!editor||range.collapsed)return;const span=document.createElement('span');span.style.fontFamily=optionFontFamily;span.style.fontSize=optionFontSize+'pt';try{span.appendChild(range.extractContents());range.insertNode(span);const key=Object.keys(optionEditorRefs.current).find(k=>optionEditorRefs.current[k]===editor);if(key)setOptions(prev=>prev.map(o=>o.key===key?{...o,html:editor.innerHTML,text:editor.innerText}:o));}catch{/* selection unavailable */}}} className="rounded bg-[#0E6B47] text-white px-3 py-1.5 text-xs">Terapkan pada teks terpilih</button>
+                <span className="text-[11px] text-[#64786F]">Pilih huruf pada salah satu jawaban, lalu terapkan font dan ukuran.</span>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3" dir="rtl">
                 {activeOptions.map((opt) => {
                   const isSelected = answerKey === opt.key;
@@ -515,20 +525,16 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       >
                         {opt.key}
                       </button>
-                      <input
-                        type="text"
-                        dir="rtl"
-                        value={opt.text}
+                      <div
+                        ref={el=>{optionEditorRefs.current[opt.key]=el;}}
+                        contentEditable
+                        suppressContentEditableWarning
+                        dir="auto"
                         onFocus={() => setFocusedField({ kind: 'option', key: opt.key })}
-                        onChange={(e) =>
-                          setOptions((prev) =>
-                            prev.map((item) =>
-                              item.key === opt.key ? { ...item, text: e.target.value } : item
-                            )
-                          )
-                        }
-                        placeholder={`Teks pilihan ${opt.key}...`}
-                        className="flex-1 px-2.5 py-1 font-arabic-exam bg-transparent focus:outline-none"
+                        onInput={e=>{const el=e.currentTarget;setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:el.innerHTML}:item));}}
+                        data-placeholder={"Teks pilihan "+opt.key+"..."}
+                        className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
+                        style={{fontFamily:optionFontFamily,fontSize:optionFontSize+"pt",lineHeight:1.6,textAlign:"start"}}
                       />
                       {isSelected && (
                         <span
