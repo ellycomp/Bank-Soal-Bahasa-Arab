@@ -1,10 +1,12 @@
 import { PaperSize } from '../types/exam';
 
 /**
- * Export with the browser's native print engine instead of html2canvas.
- * html2canvas rasterizes Arabic text and can lose Arabic glyph shaping,
- * ligatures and harakat positioning. Native printing preserves the browser's
- * Arabic text shaping and produces a crisp PDF.
+ * Use the browser's native print engine so Arabic shaping, ligatures and
+ * harakat remain correct in the resulting PDF.
+ *
+ * IMPORTANT: window.print() must run synchronously from the user's click.
+ * Awaiting document.fonts.ready or requestAnimationFrame first can discard
+ * Android Chrome's user activation and cause the print preview to disappear.
  */
 export async function downloadExamElementAsPdf(
   element: HTMLElement,
@@ -14,8 +16,6 @@ export async function downloadExamElementAsPdf(
   if (!element.isConnected) {
     throw new Error('Lembar soal tidak ditemukan pada halaman.');
   }
-
-  await document.fonts.ready;
 
   const previousTitle = document.title;
   const pageSize = paperSize === 'F4' ? '215mm 330mm' : '210mm 297mm';
@@ -64,14 +64,10 @@ export async function downloadExamElementAsPdf(
     }
   `;
 
-  // The browser uses this title as the suggested PDF filename.
+  // Set the suggested filename, then open the print UI in the same user
+  // gesture. Do not await anything before window.print().
   document.title = filename.replace(/\\.pdf$/i, '');
-
   try {
-    // Allow the print stylesheet and title to be applied before opening print.
-    await new Promise<void>((resolve) =>
-      window.requestAnimationFrame(() => resolve())
-    );
     window.print();
   } finally {
     document.title = previousTitle;
