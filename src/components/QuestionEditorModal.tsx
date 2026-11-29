@@ -147,9 +147,35 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   const insertArabicSymbol = (char: string) => {
     if (focusedField.kind === 'prompt') {
-      setPromptArabic((prev) => prev + char);
-      promptRef.current?.focus();
-    } else if (focusedField.kind === 'option') {
+      const editor = promptEditableRef.current;
+      if (!editor) return;
+
+      editor.focus();
+      const selection = window.getSelection();
+      const range = promptSelection.current && editor.contains(promptSelection.current.commonAncestorContainer)
+        ? promptSelection.current.cloneRange()
+        : document.createRange();
+
+      if (!promptSelection.current || !editor.contains(range.commonAncestorContainer)) {
+        range.selectNodeContents(editor);
+        range.collapse(false);
+      }
+
+      range.deleteContents();
+      const textNode = document.createTextNode(char);
+      range.insertNode(textNode);
+      range.setStartAfter(textNode);
+      range.collapse(true);
+
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      promptSelection.current = range.cloneRange();
+      setPromptHtml(editor.innerHTML);
+      setPromptArabic(editor.innerText);
+      return;
+    }
+
+    if (focusedField.kind === 'option') {
       setOptions((prev) =>
         prev.map((opt) =>
           opt.key === focusedField.key ? { ...opt, text: opt.text + char } : opt
