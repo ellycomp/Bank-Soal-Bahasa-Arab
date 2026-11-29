@@ -420,8 +420,16 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
           {/* Closing Arabic Greeting & Teacher Score Table */}
           {totalQuestions > 0 && (
-            <footer className="mt-8 pt-4 border-t border-neutral-300 flex items-center justify-between gap-6">
-              <div className="font-latin-exam text-[11pt] text-neutral-700">
+            <footer className="exam-paper-footer mt-8 pt-3 border-t border-neutral-300 flex flex-col items-stretch gap-3">
+              <div className="text-center self-end w-full">
+                <p dir="rtl" className="font-arabic-exam text-[20pt] m-0 leading-snug">
+                  مَعَ النَّجَاحِ وَالتَّوْفِيقِ
+                </p>
+                <p className="font-latin-exam text-[11pt] italic text-neutral-600 m-0">
+                  Selamat Mengerjakan
+                </p>
+              </div>
+              <div className="font-latin-exam text-[11pt] text-neutral-700 self-stretch mt-8">
                 <table className="border-collapse border border-neutral-400 text-center">
                   <thead>
                     <tr className="bg-neutral-50">
@@ -452,14 +460,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                 </table>
               </div>
 
-              <div className="text-center">
-                <p className="font-arabic-exam text-[20pt] m-0 leading-snug">
-                  مَعَ النَّجَاحِ وَالتَّوْفِيقِ
-                </p>
-                <p className="font-latin-exam text-[11pt] italic text-neutral-600">
-                  Selamat Mengerjakan
-                </p>
-              </div>
+
             </footer>
           )}
         </article>
