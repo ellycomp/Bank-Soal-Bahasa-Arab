@@ -207,6 +207,7 @@ function serializeQuestionsToRows(data: ExamData): string[][] {
     'Font_Pertanyaan',
     'Ukuran_Font_Pertanyaan',
     'HTML_Pertanyaan',
+    'Kelas',
   ];
 
   const rows = data.questions.map((q) => {
@@ -230,6 +231,7 @@ function serializeQuestionsToRows(data: ExamData): string[][] {
       q.promptFontFamily || 'Traditional Arabic',
       String(q.promptFontSize || 20),
       q.promptHtml || '',
+      String(q.gradeLevel || 3),
     ];
   });
 
@@ -241,6 +243,7 @@ function serializeConfigToRows(data: ExamData): string[][] {
     ['Kunci_Pengaturan', 'Nilai_JSON'],
     ['kop', JSON.stringify(data.kop)],
     ['identity', JSON.stringify(data.identity)],
+    ['examSchedule', JSON.stringify(data.examSchedule || null)],
     ['generalInstructions', JSON.stringify(data.generalInstructions)],
     ['sections', JSON.stringify(data.sections)],
     ['scores', JSON.stringify(data.scores)],
@@ -341,7 +344,7 @@ export async function syncExamDataToSpreadsheet(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ranges: [`${QUESTIONS_SHEET_TITLE}!A1:Q1000`, `${CONFIG_SHEET_TITLE}!A1:B100`],
+        ranges: [`${QUESTIONS_SHEET_TITLE}!A1:R1000`, `${CONFIG_SHEET_TITLE}!A1:B100`],
       }),
     }
   );
@@ -393,7 +396,7 @@ export async function loadExamDataFromSpreadsheet(
     throw new Error('Spreadsheet tidak memiliki lembar kerja (sheet) yang dapat dibaca.');
   }
 
-  const ranges = [encodeURIComponent(`${questionsTab}!A1:P1000`)];
+  const ranges = [encodeURIComponent(`${questionsTab}!A1:R1000`)];
   const hasConfigTab = sheetTitles.includes(CONFIG_SHEET_TITLE);
   if (hasConfigTab) {
     ranges.push(encodeURIComponent(`${CONFIG_SHEET_TITLE}!A1:B100`));
@@ -452,6 +455,7 @@ export async function loadExamDataFromSpreadsheet(
         promptFontFamily: row[14] === 'Times New Roman' ? 'Times New Roman' : 'Traditional Arabic',
         promptFontSize: Number(row[15]) === 12 ? 12 : 20,
         promptHtml: row[16] ? String(row[16]) : undefined,
+        gradeLevel: ([3, 4, 5, 6].includes(Number(row[17])) ? Number(row[17]) : 3) as 3 | 4 | 5 | 6,
       };
     });
 
@@ -467,6 +471,7 @@ export async function loadExamDataFromSpreadsheet(
       const key = row[0].trim();
       if (key === 'kop') nextData.kop = { ...DEFAULT_EXAM_DATA.kop, ...val };
       if (key === 'identity') nextData.identity = { ...DEFAULT_EXAM_DATA.identity, ...val };
+      if (key === 'examSchedule' && val) nextData.examSchedule = val;
       if (key === 'generalInstructions' && Array.isArray(val)) nextData.generalInstructions = val;
       if (key === 'sections') nextData.sections = { ...DEFAULT_EXAM_DATA.sections, ...val };
       if (key === 'scores') nextData.scores = { ...DEFAULT_EXAM_DATA.scores, ...val };
