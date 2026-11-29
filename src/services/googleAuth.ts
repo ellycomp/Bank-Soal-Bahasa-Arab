@@ -28,7 +28,7 @@ const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 WORKSPACE_SCOPES.forEach((scope) => provider.addScope(scope));
-provider.setCustomParameters({ prompt: 'consent' });
+provider.setCustomParameters({ prompt: 'consent', login_hint: 'arsipadmn.qudwah@gmail.com' });
 
 // In-memory access token cache ONLY (never stored in localStorage/sessionStorage)
 let isSigningIn = false;
