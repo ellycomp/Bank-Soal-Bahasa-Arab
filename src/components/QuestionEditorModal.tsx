@@ -73,6 +73,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const promptSelection = useRef<Range | null>(null);
   const optionEditorRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const optionSelections = useRef<Record<string, Range | null>>({});
+  const activeOptionKey = useRef<string | null>(null);
   const [optionFontFamily, setOptionFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
   const [optionFontSize, setOptionFontSize] = useState<12 | 20>(20);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
@@ -191,12 +192,13 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       return;
     }
 
-    if (focusedField.kind === 'option') {
-      const editor = optionEditorRefs.current[focusedField.key];
+    if (focusedField.kind === 'option' || activeOptionKey.current) {
+      const optionKey = focusedField.kind === 'option' ? focusedField.key : activeOptionKey.current!;
+      const editor = optionEditorRefs.current[optionKey];
       if (!editor) return;
       editor.focus();
       const selection = window.getSelection();
-      const savedRange = optionSelections.current[focusedField.key];
+      const savedRange = optionSelections.current[optionKey];
       const range = savedRange && editor.contains(savedRange.commonAncestorContainer)
         ? savedRange.cloneRange()
         : document.createRange();
@@ -211,8 +213,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       range.collapse(true);
       selection?.removeAllRanges();
       selection?.addRange(range);
-      optionSelections.current[focusedField.key] = range.cloneRange();
-      setOptions(prev => prev.map(opt => opt.key === focusedField.key
+      optionSelections.current[optionKey] = range.cloneRange();
+      setOptions(prev => prev.map(opt => opt.key === optionKey
         ? { ...opt, text: editor.innerText, html: editor.innerHTML }
         : opt));
     } else if (focusedField.kind === 'answerKey') {
@@ -568,10 +570,12 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         contentEditable
                         suppressContentEditableWarning
                         dir="auto"
-                        onFocus={() => setFocusedField({ kind: 'option', key: opt.key })}
+                        onFocus={() => { activeOptionKey.current=opt.key; setFocusedField({ kind: 'option', key: opt.key }); }}
                         onInput={e=>{const el=e.currentTarget;setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:el.innerHTML}:item));}}
-                        onMouseUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
-                        onKeyUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
+                        onMouseUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}}
+                        onPointerUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}}
+                        onTouchEnd={()=>{window.setTimeout(()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}},0);}}
+                        onKeyUp={()=>{const sel=window.getSelection();if(sel?.rangeCount&&optionEditorRefs.current[opt.key]?.contains(sel.anchorNode)){activeOptionKey.current=opt.key;optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}}
                         data-placeholder={"Teks pilihan "+opt.key+"..."}
                         className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
                         style={{fontFamily:optionFontFamily,fontSize:optionFontSize+"pt",lineHeight:1.6,textAlign:"start"}}
