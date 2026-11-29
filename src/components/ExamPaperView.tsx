@@ -286,7 +286,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                                     : ''
                                 }`}
                               >
-                                <span className="font-bold shrink-0">{opt.key}.</span>
+                                <span className="font-normal shrink-0">{opt.key}.</span>
                                 <span>{opt.html ? <span dangerouslySetInnerHTML={{ __html: opt.html }} /> : renderMixedScriptText(opt.text)}</span>
                                 {isCorrect && (
                                   <span
