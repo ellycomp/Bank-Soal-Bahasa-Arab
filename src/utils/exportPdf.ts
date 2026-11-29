@@ -107,20 +107,21 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     node.style.borderCollapse = 'collapse';
   });
   frameDoc.open();
-  frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet"></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
+  frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
   frameDoc.close();
   frameDoc.body.appendChild(clone);
   iframe.style.height = `${Math.ceil(clone.scrollHeight)}px`;
 
   try {
-    // The PDF canvas must load the same Arabic font as the live page.
-    // Without this, fallback fonts draw isolated Arabic glyphs and detached harakat.
+    // Load Amiri Quran in the isolated renderer before taking the snapshot.
+    // Attach listeners before appending the link so a fast cache hit is not missed.
     await new Promise<void>((resolve, reject) => {
-      const fontLink = frameDoc.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com"]');
-      if (!fontLink) return reject(new Error('Font Arab tidak ditemukan.'));
-      fontLink.addEventListener('load', () => resolve(), { once: true });
-      fontLink.addEventListener('error', () => reject(new Error('Gagal memuat font Arab untuk PDF.')), { once: true });
-      if (frameDoc.fonts.check('20pt "Amiri Quran"')) resolve();
+      const fontLink = frameDoc.createElement('link');
+      fontLink.rel = 'stylesheet';
+      fontLink.href = 'https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap';
+      fontLink.onload = () => resolve();
+      fontLink.onerror = () => reject(new Error('Gagal memuat font Amiri Quran untuk PDF. Periksa koneksi internet.'));
+      frameDoc.head.appendChild(fontLink);
     });
     await frameDoc.fonts.load('20pt "Amiri Quran"');
     await frameDoc.fonts.ready;
