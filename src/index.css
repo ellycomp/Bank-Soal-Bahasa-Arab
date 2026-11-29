@@ -43,7 +43,7 @@
 
 /* A4 & F4 (Folio) Paper Canvas Simulation */
 .exam-paper-sheet {
-  padding: 10mm 12.5mm 20mm 12.5mm;
+  padding: 10mm 20mm 20mm 20mm;
   background: #ffffff;
   color: #000000;
   box-shadow: 0 1px 3px rgba(15, 23, 20, 0.08), 0 8px 28px rgba(15, 23, 20, 0.06);
