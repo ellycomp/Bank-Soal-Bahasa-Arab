@@ -199,9 +199,9 @@ export default function App() {
       const documentType = tabToExport === 'kunci' ? 'Kunci-Jawaban' : 'Naskah-Soal';
       const filename = `Bank-Soal-Bahasa-Arab-${safeName(examData.identity.className)}-${examData.paperSize}-${documentType}.pdf`;
 
-      showGlobalNotice('success', 'PDF sedang disiapkan. Tunggu hingga unduhan dimulai.');
+      showGlobalNotice('success', 'Jendela cetak PDF dibuka. Pilih “Simpan sebagai PDF”, lalu tentukan folder penyimpanan pada perangkat.');
       await downloadExamElementAsPdf(paper, examData.paperSize, filename);
-      showGlobalNotice('success', `PDF berhasil dibuat: ${filename}`);
+      showGlobalNotice('success', 'Jendela cetak telah ditutup. Jika tadi memilih “Simpan”, periksa folder Download atau lokasi yang dipilih.');
     } catch (error) {
       showGlobalNotice(
         'error',
