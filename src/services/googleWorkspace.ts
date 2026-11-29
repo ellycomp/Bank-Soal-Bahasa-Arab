@@ -92,7 +92,7 @@ export async function saveExamToGoogleDrive(
   accessToken: string,
   data: ExamData,
   options: {
-    format: 'word' | 'gdoc';
+    format: 'word' | 'gdoc' | 'pdf';
     includeAnswerKey: boolean;
     answerKeyOnly?: boolean;
   }
@@ -109,19 +109,16 @@ export async function saveExamToGoogleDrive(
     ? 'Naskah + Kunci'
     : 'Naskah Soal';
   const baseTitle = `${data.identity.subject} ${data.identity.className} (${data.paperSize}) - ${suffix}`;
-  const fileName = options.format === 'word' ? `${baseTitle}.doc` : baseTitle;
-
-  const metadata: Record<string, unknown> = {
-    name: fileName,
-    parents: [folderId],
-    mimeType:
-      options.format === 'gdoc'
-        ? 'application/vnd.google-apps.document'
-        : 'application/msword',
-  };
+  const isPdf = options.format === 'pdf';
+  const fileName = options.format === 'word' ? `${baseTitle}.doc` : isPdf ? `${baseTitle}.pdf` : baseTitle;
 
   const boundary = `-------banksoal_${Date.now()}`;
-  const contentMime = options.format === 'gdoc' ? 'text/html' : 'application/msword';
+  const metadata: Record<string, unknown> = {
+    name: isPdf ? `${baseTitle} (sementara)` : fileName,
+    parents: [folderId],
+    mimeType: options.format === 'word' ? 'application/msword' : 'application/vnd.google-apps.document',
+  };
+  const contentMime = options.format === 'word' ? 'application/msword' : 'text/html';
   const body = [
     `--${boundary}`,
     'Content-Type: application/json; charset=UTF-8',
@@ -130,21 +127,46 @@ export async function saveExamToGoogleDrive(
     `--${boundary}`,
     `Content-Type: ${contentMime}; charset=UTF-8`,
     '',
-    `\ufeff${html}`,
+    `\\ufeff${html}`,
     `--${boundary}--`,
-  ].join('\r\n');
+  ].join('\\r\\n');
 
-  return await fetchGoogleJson<DriveSavedFile>(
+  const created = await fetchGoogleJson<DriveSavedFile>(
     `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,webViewLink`,
     accessToken,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': `multipart/related; boundary=${boundary}`,
-      },
+      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
       body,
     }
   );
+  if (!isPdf) return created;
+
+  const pdfResponse = await fetch(
+    `${DRIVE_API_BASE}/files/${encodeURIComponent(created.id)}/export?mimeType=application/pdf`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!pdfResponse.ok) throw new Error(`Gagal membuat PDF dari Google Drive (${pdfResponse.status}).`);
+  const pdfBlob = await pdfResponse.blob();
+  const pdfBoundary = `-------banksoal_pdf_${Date.now()}`;
+  const pdfMetadata = { name: fileName, parents: [folderId], mimeType: 'application/pdf' };
+  const pdfBody = new Blob([
+    `--${pdfBoundary}\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n${JSON.stringify(pdfMetadata)}\\r\\n`,
+    `--${pdfBoundary}\\r\\nContent-Type: application/pdf\\r\\n\\r\\n`,
+    pdfBlob,
+    `\\r\\n--${pdfBoundary}--`,
+  ]);
+  const savedPdf = await fetchGoogleJson<DriveSavedFile>(
+    `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,webViewLink`,
+    accessToken,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': `multipart/related; boundary=${pdfBoundary}` },
+      body: pdfBody,
+    }
+  );
+  await fetchGoogleJson<void>(`${DRIVE_API_BASE}/files/${encodeURIComponent(created.id)}`, accessToken, { method: 'DELETE' });
+  return savedPdf;
 }
 
 /**
