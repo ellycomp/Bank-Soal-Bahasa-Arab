@@ -36,6 +36,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [type, setType] = useState<QuestionType>(defaultType);
   const [topic, setTopic] = useState('');
   const [promptArabic, setPromptArabic] = useState('');
+  const [promptFontFamily, setPromptFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
+  const [promptFontSize, setPromptFontSize] = useState<12 | 20>(20);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
   const [optionCount, setOptionCount] = useState<3 | 4>(4);
   const [options, setOptions] = useState<QuestionOption[]>(DEFAULT_OPTIONS);
@@ -55,6 +57,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setType(editingQuestion.type);
       setTopic(editingQuestion.topic);
       setPromptArabic(editingQuestion.promptArabic);
+      setPromptFontFamily(editingQuestion.promptFontFamily || 'Traditional Arabic');
+      setPromptFontSize(editingQuestion.promptFontSize || 20);
       setPromptNoteLatin(editingQuestion.promptNoteLatin || '');
       const existingLen = editingQuestion.options?.length === 3 ? 3 : 4;
       setOptionCount(existingLen);
@@ -71,6 +75,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setType(defaultType);
       setTopic('Bahasa Arab');
       setPromptArabic('');
+      setPromptFontFamily('Traditional Arabic');
+      setPromptFontSize(20);
       setPromptNoteLatin('');
       setOptionCount(4);
       setOptions(DEFAULT_OPTIONS.map((o) => ({ ...o })));
@@ -161,6 +167,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         type,
         topic: topic.trim() || 'Umum',
         promptArabic: promptArabic.trim(),
+        promptFontFamily,
+        promptFontSize,
         promptNoteLatin: promptNoteLatin.trim() || undefined,
         options:
           type === 'pilihan_ganda'
@@ -302,7 +310,18 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               >
                 Teks Pertanyaan (Bahasa Arab — Kanan ke Kiri)
               </label>
-              <span className="text-xs text-[#5E736A]">Pratinjau langsung Traditional Arabic 20pt</span>
+              <div className="flex items-center gap-2">
+                <label className="text-xs text-[#53675E]">Font</label>
+                <select aria-label="Jenis font pertanyaan" value={promptFontFamily} onChange={(e) => setPromptFontFamily(e.target.value as 'Traditional Arabic' | 'Times New Roman')} className="text-xs border border-[#CFDAD4] rounded px-2 py-1 bg-white">
+                  <option value="Traditional Arabic">Traditional Arabic</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                </select>
+                <label className="text-xs text-[#53675E]">Ukuran</label>
+                <select aria-label="Ukuran font pertanyaan" value={promptFontSize} onChange={(e) => setPromptFontSize(Number(e.target.value) as 12 | 20)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1 bg-white">
+                  <option value={12}>12 pt</option>
+                  <option value={20}>20 pt</option>
+                </select>
+              </div>
             </div>
             <textarea
               ref={promptRef}
@@ -313,7 +332,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               onFocus={() => setFocusedField({ kind: 'prompt' })}
               onChange={(e) => setPromptArabic(e.target.value)}
               placeholder="اُكْتُبْ نَصَّ السُّؤَالِ هُنَا..."
-              className="w-full px-4 py-2.5 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              className="w-full px-4 py-2.5 bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              style={{ fontFamily: promptFontFamily, fontSize: `${promptFontSize}pt`, lineHeight: 1.8 }}
             />
           </div>
 
