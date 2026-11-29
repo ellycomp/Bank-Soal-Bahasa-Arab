@@ -100,7 +100,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
               Naskah Ujian ({data.paperSize === 'F4' ? 'F4 · 215×330mm' : 'A4 · 210×297mm'})
             </span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
-            <span>Traditional Arabic 20pt (RTL)</span>
+            <span>Amiri Quran 20pt (RTL)</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
             <span>Times New Roman 12pt</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
@@ -269,7 +269,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Traditional Arabic", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
@@ -347,7 +347,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
-                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Traditional Arabic", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
@@ -403,7 +403,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
-                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Traditional Arabic", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: q.promptHtml }} /> : renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
