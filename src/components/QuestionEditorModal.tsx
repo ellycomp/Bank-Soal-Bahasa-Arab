@@ -25,7 +25,7 @@ const cleanPromptHtml = (html: string): string => {
         if (el.tagName === 'SPAN') {
           const family = el.style.fontFamily.includes('Times New Roman') ? 'Times New Roman' :
             el.style.fontFamily.includes('Amiri Quran') ? 'Amiri Quran' : '';
-          const size = el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '20pt' ? '20pt' : '';
+          const size = el.style.fontSize === '11pt' ? '11pt' : el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '20pt' ? '20pt' : '';
           Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
           if (family) el.style.fontFamily = family;
           if (size) el.style.fontSize = size;
