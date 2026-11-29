@@ -38,6 +38,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [promptArabic, setPromptArabic] = useState('');
   const [promptFontFamily, setPromptFontFamily] = useState<'Traditional Arabic' | 'Times New Roman'>('Traditional Arabic');
   const [promptFontSize, setPromptFontSize] = useState<12 | 20>(20);
+  const [promptHtml, setPromptHtml] = useState('');
+  const promptSelection = useRef<Range | null>(null);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
   const [optionCount, setOptionCount] = useState<3 | 4>(4);
   const [options, setOptions] = useState<QuestionOption[]>(DEFAULT_OPTIONS);
@@ -49,6 +51,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   const [focusedField, setFocusedField] = useState<FocusedField>({ kind: 'prompt' });
   const promptRef = useRef<HTMLTextAreaElement | null>(null);
+  const promptEditableRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,6 +60,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setType(editingQuestion.type);
       setTopic(editingQuestion.topic);
       setPromptArabic(editingQuestion.promptArabic);
+      setPromptHtml(editingQuestion.promptHtml || '');
+      if (promptEditableRef.current) promptEditableRef.current.innerHTML = editingQuestion.promptHtml || editingQuestion.promptArabic;
       setPromptFontFamily(editingQuestion.promptFontFamily || 'Traditional Arabic');
       setPromptFontSize(editingQuestion.promptFontSize || 20);
       setPromptNoteLatin(editingQuestion.promptNoteLatin || '');
@@ -75,6 +80,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setType(defaultType);
       setTopic('Bahasa Arab');
       setPromptArabic('');
+      setPromptHtml('');
+      if (promptEditableRef.current) promptEditableRef.current.innerHTML = '';
       setPromptFontFamily('Traditional Arabic');
       setPromptFontSize(20);
       setPromptNoteLatin('');
@@ -125,6 +132,36 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     }
   };
 
+  const rememberPromptSelection = () => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && promptEditableRef.current?.contains(selection.anchorNode)) {
+      promptSelection.current = selection.getRangeAt(0).cloneRange();
+    }
+  };
+
+  const applyPromptFormat = (font: string, size: 12 | 20) => {
+    const editor = promptEditableRef.current;
+    const range = promptSelection.current;
+    if (!editor || !range || range.collapsed || !editor.contains(range.commonAncestorContainer)) return;
+    const span = document.createElement('span');
+    span.style.fontFamily = font;
+    span.style.fontSize = `${size}pt`;
+    try {
+      span.appendChild(range.extractContents());
+      range.insertNode(span);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      const nextRange = document.createRange();
+      nextRange.selectNodeContents(span);
+      selection?.addRange(nextRange);
+      promptSelection.current = nextRange.cloneRange();
+      setPromptHtml(editor.innerHTML);
+      setPromptArabic(editor.innerText);
+    } catch {
+      setErrorMessage('Pilih teks dalam satu bagian terlebih dahulu, lalu atur font dan ukurannya.');
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!promptArabic.trim()) {
@@ -167,6 +204,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         type,
         topic: topic.trim() || 'Umum',
         promptArabic: promptArabic.trim(),
+        promptHtml: promptHtml || undefined,
         promptFontFamily,
         promptFontSize,
         promptNoteLatin: promptNoteLatin.trim() || undefined,
@@ -323,16 +361,28 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 </select>
               </div>
             </div>
-            <textarea
-              ref={promptRef}
+            <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md bg-[#F2F5F3] p-2">
+              <span className="text-xs font-semibold text-[#344A40]">Format teks terpilih:</span>
+              <select aria-label="Font teks terpilih" value={promptFontFamily} onChange={(e) => { setPromptFontFamily(e.target.value as 'Traditional Arabic' | 'Times New Roman'); applyPromptFormat(e.target.value, promptFontSize); }} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs">
+                <option value="Traditional Arabic">Traditional Arabic</option><option value="Times New Roman">Times New Roman</option>
+              </select>
+              <select aria-label="Ukuran teks terpilih" value={promptFontSize} onChange={(e) => { const z=Number(e.target.value) as 12 | 20; setPromptFontSize(z); applyPromptFormat(promptFontFamily,z); }} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs">
+                <option value={12}>12 pt</option><option value={20}>20 pt</option>
+              </select>
+              <span className="text-[11px] text-[#64786F]">Blok huruf terlebih dahulu, lalu pilih format.</span>
+            </div>
+            <div
               id="question-prompt-ar"
+              ref={(el) => { promptEditableRef.current = el; }}
               dir="rtl"
-              rows={2}
-              value={promptArabic}
+              contentEditable
+              suppressContentEditableWarning
+              onInput={(e) => { const el=e.currentTarget; setPromptHtml(el.innerHTML); setPromptArabic(el.innerText); }}
+              onMouseUp={rememberPromptSelection}
+              onKeyUp={rememberPromptSelection}
               onFocus={() => setFocusedField({ kind: 'prompt' })}
-              onChange={(e) => setPromptArabic(e.target.value)}
-              placeholder="اُكْتُبْ نَصَّ السُّؤَالِ هُنَا..."
-              className="w-full px-4 py-2.5 bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              data-placeholder="اُكْتُبْ نَصَّ السُّؤَالِ هُنَا..."
+              className="question-rich-editor w-full min-h-[76px] px-4 py-2.5 bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
               style={{ fontFamily: promptFontFamily, fontSize: `${promptFontSize}pt`, lineHeight: 1.8 }}
             />
           </div>
