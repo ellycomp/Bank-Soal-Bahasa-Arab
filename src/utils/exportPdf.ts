@@ -127,23 +127,49 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
     const pageHeight = isF4 ? 330 : 297;
-    const pagePixelHeight = Math.round(canvas.width * pageHeight / pageWidth);
+    // Safe print margins: 10 mm top/bottom, with the sheet's own
+    // horizontal padding retained. Keep each question together where possible.
+    const marginTopMm = 10;
+    const marginBottomMm = 10;
+    const usableHeightMm = pageHeight - marginTopMm - marginBottomMm;
+    const maxContentPixels = Math.round(canvas.width * usableHeightMm / pageWidth);
+    const pixelScale = canvas.width / clone.scrollWidth;
+    const questionTops = Array.from(clone.querySelectorAll<HTMLElement>('.exam-question-item'))
+      .map((node) => Math.max(0, Math.round((node.getBoundingClientRect().top - clone.getBoundingClientRect().top) * pixelScale)))
+      .filter((top) => top > 0)
+      .sort((a, b) => a - b);
+    const pageRanges: Array<{ start: number; end: number }> = [];
+    let pageStart = 0;
+    while (pageStart < canvas.height) {
+      const desiredEnd = Math.min(canvas.height, pageStart + maxContentPixels);
+      if (desiredEnd >= canvas.height) {
+        pageRanges.push({ start: pageStart, end: canvas.height });
+        break;
+      }
+      // Move the page break to the beginning of the next question rather
+      // than cutting through Arabic lines/options in the middle of a question.
+      const safeBreaks = questionTops.filter((top) => top > pageStart + maxContentPixels * 0.55 && top <= desiredEnd);
+      const pageEnd = safeBreaks.length ? safeBreaks[safeBreaks.length - 1] : desiredEnd;
+      pageRanges.push({ start: pageStart, end: pageEnd });
+      pageStart = pageEnd;
+    }
+
     const { jsPDF } = window.jspdf!;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [pageWidth, pageHeight], compress: true });
-    const pageCount = Math.ceil(canvas.height / pagePixelHeight);
-    for (let page = 0; page < pageCount; page++) {
+    pageRanges.forEach(({ start, end }, page) => {
       const slice = document.createElement('canvas');
       slice.width = canvas.width;
-      slice.height = Math.min(pagePixelHeight, canvas.height - page * pagePixelHeight);
+      slice.height = end - start;
       const ctx = slice.getContext('2d');
       if (!ctx) throw new Error('Gagal menyiapkan halaman PDF.');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(canvas, 0, page * pagePixelHeight, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+      ctx.drawImage(canvas, 0, start, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
       if (page > 0) pdf.addPage([pageWidth, pageHeight], 'portrait');
       const image = slice.toDataURL('image/jpeg', 0.96);
-      pdf.addImage(image, 'JPEG', 0, 0, pageWidth, slice.height * pageWidth / canvas.width, undefined, 'FAST');
-    }
+      const imageHeightMm = slice.height * pageWidth / canvas.width;
+      pdf.addImage(image, 'JPEG', 0, marginTopMm, pageWidth, Math.min(imageHeightMm, usableHeightMm), undefined, 'FAST');
+    });
     return pdf.output('blob');
   } finally {
     iframe.remove();
