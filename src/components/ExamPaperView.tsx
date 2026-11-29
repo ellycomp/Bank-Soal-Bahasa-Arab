@@ -430,31 +430,31 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                 </p>
               </div>
               <div className="font-latin-exam text-[11pt] text-neutral-700 self-stretch mt-4 flex justify-center">
-                <table className="border-collapse border border-neutral-400 text-center">
+                <table className="exam-score-table border-collapse text-center" style={{ border: "1px solid #333333", borderCollapse: "collapse", minWidth: "620px" }}>
                   <thead>
                     <tr className="bg-neutral-50">
-                      <th className="border border-neutral-400 px-3 py-1 font-bold">Bagian A</th>
-                      <th className="border border-neutral-400 px-3 py-1 font-bold">Bagian B</th>
-                      <th className="border border-neutral-400 px-3 py-1 font-bold">Bagian C</th>
-                      <th className="border border-neutral-400 px-3 py-1 font-bold">Total Nilai</th>
-                      <th className="border border-neutral-400 px-3 py-1 font-bold">Paraf Guru</th>
+                      <th className="px-3 py-1 font-bold" style={{ border: "1px solid #333333" }}>Bagian A</th>
+                      <th className="px-3 py-1 font-bold" style={{ border: "1px solid #333333" }}>Bagian B</th>
+                      <th className="px-3 py-1 font-bold" style={{ border: "1px solid #333333" }}>Bagian C</th>
+                      <th className="px-3 py-1 font-bold" style={{ border: "1px solid #333333" }}>Total Nilai</th>
+                      <th className="px-3 py-1 font-bold" style={{ border: "1px solid #333333" }}>Paraf Guru</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                      <td className="px-3 py-3 text-neutral-400" style={{ border: "1px solid #333333" }}>
                         / {pgSubtotal}
                       </td>
-                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                      <td className="px-3 py-3 text-neutral-400" style={{ border: "1px solid #333333" }}>
                         / {isianSubtotal}
                       </td>
-                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                      <td className="px-3 py-3 text-neutral-400" style={{ border: "1px solid #333333" }}>
                         / {essaySubtotal}
                       </td>
-                      <td className="border border-neutral-400 px-3 py-3 text-neutral-400">
+                      <td className="px-3 py-3 text-neutral-400" style={{ border: "1px solid #333333" }}>
                         / {totalPoints}
                       </td>
-                      <td className="border border-neutral-400 px-4 py-3" />
+                      <td className="px-4 py-3" style={{ border: "1px solid #333333" }} />
                     </tr>
                   </tbody>
                 </table>
