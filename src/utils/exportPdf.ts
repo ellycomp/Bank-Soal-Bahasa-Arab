@@ -96,12 +96,23 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     node.style.boxShadow = 'none';
   });
   frameDoc.open();
-  frameDoc.write('<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
+  frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet"></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
   frameDoc.close();
   frameDoc.body.appendChild(clone);
   iframe.style.height = `${Math.ceil(clone.scrollHeight)}px`;
 
   try {
+    // The PDF canvas must load the same Arabic font as the live page.
+    // Without this, fallback fonts draw isolated Arabic glyphs and detached harakat.
+    await new Promise<void>((resolve, reject) => {
+      const fontLink = frameDoc.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com"]');
+      if (!fontLink) return reject(new Error('Font Arab tidak ditemukan.'));
+      fontLink.addEventListener('load', () => resolve(), { once: true });
+      fontLink.addEventListener('error', () => reject(new Error('Gagal memuat font Arab untuk PDF.')), { once: true });
+      if (frameDoc.fonts.check('20pt "Amiri Quran"')) resolve();
+    });
+    await frameDoc.fonts.load('20pt "Amiri Quran"');
+    await frameDoc.fonts.ready;
     const canvas = await window.html2canvas!(clone, {
       scale: 2,
       backgroundColor: '#ffffff',
