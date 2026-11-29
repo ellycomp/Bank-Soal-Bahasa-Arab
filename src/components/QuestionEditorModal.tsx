@@ -248,16 +248,19 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
     if (type === 'pilihan_ganda') {
       const visibleOpts = currentOptions.slice(0, optionCount);
-      const hasEmptyOption = visibleOpts.some((opt) => !opt.text.trim());
-      if (hasEmptyOption) {
+      // Pilihan د bersifat opsional; pilihan أ، ب، ج tetap wajib diisi.
+      const hasEmptyRequiredOption = visibleOpts.some(
+        (opt) => opt.key !== 'د' && !opt.text.trim()
+      );
+      if (hasEmptyRequiredOption) {
         setErrorMessage(
-          optionCount === 3
-            ? 'Ketiga pilihan jawaban (أ، ب، ج) harus diisi lengkap.'
-            : 'Keempat pilihan jawaban (أ، ب، ج، د) harus diisi lengkap.'
+          'Pilihan jawaban أ، ب، dan ج wajib diisi. Pilihan د boleh dikosongkan.'
         );
         return;
       }
-      const allowedKeys = visibleOpts.map((o) => o.key);
+      const allowedKeys = visibleOpts
+        .filter((o) => o.text.trim())
+        .map((o) => o.key);
       if (!allowedKeys.includes(answerKey as 'أ' | 'ب' | 'ج' | 'د')) {
         setErrorMessage(
           optionCount === 3
