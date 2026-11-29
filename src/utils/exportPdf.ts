@@ -36,35 +36,71 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
   await ensurePdfLibraries();
   await document.fonts.ready;
 
-  const clone = element.cloneNode(true) as HTMLElement;
-  clone.classList.remove('shadow-sm');
-  Object.assign(clone.style, {
+  // Render inside an isolated iframe with computed styles. This converts
+  // Tailwind v4 oklch colors to browser-resolved RGB values before html2canvas
+  // parses CSS, avoiding its unsupported-color-function error.
+  const rect = element.getBoundingClientRect();
+  const iframe = document.createElement('iframe');
+  Object.assign(iframe.style, {
     position: 'fixed',
     left: '-30000px',
     top: '0',
+    width: `${Math.ceil(rect.width)}px`,
+    height: '10px',
+    border: '0',
+    visibility: 'hidden',
+  });
+  document.body.appendChild(iframe);
+  const frameDoc = iframe.contentDocument;
+  const frameWindow = iframe.contentWindow;
+  if (!frameDoc || !frameWindow) {
+    iframe.remove();
+    throw new Error('Tidak dapat menyiapkan halaman PDF.');
+  }
+
+  const clone = element.cloneNode(true) as HTMLElement;
+  clone.classList.remove('shadow-sm');
+  const sourceNodes = [element, ...Array.from(element.querySelectorAll<HTMLElement>('*'))];
+  const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
+  sourceNodes.forEach((source, index) => {
+    const target = cloneNodes[index] as HTMLElement | undefined;
+    if (!target) return;
+    const computed = window.getComputedStyle(source);
+    for (let i = 0; i < computed.length; i++) {
+      const property = computed.item(i);
+      const value = computed.getPropertyValue(property);
+      if (value && !value.includes('oklch(') && !value.includes('color-mix(')) {
+        target.style.setProperty(property, value);
+      }
+    }
+    target.style.boxShadow = 'none';
+    target.style.outline = 'none';
+  });
+  Object.assign(clone.style, {
+    position: 'static',
+    width: `${Math.ceil(rect.width)}px`,
+    minHeight: '0',
+    height: 'auto',
     margin: '0',
     border: '0',
     outline: '0',
     boxShadow: 'none',
     transition: 'none',
     background: '#ffffff',
-    zIndex: '-1',
   });
-  clone.style.border = '0';
-  clone.style.outline = '0';
-  clone.style.boxShadow = 'none';
-  clone.querySelectorAll<HTMLElement>('*').forEach((node) => {
-    node.style.boxShadow = 'none';
-    node.style.outline = 'none';
-  });
-  // Remove gray table/cell borders from the exported PDF, but preserve
-  // the intentional divider rules used in the school letterhead.
+  // Remove gray borders from identity tables while retaining the explicit
+  // school-header and section divider rules.
   clone.querySelectorAll<HTMLElement>('table, table *, .exam-paper-sheet').forEach((node) => {
     node.style.border = '0';
     node.style.outline = '0';
     node.style.boxShadow = 'none';
   });
-  document.body.appendChild(clone);
+  frameDoc.open();
+  frameDoc.write('<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
+  frameDoc.close();
+  frameDoc.body.appendChild(clone);
+  iframe.style.height = `${Math.ceil(clone.scrollHeight)}px`;
+
   try {
     const canvas = await window.html2canvas!(clone, {
       scale: 2,
@@ -75,6 +111,7 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       height: clone.scrollHeight,
       windowWidth: clone.scrollWidth,
       windowHeight: clone.scrollHeight,
+      window: frameWindow,
     });
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
@@ -98,7 +135,7 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     }
     return pdf.output('blob');
   } finally {
-    clone.remove();
+    iframe.remove();
   }
 }
 
