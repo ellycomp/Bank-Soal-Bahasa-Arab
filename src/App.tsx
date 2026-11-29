@@ -329,7 +329,7 @@ export default function App() {
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0E6B47] rounded-md hover:bg-[#0A5437] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              Cetak PDF
+              Unduh PDF
             </button>
           </div>
         </div>
