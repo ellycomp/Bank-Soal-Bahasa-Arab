@@ -25,6 +25,10 @@ function loadScript(src: string, test: () => boolean): Promise<void> {
   });
 }
 
+function frameSafeTreeWalker(root: Node): TreeWalker {
+  return document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+}
+
 async function ensurePdfLibraries() {
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => !!window.html2canvas);
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!window.jspdf?.jsPDF);
@@ -90,12 +94,49 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     paddingTop: '0',
     paddingBottom: '0',
   });
-  // Remove gray borders from identity tables while retaining the explicit
-  // school-header and section divider rules.
-  clone.querySelectorAll<HTMLElement>('table, table *, .exam-paper-sheet').forEach((node) => {
+  // Normalize mixed Arabic/Latin runs before canvas rendering. Explicit
+  // bidi isolation prevents Latin words (for example "orange") from being
+  // reordered into Arabic glyphs or causing glyph overlap in the PDF.
+  clone.querySelectorAll<HTMLElement>('.exam-question-item p[dir="rtl"]').forEach((paragraph) => {
+    const walker = frameSafeTreeWalker(paragraph);
+    const textNodes: Text[] = [];
+    let current: Node | null;
+    while ((current = walker.nextNode())) textNodes.push(current as Text);
+    textNodes.forEach((textNode) => {
+      const value = textNode.data;
+      if (!/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(value) &&
+          !/[A-Za-z0-9]/.test(value)) return;
+      const parts = value.match(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+|[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*/g);
+      if (!parts || !textNode.parentNode) return;
+      const fragment = frameDoc.createDocumentFragment();
+      let offset = 0;
+      parts.forEach((part) => {
+        const at = value.indexOf(part, offset);
+        if (at > offset) fragment.appendChild(frameDoc.createTextNode(value.slice(offset, at)));
+        const span = frameDoc.createElement('span');
+        const isArabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part);
+        span.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
+        span.style.unicodeBidi = 'isolate';
+        span.style.direction = isArabic ? 'rtl' : 'ltr';
+        span.appendChild(frameDoc.createTextNode(part));
+        fragment.appendChild(span);
+        offset = at + part.length;
+      });
+      if (offset < value.length) fragment.appendChild(frameDoc.createTextNode(value.slice(offset)));
+      textNode.replaceWith(fragment);
+    });
+  });
+
+  // Remove gray borders from identity tables, but keep a clearly boxed
+  // assessment table. Reapply its grid after the generic cleanup.
+  clone.querySelectorAll<HTMLElement>('table:not(.exam-score-table), table:not(.exam-score-table) *, .exam-paper-sheet').forEach((node) => {
     node.style.border = '0';
     node.style.outline = '0';
     node.style.boxShadow = 'none';
+  });
+  clone.querySelectorAll<HTMLElement>('.exam-score-table, .exam-score-table th, .exam-score-table td').forEach((node) => {
+    node.style.border = '1px solid #333333';
+    node.style.borderCollapse = 'collapse';
   });
   frameDoc.open();
   frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet"></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
