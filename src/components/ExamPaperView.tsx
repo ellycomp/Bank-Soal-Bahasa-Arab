@@ -209,7 +209,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
       {/* Printable A4 / F4 Exam Sheet */}
       <div className="print-only-container flex justify-center overflow-x-auto pb-10">
         <article
-          className={`exam-paper-sheet ${
+          className={`exam-paper-sheet flex flex-col ${
             data.paperSize === 'F4' ? 'paper-f4' : 'paper-a4'
           }`}
         >
@@ -420,16 +420,16 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
           {/* Closing Arabic Greeting & Teacher Score Table */}
           {totalQuestions > 0 && (
-            <footer className="exam-paper-footer mt-8 pt-3 border-t border-neutral-300 flex flex-col items-stretch gap-3">
+            <footer className="exam-paper-footer mt-auto pt-3 border-t border-neutral-300 flex flex-col items-stretch gap-3">
               <div className="text-center self-end w-full">
                 <p dir="rtl" className="font-arabic-exam text-[20pt] m-0 leading-snug">
                   مَعَ النَّجَاحِ وَالتَّوْفِيقِ
                 </p>
-                <p className="font-latin-exam text-[11pt] italic text-neutral-600 m-0">
+                <p className="font-latin-exam text-[11pt] italic text-neutral-600 mt-3 mb-0">
                   Selamat Mengerjakan
                 </p>
               </div>
-              <div className="font-latin-exam text-[11pt] text-neutral-700 self-stretch mt-8">
+              <div className="font-latin-exam text-[11pt] text-neutral-700 self-stretch mt-4 flex justify-center">
                 <table className="border-collapse border border-neutral-400 text-center">
                   <thead>
                     <tr className="bg-neutral-50">
