@@ -54,14 +54,14 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
     return (
       <div className="font-latin-exam mb-3 mt-5 first:mt-2">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[12pt] font-bold text-black">
+          <h2 className="text-[11pt] font-bold text-black">
             {sec.label} {sec.title}
           </h2>
-          <span className="text-[10.5pt] text-neutral-700 whitespace-nowrap">
+          <span className="text-[11pt] text-neutral-700 whitespace-nowrap">
             ({count} soal × {unitScore} poin = {subtotal} poin)
           </span>
         </div>
-        <p className="italic text-[12pt] text-black mt-0.5">{sec.instruction}</p>
+        <p className="italic text-[11pt] text-black mt-0.5">{sec.instruction}</p>
       </div>
     );
   };
@@ -409,7 +409,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           {/* Closing Arabic Greeting & Teacher Score Table */}
           {totalQuestions > 0 && (
             <footer className="mt-8 pt-4 border-t border-neutral-300 flex items-center justify-between gap-6">
-              <div className="font-latin-exam text-[10.5pt] text-neutral-700">
+              <div className="font-latin-exam text-[11pt] text-neutral-700">
                 <table className="border-collapse border border-neutral-400 text-center">
                   <thead>
                     <tr className="bg-neutral-50">
@@ -444,7 +444,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                 <p className="font-arabic-exam text-[20pt] m-0 leading-snug">
                   مَعَ النَّجَاحِ وَالتَّوْفِيقِ
                 </p>
-                <p className="font-latin-exam text-[10.5pt] italic text-neutral-600">
+                <p className="font-latin-exam text-[11pt] italic text-neutral-600">
                   Selamat Mengerjakan
                 </p>
               </div>
