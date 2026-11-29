@@ -4,6 +4,15 @@ import { ExamData, MultipleChoiceLayout, PaperSize, Question } from '../types/ex
 import { formatArabicQuestionNumber, orderOptionsForLayout } from '../utils/arabic';
 import { ExamHeaderKop } from './ExamHeaderKop';
 
+
+/** Keep Latin words and numbers in mixed Arabic questions at the required Latin type size. */
+const renderMixedScriptText = (value: string): React.ReactNode =>
+  value.split(/([\\p{Script=Latin}\\p{Number}]+(?:[ \\t]+[\\p{Script=Latin}\\p{Number}]+)*)/gu).map((part, index) =>
+    /[\\p{Script=Latin}\\p{Number}]/u.test(part)
+      ? <span key={index} className="font-latin-body" dir="ltr">{part}</span>
+      : part
+  );
+
 interface ExamPaperViewProps {
   data: ExamData;
   showAnswerKey: boolean;
@@ -241,7 +250,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p className="m-0">{q.promptArabic}</p>
+                          <p className="m-0">{renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
@@ -265,7 +274,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                                 }`}
                               >
                                 <span className="font-bold shrink-0">{opt.key}.</span>
-                                <span>{opt.text}</span>
+                                <span>{renderMixedScriptText(opt.text)}</span>
                                 {isCorrect && (
                                   <span
                                     dir="ltr"
@@ -323,7 +332,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                       <div className="pr-9 mt-1.5 space-y-1.5">
                         <div className="flex items-baseline justify-between gap-4 bg-[#ECFDF5] border border-[#0E6B47] rounded px-3 py-1">
                           <span className="font-arabic-exam text-[#0A4D33]">
-                            الجَوَابُ: {q.answerKey}
+                            الجَوَابُ: {renderMixedScriptText(q.answerKey)}
                           </span>
                           <span dir="ltr" className="font-latin-exam text-[10pt] font-bold text-[#0E6B47] shrink-0">
                             Kunci · {data.scores.isian_singkat} poin
@@ -381,7 +390,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           <div dir="ltr" className="font-latin-exam text-[10pt] font-bold text-[#0E6B47] mb-1">
                             Kunci Jawaban Essay ({data.scores.essay} poin):
                           </div>
-                          <div className="font-arabic-exam text-[#0A4D33]">{q.answerKey}</div>
+                          <div className="font-arabic-exam text-[#0A4D33]">{renderMixedScriptText(q.answerKey)}</div>
                         </div>
                         {q.explanationLatin && (
                           <div
