@@ -226,12 +226,29 @@ export async function downloadExamElementAsPdf(
   filename: string
 ): Promise<void> {
   const blob = await createExamPdfBlob(element, paperSize);
-  const url = URL.createObjectURL(blob);
+  if (!(blob instanceof Blob) || blob.size === 0) {
+    throw new Error('File PDF kosong. Silakan coba unduh kembali.');
+  }
+
+  const safeFilename = filename.replace(/[\\/:*?"<>|]+/g, '-').replace(/\\.pdf$/i, '') + '.pdf';
+
+  // Use the browser's native download manager. Keep the object URL alive
+  // long enough for Android/Chrome and desktop browsers to finish accepting it.
+  const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename.replace(/\\.pdf$/i, '') + '.pdf';
+  link.download = safeFilename;
+  link.rel = 'noopener';
+  link.style.position = 'fixed';
+  link.style.left = '-10000px';
+  link.style.top = '0';
   document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  try {
+    link.click();
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 1200));
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
 }
