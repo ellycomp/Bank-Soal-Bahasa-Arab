@@ -267,10 +267,15 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
       {/* Printable A4 / F4 Exam Sheet */}
       <div className="print-only-container flex justify-center overflow-x-auto pb-10">
         <article
-          className={`exam-paper-sheet flex flex-col ${
+          className={`exam-paper-sheet exam-paper-paginated-preview flex flex-col ${
             data.paperSize === 'F4' ? 'paper-f4' : 'paper-a4'
           }`}
-          style={{ padding: margins.top + 'mm ' + margins.right + 'mm ' + margins.bottom + 'mm ' + margins.left + 'mm' }}
+          style={{
+            padding: margins.top + 'mm ' + margins.right + 'mm ' + margins.bottom + 'mm ' + margins.left + 'mm',
+            columnWidth: `calc(${data.paperSize === 'F4' ? '215mm' : '210mm'} - ${margins.left + margins.right}mm)`,
+            columnGap: (margins.left + margins.right) + 'mm',
+            height: `calc(${data.paperSize === 'F4' ? '330mm' : '297mm'} - ${margins.top + margins.bottom}mm)`,
+          }}
         >
           <ExamHeaderKop
             kop={data.kop}
