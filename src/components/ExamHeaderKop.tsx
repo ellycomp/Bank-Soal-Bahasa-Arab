@@ -158,7 +158,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
 
       {/* Petunjuk Pengerjaan */}
       {showInstructions && generalInstructions.length > 0 && (
-        <div className="font-latin-exam mb-5">
+        <div className="font-latin-exam mb-1">
           <p className="font-bold uppercase tracking-normal mb-1">PETUNJUK:</p>
           <ol className="list-decimal pl-6 space-y-0.5">
             {generalInstructions.map((instruction, idx) => (
