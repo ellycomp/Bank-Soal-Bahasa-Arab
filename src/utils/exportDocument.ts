@@ -1,7 +1,11 @@
 import { ExamData, PaperSize } from '../types/exam';
 import { formatArabicQuestionNumber, orderOptionsForLayout } from './arabic';
 
-function getTextDirection(text: string): 'rtl' | 'ltr' {\n  return /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(text) ? 'rtl' : 'ltr';\n}\n\nfunction escapeHtml(input: string): string {
+function getTextDirection(text: string): 'rtl' | 'ltr' {
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text) ? 'rtl' : 'ltr';
+}
+
+function escapeHtml(input: string): string {
   return input
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
