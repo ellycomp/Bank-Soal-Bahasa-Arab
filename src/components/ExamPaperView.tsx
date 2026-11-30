@@ -1,6 +1,6 @@
 import React from 'react';
 import { CloudUpload, Eye, EyeOff, FileDown, Printer } from 'lucide-react';
-import { ExamData, MultipleChoiceLayout, PaperSize, Question } from '../types/exam';
+import { ExamData, GradeLevel, MultipleChoiceLayout, PaperSize, Question } from '../types/exam';
 import { formatArabicQuestionNumber, orderOptionsForLayout } from '../utils/arabic';
 import { ExamHeaderKop } from './ExamHeaderKop';
 
@@ -62,6 +62,8 @@ const normalizePromptHtml = (html: string): string => {
 
 interface ExamPaperViewProps {
   data: ExamData;
+  selectedGrade: GradeLevel | 'semua';
+  onChangeGrade: (grade: GradeLevel | 'semua') => void;
   showAnswerKey: boolean;
   onToggleAnswerKey: () => void;
   onChangeMcLayout: (layout: MultipleChoiceLayout) => void;
@@ -74,6 +76,8 @@ interface ExamPaperViewProps {
 
 export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
   data,
+  selectedGrade,
+  onChangeGrade,
   showAnswerKey,
   onToggleAnswerKey,
   onChangeMcLayout,
@@ -126,6 +130,21 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             <span className="font-semibold text-[#14211C]">
               Naskah Ujian ({data.paperSize === 'F4' ? 'F4 · 215×330mm' : 'A4 · 210×297mm'})
             </span>
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#344A40]">
+              Filter kelas
+              <select
+                value={selectedGrade}
+                onChange={(event) => onChangeGrade(event.target.value === 'semua' ? 'semua' : Number(event.target.value) as GradeLevel)}
+                className="px-3 py-1.5 rounded-md border border-[#CFDAD4] bg-white text-[#14211C] font-medium"
+                aria-label="Filter penyusunan naskah berdasarkan kelas"
+              >
+                <option value="semua">Semua kelas</option>
+                <option value="3">Kelas 3</option>
+                <option value="4">Kelas 4</option>
+                <option value="5">Kelas 5</option>
+                <option value="6">Kelas 6</option>
+              </select>
+            </label>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
             <span>Amiri Quran 18pt (RTL)</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
