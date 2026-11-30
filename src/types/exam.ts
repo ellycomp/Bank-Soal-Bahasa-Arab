@@ -6,12 +6,14 @@ export type MultipleChoiceLayout = 'single_row' | 'two_rows';
 
 export type PaperSize = 'A4' | 'F4';
 
+export type ExamFontSize = 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
+
 export interface QuestionOption {
   key: 'أ' | 'ب' | 'ج' | 'د';
   text: string;
   html?: string;
   fontFamily?: 'Amiri Quran' | 'Times New Roman';
-  fontSize?: 12 | 20;
+  fontSize?: ExamFontSize;
 }
 
 export type GradeLevel = 3 | 4 | 5 | 6;
@@ -35,7 +37,7 @@ export interface Question {
   promptArabic: string;
   promptHtml?: string;
   promptFontFamily?: 'Amiri Quran' | 'Times New Roman';
-  promptFontSize?: 12 | 20;
+  promptFontSize?: ExamFontSize;
   /** Optional Latin prompt note if needed */
   promptNoteLatin?: string;
   /** Only for pilihan_ganda (3 options أ–ج or 4 options أ–د) */
