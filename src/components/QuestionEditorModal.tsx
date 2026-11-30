@@ -27,7 +27,12 @@ const cleanPromptHtml = (html: string): string => {
             el.style.fontFamily.includes('Amiri Quran') ? 'Amiri Quran' : '';
           const size = el.style.fontSize === '11pt' ? '11pt' : el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '20pt' ? '20pt' : '';
           Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
-          if (family) el.style.fontFamily = family;
+          if (family) {
+            el.style.fontFamily = family;
+            el.dir = family === 'Times New Roman' ? 'ltr' : 'rtl';
+            el.style.direction = family === 'Times New Roman' ? 'ltr' : 'rtl';
+            el.style.unicodeBidi = 'isolate';
+          }
           if (size) el.style.fontSize = size;
         } else {
           Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
@@ -134,6 +139,9 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
         const span = document.createElement('span');
         span.style.fontFamily = run.family;
         span.style.fontSize = run.size;
+        span.dir = run.family === 'Times New Roman' ? 'ltr' : 'rtl';
+        span.style.direction = run.family === 'Times New Roman' ? 'ltr' : 'rtl';
+        span.style.unicodeBidi = 'isolate';
         span.appendChild(document.createTextNode(run.text));
         fragment.appendChild(span);
       }
