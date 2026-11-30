@@ -138,6 +138,18 @@
   direction: rtl;
   break-before: auto;
 }
+
+/* Exam spacing rules:
+   intra-soal pilihan ganda = 1.5 line spaces between prompt and options;
+   antar-soal (one complete numbered question) = 2 line spaces. */
+.exam-question-list > .exam-question-item + .exam-question-item {
+  margin-top: 2em;
+}
+.exam-question-multiple-choice {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 .exam-question-flow-standard {
   column-count: 1;
   column-gap: 0;
