@@ -117,34 +117,47 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
   let node: Node | null;
   while ((node = walker.nextNode())) nodes.push(node as Text);
 
-  const arabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  const arabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/;
   const latin = /[A-Za-z0-9]/;
   nodes.forEach(textNode => {
     const value = textNode.data;
     if (!value || !textNode.parentNode) return;
-    const runs: Array<{ text: string; family: string; size: string }> = [];
-    for (const ch of value) {
-      const family = arabic.test(ch) ? 'Amiri Quran' : latin.test(ch) ? 'Times New Roman' : '';
-      const size = family === 'Amiri Quran' ? '20pt' : family === 'Times New Roman' ? '11pt' : '';
+    const chars = Array.from(value);
+    const strong = chars.map((ch) => arabic.test(ch) ? 'arabic' : latin.test(ch) ? 'latin' : '');
+    // Spaces and punctuation follow the preceding typed script; leading
+    // punctuation follows the next script. This preserves typed sequence.
+    let previous = '';
+    const resolved = strong.map((script, index) => {
+      if (script) {
+        previous = script;
+        return script;
+      }
+      if (previous) return previous;
+      for (let next = index + 1; next < strong.length; next++) {
+        if (strong[next]) return strong[next];
+      }
+      return 'arabic';
+    });
+    const runs: Array<{ text: string; script: string; family: string; size: string }> = [];
+    chars.forEach((ch, index) => {
+      const script = resolved[index];
+      const family = script === 'arabic' ? 'Amiri Quran' : 'Times New Roman';
+      const size = script === 'arabic' ? '20pt' : '11pt';
       const last = runs[runs.length - 1];
-      if (last && last.family === family && last.size === size) last.text += ch;
-      else runs.push({ text: ch, family, size });
-    }
-    if (runs.length === 1 && !runs[0].family) return;
+      if (last && last.script === script) last.text += ch;
+      else runs.push({ text: ch, script, family, size });
+    });
     const fragment = document.createDocumentFragment();
     runs.forEach(run => {
-      if (!run.family) {
-        fragment.appendChild(document.createTextNode(run.text));
-      } else {
-        const span = document.createElement('span');
-        span.style.fontFamily = run.family;
-        span.style.fontSize = run.size;
-        span.dir = run.family === 'Times New Roman' ? 'ltr' : 'rtl';
-        span.style.direction = run.family === 'Times New Roman' ? 'ltr' : 'rtl';
-        span.style.unicodeBidi = 'isolate';
-        span.appendChild(document.createTextNode(run.text));
-        fragment.appendChild(span);
-      }
+      const span = document.createElement('span');
+      span.style.fontFamily = run.family;
+      span.style.fontSize = run.size;
+      span.dir = run.script === 'latin' ? 'ltr' : 'rtl';
+      span.style.direction = run.script === 'latin' ? 'ltr' : 'rtl';
+      span.style.unicodeBidi = 'isolate';
+      span.style.display = run.script === 'latin' ? 'inline-block' : 'inline';
+      span.appendChild(document.createTextNode(run.text));
+      fragment.appendChild(span);
     });
     textNode.replaceWith(fragment);
   });
