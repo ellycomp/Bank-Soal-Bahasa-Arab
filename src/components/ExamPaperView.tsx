@@ -281,9 +281,9 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           }`}
           style={{
             padding: margins.top + 'mm ' + margins.right + 'mm ' + margins.bottom + 'mm ' + margins.left + 'mm',
-            columnWidth: data.paperSize === 'F4' ? '215mm' : '210mm',
-            columnGap: '0mm',
-            height: (data.paperSize === 'F4' ? '330mm' : '297mm') + ' ',
+            columnWidth: `calc(${data.paperSize === 'F4' ? '215mm' : '210mm'} - ${margins.left + margins.right}mm)`,
+            columnGap: (margins.left + margins.right) + 'mm',
+            height: data.paperSize === 'F4' ? '330mm' : '297mm',
             width: data.paperSize === 'F4' ? '215mm' : '210mm',
           }}
         >
