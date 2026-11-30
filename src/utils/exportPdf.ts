@@ -2,7 +2,7 @@ import { PaperSize } from '../types/exam';
 
 declare global {
   interface Window {
-    html2canvas?: (element: HTMLElement, options?: Record<string, unknown>) => Promise<HTMLCanvasElement>;
+    htmlToImage?: { toCanvas: (element: HTMLElement, options?: Record<string, unknown>) => Promise<HTMLCanvasElement> };
     jspdf?: { jsPDF: new (options?: Record<string, unknown>) => any };
   }
 }
@@ -27,7 +27,9 @@ function loadScript(src: string, test: () => boolean): Promise<void> {
 
 
 async function ensurePdfLibraries() {
-  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => !!window.html2canvas);
+  // html-to-image uses the browser's native SVG/foreignObject text layout.
+  // Unlike html2canvas, this preserves Arabic contextual shaping and ligatures.
+  await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js', () => !!window.htmlToImage?.toCanvas);
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!window.jspdf?.jsPDF);
 }
 
@@ -120,16 +122,14 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     });
     await frameDoc.fonts.load('18pt "Amiri Quran"');
     await frameDoc.fonts.ready;
-    const canvas = await window.html2canvas!(clone, {
-      scale: 2,
+    const canvas = await window.htmlToImage!.toCanvas(clone, {
+      pixelRatio: 2,
       backgroundColor: '#ffffff',
-      useCORS: true,
-      logging: false,
+      cacheBust: true,
       width: clone.scrollWidth,
       height: clone.scrollHeight,
-      windowWidth: clone.scrollWidth,
-      windowHeight: clone.scrollHeight,
-      window: frameWindow,
+      canvasWidth: Math.ceil(clone.scrollWidth * 2),
+      canvasHeight: Math.ceil(clone.scrollHeight * 2),
     });
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
@@ -154,11 +154,23 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       compress: true,
     });
 
-    // Prefer page breaks between questions. If a single question is taller
-    // than the printable area, fall back to a clean fixed-height split.
-    const questionStarts = Array.from(clone.querySelectorAll<HTMLElement>('.exam-question-item'))
-      .map((item) => Math.round(item.getBoundingClientRect().top * pixelScaleY))
-      .filter((top) => Number.isFinite(top) && top > 0)
+    // Measure question boundaries in the same rendered clone. Page breaks
+    // are placed after complete questions, never through Arabic glyphs or lines.
+    const scaleY = canvas.height / clone.scrollHeight;
+    const questionBlocks = Array.from(clone.querySelectorAll<HTMLElement>('.exam-question-item'))
+      .map((item) => {
+        const rect = item.getBoundingClientRect();
+        return {
+          top: Math.round((rect.top + frameWindow.scrollY) * scaleY),
+          bottom: Math.round((rect.bottom + frameWindow.scrollY) * scaleY),
+        };
+      })
+      .filter((item) => item.bottom > item.top)
+      .sort((a, b) => a.top - b.top);
+
+    const sectionHeadings = Array.from(clone.querySelectorAll<HTMLElement>('.exam-section-heading'))
+      .map((item) => Math.round(item.getBoundingClientRect().top * scaleY))
+      .filter((top) => Number.isFinite(top))
       .sort((a, b) => a - b);
 
     let sourceY = 0;
@@ -168,13 +180,23 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       let endY = maxEnd;
 
       if (maxEnd < canvas.height) {
-        const safeBreaks = questionStarts.filter((top) => top > sourceY + 24 && top <= maxEnd);
-        if (safeBreaks.length > 0) {
-          endY = safeBreaks[safeBreaks.length - 1];
+        const completeQuestions = questionBlocks
+          .filter((item) => item.bottom > sourceY + 24 && item.bottom <= maxEnd);
+        if (completeQuestions.length > 0) {
+          endY = completeQuestions[completeQuestions.length - 1].bottom;
+        } else {
+          // If the next question cannot fit, move its section heading with it.
+          const nextQuestion = questionBlocks.find((item) => item.bottom > maxEnd);
+          if (nextQuestion) {
+            const heading = sectionHeadings
+              .filter((top) => top > sourceY + 24 && top <= nextQuestion.top)
+              .pop();
+            if (heading !== undefined && heading < maxEnd) endY = heading;
+          }
         }
       }
 
-      // Guarantee forward progress even if a question begins at the current edge.
+      // A single exceptionally tall question may exceed a whole page.
       if (endY <= sourceY) endY = maxEnd;
       const contentHeight = Math.max(1, endY - sourceY);
       const slice = document.createElement('canvas');
