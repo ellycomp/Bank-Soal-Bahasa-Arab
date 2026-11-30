@@ -335,7 +335,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                     data.mcOptionLayout === 'single_row'
                       ? orderedOptions.length === 3
                         ? 'grid-cols-3 gap-x-5 gap-y-[1.5em]'
-                        : 'grid-cols-4 gap-x-4 gap-y-1.5'
+                        : 'grid-cols-4 gap-x-4 gap-y-[1.5em]'
                       : 'grid-cols-2 gap-x-8 gap-y-[1.5em]';
 
                   return (
@@ -424,7 +424,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             <section className="mb-6">
               {renderSectionHeader('isian_singkat')}
 
-              <div dir="rtl" className="space-y-4">
+              <div dir="rtl" className="exam-question-list">
                 {isianQuestions.map((q: Question, idx: number) => (
                   <div key={q.id} className="exam-question-item">
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
