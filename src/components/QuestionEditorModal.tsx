@@ -94,14 +94,17 @@ function makeRangeFromTextOffsets(root: HTMLElement, start: number, end: number)
 function applyAutomaticMixedFonts(editor: HTMLElement): void {
   const selection = window.getSelection();
   const getOffset = (container: Node, offset: number) => {
-    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
-    let total = 0;
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      if (node === container) return total + offset;
-      total += node.textContent?.length || 0;
+    // Range handles both text-node offsets and element-child offsets. The old
+    // TreeWalker-only method treated an element caret (common with Arabic
+    // harakat/IME input) as the end of the editor.
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    try {
+      range.setEnd(container, offset);
+      return range.toString().length;
+    } catch {
+      return 0;
     }
-    return total;
   };
 
   let caretStart = 0;
@@ -674,7 +677,21 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               dir="rtl"
               contentEditable
               suppressContentEditableWarning
-              onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setPromptHtml(cleanPromptHtml(el.innerHTML)); setPromptArabic(el.innerText); }}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                if ((e.nativeEvent as InputEvent).isComposing) return;
+                applyAutomaticMixedFonts(el);
+                setPromptHtml(cleanPromptHtml(el.innerHTML));
+                setPromptArabic(el.innerText);
+              }}
+              onCompositionEnd={(e) => {
+                const el = e.currentTarget;
+                requestAnimationFrame(() => {
+                  applyAutomaticMixedFonts(el);
+                  setPromptHtml(cleanPromptHtml(el.innerHTML));
+                  setPromptArabic(el.innerText);
+                });
+              }}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' || e.shiftKey) return;
                 e.preventDefault();
@@ -816,7 +833,19 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         suppressContentEditableWarning
                         dir="auto"
                         onFocus={() => { activeOptionKey.current=opt.key; setFocusedField({ kind: 'option', key: opt.key }); }}
-                        onInput={e=>{const el=e.currentTarget;applyAutomaticMixedFonts(el);setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:cleanPromptHtml(el.innerHTML)}:item));}}
+                        onInput={e=>{
+                           const el=e.currentTarget;
+                           if ((e.nativeEvent as InputEvent).isComposing) return;
+                           applyAutomaticMixedFonts(el);
+                           setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:cleanPromptHtml(el.innerHTML)}:item));
+                         }}
+                         onCompositionEnd={e=>{
+                           const el=e.currentTarget;
+                           requestAnimationFrame(()=>{
+                             applyAutomaticMixedFonts(el);
+                             setOptions(prev=>prev.map(item=>item.key===opt.key?{...item,text:el.innerText,html:cleanPromptHtml(el.innerHTML)}:item));
+                           });
+                         }}
                         onMouseUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         onPointerUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         onTouchEnd={()=>{activeOptionKey.current=opt.key;window.setTimeout(()=>{const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();},100);}}
