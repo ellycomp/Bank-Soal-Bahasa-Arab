@@ -101,6 +101,62 @@
   }
 }
 
+/* Real sheet pagination: one outer CSS column equals one A4/F4 sheet. */
+.exam-paper-preview-viewport {
+  display: block;
+  overflow-x: auto;
+  padding: 14px 18px 30px;
+  background: #edf1ee;
+}
+.exam-paper-paginated-preview {
+  box-sizing: border-box;
+  display: block;
+  column-width: var(--page-width);
+  column-gap: 0;
+  column-fill: auto;
+  height: var(--page-height);
+  width: var(--page-width);
+  background: repeating-linear-gradient(
+    to right,
+    #fff 0,
+    #fff var(--page-width),
+    #dfe5e1 var(--page-width),
+    #dfe5e1 calc(var(--page-width) + 12px)
+  );
+  filter: drop-shadow(0 2px 5px rgba(25,40,32,.16));
+}
+.exam-paper-paginated-preview.paper-a4 { --page-width: 210mm; --page-height: 297mm; }
+.exam-paper-paginated-preview.paper-f4 { --page-width: 215mm; --page-height: 330mm; }
+.exam-page-header-spanner {
+  column-span: all;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  width: 100%;
+}
+.exam-question-flow {
+  display: block;
+  direction: rtl;
+  break-before: auto;
+}
+.exam-question-flow-standard {
+  column-count: 1;
+  column-gap: 0;
+}
+.exam-question-flow-newspaper {
+  column-count: 2;
+  column-gap: 8mm;
+  column-rule: 0.4pt solid #d1d5db;
+}
+.exam-question-flow .exam-question-item,
+.exam-question-flow section,
+.exam-question-flow footer {
+  break-inside: avoid-column;
+  page-break-inside: avoid;
+}
+@media print {
+  .exam-paper-preview-viewport { display:block!important; padding:0!important; background:#fff!important; }
+  .exam-paper-paginated-preview { filter:none!important; background:#fff!important; }
+}
 /* Official Sign in with Google button style */
 .gsi-material-button {
   background-color: #ffffff;
