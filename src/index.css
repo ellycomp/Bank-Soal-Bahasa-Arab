@@ -160,10 +160,15 @@
   column-rule: 0.4pt solid #d1d5db;
 }
 .exam-question-flow .exam-question-item,
-.exam-question-flow section,
 .exam-question-flow footer {
   break-inside: avoid-column;
   page-break-inside: avoid;
+}
+
+/* Section headings may continue onto the next page; do not push a whole short section forward. */
+.exam-question-flow section {
+  break-inside: auto;
+  page-break-inside: auto;
 }
 @media print {
   .exam-paper-preview-viewport { display:block!important; padding:0!important; background:#fff!important; }
