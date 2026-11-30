@@ -322,7 +322,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             <section className="mb-6">
               {renderSectionHeader('pilihan_ganda')}
 
-              <div dir="rtl" className="space-y-4">
+              <div dir="rtl" className="exam-question-list exam-question-list-multiple-choice">
                 {pgQuestions.map((q: Question, idx: number) => {
                   // Pilihan د hanya ditampilkan jika teksnya diisi.
                   const filledOptions = (q.options || []).filter(
@@ -334,12 +334,12 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                   const optionGridClass =
                     data.mcOptionLayout === 'single_row'
                       ? orderedOptions.length === 3
-                        ? 'grid-cols-3 gap-x-5 gap-y-1.5'
+                        ? 'grid-cols-3 gap-x-5 gap-y-[1.5em]'
                         : 'grid-cols-4 gap-x-4 gap-y-1.5'
-                      : 'grid-cols-2 gap-x-8 gap-y-1.5';
+                      : 'grid-cols-2 gap-x-8 gap-y-[1.5em]';
 
                   return (
-                    <div key={q.id} className="exam-question-item">
+                    <div key={q.id} className="exam-question-item exam-question-multiple-choice">
                       <div className="flex items-baseline gap-2.5 font-arabic-exam">
                         <span className="font-normal shrink-0 min-w-[28px] text-right">
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
@@ -356,7 +356,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
                       {/* RTL Options Grid: Single Row (أ ب ج د) or Stacked 2 (Top: أ & ج, Bottom: ب & د) */}
                       {orderedOptions.length > 0 && (
-                        <div className={`grid ${optionGridClass} pr-9 mt-1.5 font-arabic-exam`}>
+                        <div className={`grid ${optionGridClass} pr-9 mt-[1.5em] font-arabic-exam`}>
                           {orderedOptions.map((opt, optionIndex) => {
                             const isCorrect = showAnswerKey && q.answerKey === opt.key;
                             const expandLastOption =
@@ -475,7 +475,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             <section className="mb-8">
               {renderSectionHeader('essay')}
 
-              <div dir="rtl" className="space-y-5">
+              <div dir="rtl" className="exam-question-list">
                 {essayQuestions.map((q: Question, idx: number) => (
                   <div key={q.id} className="exam-question-item">
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
