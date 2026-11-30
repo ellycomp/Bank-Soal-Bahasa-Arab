@@ -184,6 +184,12 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
     return { node: editor, offset: editor.childNodes.length };
   };
 
+  const containsArabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(editor.textContent || '');
+  // Latin-only content is typed LTR but stays visually aligned to the right.
+  editor.dir = containsArabic ? 'rtl' : 'ltr';
+  editor.style.direction = containsArabic ? 'rtl' : 'ltr';
+  editor.style.textAlign = 'right';
+
   if (selection) {
     const a = locate(caretStart);
     const b = locate(caretEnd);
@@ -734,7 +740,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               onFocus={() => setFocusedField({ kind: 'prompt' })}
               data-placeholder="اُكْتُبْ نَصَّ السُّؤَالِ هُنَا..."
               className="question-rich-editor w-full min-h-[76px] px-4 py-2.5 bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
-              style={{ fontFamily: promptFontFamily, fontSize: `${promptFontSize}pt`, lineHeight: 1.8 }}
+              style={{ fontFamily: promptFontFamily, fontSize: `${promptFontSize}pt`, lineHeight: 1.8, textAlign: "right" }}
             />
           </div>
 
@@ -864,7 +870,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         onKeyUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         data-placeholder={"Teks pilihan "+opt.key+"..."}
                         className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
-                        style={{fontFamily:opt.fontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran",fontSize:(opt.fontSize || 20)+"pt",lineHeight:1.6,textAlign:"start"}}
+                        style={{fontFamily:opt.fontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran",fontSize:(opt.fontSize || 20)+"pt",lineHeight:1.6,textAlign:"right"}}
                       />
                       {isSelected && (
                         <span
