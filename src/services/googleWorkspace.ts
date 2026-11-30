@@ -177,16 +177,25 @@ export async function savePdfBlobToGoogleDrive(
   pdfBlob: Blob
 ): Promise<DriveSavedFile> {
   const folderId = await ensureAppDriveFolder(accessToken);
-  const suffix = 'Naskah Soal';
-  const fileName = `${data.identity.subject} ${data.identity.className} (${data.paperSize}) - ${suffix}.pdf`;
+  const safeName = (value: string) =>
+    value.trim().replace(/[\\\\/:*?"<>|]+/g, '-').replace(/\\s+/g, '-').replace(/^-|-$/g, '');
+  const now = new Date();
+  const downloadDate = [
+    String(now.getDate()).padStart(2, '0'),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    now.getFullYear(),
+  ].join('-');
+  const className = safeName(data.identity.className || 'Tanpa-Kelas');
+  const fileName = `Bank-Soal-Bahasa-Arab-Kelas-${className}-${downloadDate}-Naskah-Soal.pdf`;
   const boundary = `-------banksoal_pdf_${Date.now()}`;
   const metadata = { name: fileName, parents: [folderId], mimeType: 'application/pdf' };
+  // Multipart requests require real CRLF separators, not the literal characters "\\r\\n".
   const body = new Blob([
     `--${boundary}\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n${JSON.stringify(metadata)}\\r\\n`,
     `--${boundary}\\r\\nContent-Type: application/pdf\\r\\n\\r\\n`,
     pdfBlob,
     `\\r\\n--${boundary}--\\r\\n`,
-  ]);
+  ], { type: `multipart/related; boundary=${boundary}` });
   return await fetchGoogleJson<DriveSavedFile>(
     `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,mimeType,modifiedTime,webViewLink`,
     accessToken,
