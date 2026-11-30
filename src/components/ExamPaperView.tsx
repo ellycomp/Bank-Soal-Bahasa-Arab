@@ -306,6 +306,8 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
               marginTop: '-' + margins.top + 'mm',
               boxDecorationBreak: 'clone',
               WebkitBoxDecorationBreak: 'clone',
+              minHeight: '100%',
+              boxSizing: 'border-box',
             }}
           >
           {/* Empty state if admin unchecked all questions */}
