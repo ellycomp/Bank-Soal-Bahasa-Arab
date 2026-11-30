@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
 import { Printer } from 'lucide-react';
 import { DEFAULT_EXAM_DATA } from './data/defaultExamData';
@@ -20,7 +20,11 @@ import {
   signInWithGoogleWorkspace,
   signOutGoogleWorkspace,
 } from './services/googleAuth';
-import { savePdfBlobToGoogleDrive } from './services/googleWorkspace';
+import {
+  loadExamDataFromSpreadsheet,
+  savePdfBlobToGoogleDrive,
+  syncExamDataToSpreadsheet,
+} from './services/googleWorkspace';
 
 const STORAGE_KEY = 'bank_soal_bahasa_arab_qudwah_v1';
 const SHEET_LINK_STORAGE_KEY = 'bank_soal_bahasa_arab_sheet_link_v1';
@@ -113,6 +117,9 @@ export default function App() {
   // Google Workspace Auth State (accessToken kept strictly in memory)
   const [googleUser, setGoogleUser] = useState<User | null>(null);
   const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
+  const [cloudDatabaseReady, setCloudDatabaseReady] = useState(false);
+  const cloudLoadRequest = useRef(0);
+  const cloudSaveTimer = useRef<number | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const [sheetLink, setSheetLink] = useState<{ id: string; url: string }>(() => {
     const saved = loadSavedSheetLink();
@@ -144,6 +151,74 @@ export default function App() {
   useEffect(() => {
     applyPrintPaperSize(examData.paperSize);
   }, [examData.paperSize]);
+
+  // Saat admin terhubung ke Google, muat database pusat sebelum mengizinkan
+  // sinkronisasi otomatis. Ini mencegah data awal perangkat menimpa database.
+  useEffect(() => {
+    if (!googleAccessToken || !sheetLink.id) {
+      setCloudDatabaseReady(false);
+      return;
+    }
+
+    const requestId = ++cloudLoadRequest.current;
+    setCloudDatabaseReady(false);
+    showGlobalNotice('success', 'Menghubungkan dan memuat Bank Soal dari Google Sheets...');
+
+    void loadExamDataFromSpreadsheet(googleAccessToken, sheetLink.id)
+      .then((loaded) => {
+        if (requestId !== cloudLoadRequest.current) return;
+        setExamData(loaded);
+        setCloudDatabaseReady(true);
+        showGlobalNotice(
+          'success',
+          `Database online terhubung. ${loaded.questions.length} soal berhasil dimuat.`
+        );
+      })
+      .catch((error) => {
+        if (requestId !== cloudLoadRequest.current) return;
+        setCloudDatabaseReady(false);
+        showGlobalNotice(
+          'error',
+          error instanceof Error
+            ? `Database Google Sheets belum dapat dimuat: ${error.message}`
+            : 'Database Google Sheets belum dapat dimuat.'
+        );
+      });
+
+    return () => {
+      cloudLoadRequest.current += 1;
+    };
+  }, [googleAccessToken, sheetLink.id]);
+
+  // Setiap perubahan setelah database pusat berhasil dimuat akan disimpan
+  // otomatis ke Google Sheets dengan jeda singkat agar tidak mengirim tiap ketikan.
+  useEffect(() => {
+    if (!googleAccessToken || !cloudDatabaseReady || !sheetLink.id) return;
+    if (cloudSaveTimer.current !== null) {
+      window.clearTimeout(cloudSaveTimer.current);
+    }
+
+    cloudSaveTimer.current = window.setTimeout(() => {
+      void syncExamDataToSpreadsheet(googleAccessToken, sheetLink.id, examData)
+        .then(() => {
+          showGlobalNotice('success', 'Perubahan berhasil disimpan ke database online.');
+        })
+        .catch((error) => {
+          showGlobalNotice(
+            'error',
+            error instanceof Error
+              ? `Gagal menyimpan ke Google Sheets: ${error.message}`
+              : 'Gagal menyimpan perubahan ke Google Sheets.'
+          );
+        });
+    }, 1800);
+
+    return () => {
+      if (cloudSaveTimer.current !== null) {
+        window.clearTimeout(cloudSaveTimer.current);
+      }
+    };
+  }, [examData, googleAccessToken, cloudDatabaseReady, sheetLink.id]);
 
   useEffect(() => {
     const unsubscribe = initGoogleAuth(
