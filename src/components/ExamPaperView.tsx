@@ -520,7 +520,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
           {/* Closing Arabic Greeting & Teacher Score Table */}
           {totalQuestions > 0 && (
-            <footer className="exam-paper-footer mt-auto pt-3 border-t border-neutral-300 flex flex-col items-stretch gap-3">
+            <footer className="exam-paper-footer pt-3 border-t border-neutral-300 flex flex-col items-stretch gap-3">
               <div className="text-center self-end w-full">
                 <p dir="rtl" className="font-arabic-exam text-[18pt] m-0 leading-snug">
                   مَعَ النَّجَاحِ وَالتَّوْفِيقِ
