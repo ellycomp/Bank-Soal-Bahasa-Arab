@@ -369,7 +369,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       sync(alternativesEditorRef.current, alternativesText);
       sync(explanationEditorRef.current, explanationLatin);
     });
-  }, [isOpen, editingQuestion, type]);
+  }, [isOpen, editingQuestion, type, answerKey, alternativesText, explanationLatin]);
 
   if (!isOpen) return null;
 
@@ -683,7 +683,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   ? `Pilihan ${focusedField.key}`
                   : focusedField.kind === 'answerKey'
                   ? 'Kunci Jawaban'
-                  : 'Alternatif Jawaban'}
+                  : focusedField.kind === 'alternatives'
+                  ? 'Alternatif Jawaban'
+                  : 'Pembahasan / Terjemahan'}
               </span>
             </div>
             <div dir="rtl" className="flex flex-wrap gap-1.5">
