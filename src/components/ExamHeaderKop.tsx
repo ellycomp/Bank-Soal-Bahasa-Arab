@@ -31,7 +31,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
   return (
     <div className="w-full select-text">
       {/* KOP SURAT BAKU */}
-      <div className="grid grid-cols-[96px_1fr_96px] items-center gap-3 pb-2.5">
+      <div className="grid grid-cols-[96px_1fr_96px] items-center gap-3 pb-1.5">
         {/* Left Logo */}
         <div className="flex items-center justify-center">
           {kop.leftLogoUrl && !leftLogoError ? (
@@ -95,10 +95,10 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
       </div>
 
       {/* Double Horizontal Line matching official Kop */}
-      <div className="kop-double-rule mb-4" />
+      <div className="kop-double-rule mb-2.5" />
 
       {/* Exam Title & Academic Year */}
-      <div className="text-center font-latin-exam mb-4">
+      <div className="text-center font-latin-exam mb-2.5">
         <h1 className="text-[13.5pt] font-bold leading-snug text-black">
           {documentSubtitle ? `${documentSubtitle} — ${identity.examTitle}` : identity.examTitle}
         </h1>
@@ -108,7 +108,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
       </div>
 
       {/* Identitas Soal Table */}
-      <table className="w-full font-latin-exam border-collapse mb-4 border-0">
+      <table className="w-full font-latin-exam border-collapse mb-2.5 border-0">
         <tbody>
           <tr>
             <td className="py-1.5 px-2.5 w-[19%] align-top whitespace-nowrap">Mata Pelajaran</td>
@@ -153,7 +153,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
 
       {/* Garis pemisah tipis sebelum petunjuk */}
       {showInstructions && generalInstructions.length > 0 && (
-        <div className="border-t-[1.2px] border-neutral-500 w-full mb-2.5" aria-hidden="true" />
+        <div className="border-t-[1.2px] border-neutral-500 w-full mt-1 mb-2" aria-hidden="true" />
       )}
 
       {/* Petunjuk Pengerjaan */}
