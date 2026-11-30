@@ -267,7 +267,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
       {/* Printable A4 / F4 Exam Sheet */}
       <div className="print-only-container flex justify-center overflow-x-auto pb-10">
         <article
-          className={`exam-paper-sheet exam-paper-paginated-preview flex flex-col ${
+          className={`exam-paper-sheet exam-paper-paginated-preview ${
             data.paperSize === 'F4' ? 'paper-f4' : 'paper-a4'
           }`}
           style={{
