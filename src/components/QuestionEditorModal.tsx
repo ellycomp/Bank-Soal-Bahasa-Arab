@@ -217,7 +217,8 @@ type FocusedField =
   | { kind: 'prompt' }
   | { kind: 'option'; key: 'أ' | 'ب' | 'ج' | 'د' }
   | { kind: 'answerKey' }
-  | { kind: 'alternatives' };
+  | { kind: 'alternatives' }
+  | { kind: 'explanation' };
 
 export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   isOpen,
@@ -252,9 +253,12 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [focusedField, setFocusedField] = useState<FocusedField>({ kind: 'prompt' });
   const promptRef = useRef<HTMLTextAreaElement | null>(null);
   const promptEditableRef = useRef<HTMLDivElement | null>(null);
-  const answerKeyInputRef = useRef<HTMLInputElement | null>(null);
-  const answerKeyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const alternativesInputRef = useRef<HTMLInputElement | null>(null);
+  const answerKeyEditorRef = useRef<HTMLDivElement | null>(null);
+  const alternativesEditorRef = useRef<HTMLDivElement | null>(null);
+  const explanationEditorRef = useRef<HTMLDivElement | null>(null);
+  const answerSelection = useRef<Range | null>(null);
+  const alternativesSelection = useRef<Range | null>(null);
+  const explanationSelection = useRef<Range | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -429,25 +433,36 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setOptions(prev => prev.map(opt => opt.key === optionKey
         ? { ...opt, text: editor.innerText, html: cleanPromptHtml(editor.innerHTML) }
         : opt));
-    } else if (focusedField.kind === 'answerKey' || focusedField.kind === 'alternatives') {
-      // Sisipkan harakat tepat pada posisi caret/teks yang dipilih, bukan di akhir
-      // nilai input. Ini penting karena kunci isian memakai input/textarea terkontrol.
-      const isAnswer = focusedField.kind === 'answerKey';
-      const field = isAnswer
-        ? (type === 'isian_singkat' ? answerKeyInputRef.current : answerKeyTextareaRef.current)
-        : alternativesInputRef.current;
-      if (!field) return;
-      const currentValue = isAnswer ? answerKey : alternativesText;
-      const start = field.selectionStart ?? currentValue.length;
-      const end = field.selectionEnd ?? start;
-      const nextValue = currentValue.slice(0, start) + char + currentValue.slice(end);
-      const nextCaret = start + char.length;
-      if (isAnswer) setAnswerKey(nextValue);
-      else setAlternativesText(nextValue);
-      requestAnimationFrame(() => {
-        field.focus();
-        field.setSelectionRange(nextCaret, nextCaret);
-      });
+    } else if (focusedField.kind === 'answerKey' || focusedField.kind === 'alternatives' || focusedField.kind === 'explanation') {
+      const kind = focusedField.kind;
+      const editor = kind === 'answerKey' ? answerKeyEditorRef.current
+        : kind === 'alternatives' ? alternativesEditorRef.current : explanationEditorRef.current;
+      const saved = kind === 'answerKey' ? answerSelection.current
+        : kind === 'alternatives' ? alternativesSelection.current : explanationSelection.current;
+      if (!editor) return;
+      editor.focus();
+      const selection = window.getSelection();
+      const range = saved && editor.contains(saved.commonAncestorContainer)
+        ? saved.cloneRange() : document.createRange();
+      if (!saved || !editor.contains(range.commonAncestorContainer)) {
+        range.selectNodeContents(editor);
+        range.collapse(false);
+      }
+      range.deleteContents();
+      const node = document.createTextNode(char);
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      if (kind === 'answerKey') answerSelection.current = range.cloneRange();
+      else if (kind === 'alternatives') alternativesSelection.current = range.cloneRange();
+      else explanationSelection.current = range.cloneRange();
+      applyAutomaticMixedFonts(editor);
+      const value = getEditorPlainText(editor);
+      if (kind === 'answerKey') setAnswerKey(value);
+      else if (kind === 'alternatives') setAlternativesText(value);
+      else setExplanationLatin(value);
     }
   };
 
@@ -922,31 +937,22 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     ? 'Kunci Jawaban Tepat (Bahasa Arab)'
                     : 'Model Kunci Jawaban Essay (Bahasa Arab)'}
                 </label>
-                {type === 'isian_singkat' ? (
-                  <input
-                    id="answer-key-ar"
-                    ref={answerKeyInputRef}
-                    type="text"
-                    dir="rtl"
-                    value={answerKey}
-                    onFocus={() => setFocusedField({ kind: 'answerKey' })}
-                    onChange={(e) => setAnswerKey(e.target.value)}
-                    placeholder="اُكْتُبِ الإِجَابَةَ الصَّحِيحَةَ..."
-                    className="w-full px-4 py-2 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
-                  />
-                ) : (
-                  <textarea
-                    id="answer-key-ar"
-                    ref={answerKeyTextareaRef}
-                    dir="rtl"
-                    rows={2}
-                    value={answerKey}
-                    onFocus={() => setFocusedField({ kind: 'answerKey' })}
-                    onChange={(e) => setAnswerKey(e.target.value)}
-                    placeholder="اُكْتُبْ نَمُوذَجَ الإِجَابَةِ هُنَا..."
-                    className="w-full px-4 py-2 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
-                  />
-                )}
+                <div
+                  id="answer-key-ar"
+                  ref={answerKeyEditorRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  role="textbox"
+                  aria-multiline={type === 'essay'}
+                  dir="rtl"
+                  onFocus={() => setFocusedField({ kind: 'answerKey' })}
+                  onKeyUp={() => { const s=window.getSelection(); if(s?.rangeCount) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
+                  onMouseUp={() => { const s=window.getSelection(); if(s?.rangeCount) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
+                  onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setAnswerKey(getEditorPlainText(el)); const s=window.getSelection(); if(s?.rangeCount) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
+                  data-placeholder={type === 'isian_singkat' ? 'اُكْتُبِ الإِجَابَةَ الصَّحِيحَةَ...' : 'اُكْتُبْ نَمُوذَجَ الإِجَابَةِ هُنَا...'}
+                  className="mixed-script-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
+                  style={{textAlign:'right',whiteSpace:'pre-wrap'}}
+                />
               </div>
 
               {type === 'isian_singkat' && (
@@ -957,16 +963,21 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   >
                     Alternatif Jawaban Diterima (opsional, pisahkan dengan koma)
                   </label>
-                  <input
+                  <div
                     id="answer-alt-ar"
-                    ref={alternativesInputRef}
-                    type="text"
+                    ref={alternativesEditorRef}
+                    contentEditable
+                    suppressContentEditableWarning
+                    role="textbox"
+                    aria-multiline="false"
                     dir="rtl"
-                    value={alternativesText}
                     onFocus={() => setFocusedField({ kind: 'alternatives' })}
-                    onChange={(e) => setAlternativesText(e.target.value)}
-                    placeholder="Contoh: بِخَيْرٍ، أَنَا بِخَيْرٍ"
-                    className="w-full px-4 py-2 font-arabic-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+                    onKeyUp={() => { const s=window.getSelection(); if(s?.rangeCount) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
+                    onMouseUp={() => { const s=window.getSelection(); if(s?.rangeCount) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
+                    onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setAlternativesText(getEditorPlainText(el)); const s=window.getSelection(); if(s?.rangeCount) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
+                    data-placeholder="Contoh: بِخَيْرٍ، أَنَا بِخَيْرٍ"
+                    className="mixed-script-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
+                    style={{textAlign:'right',whiteSpace:'pre-wrap'}}
                   />
                 </div>
               )}
@@ -981,13 +992,21 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             >
               Pembahasan / Terjemahan / Pedoman Penskoran (Times New Roman 12pt)
             </label>
-            <textarea
+            <div
               id="explanation-latin"
-              rows={2}
-              value={explanationLatin}
-              onChange={(e) => setExplanationLatin(e.target.value)}
-              placeholder="Tuliskan arti soal atau pedoman penilaian untuk guru..."
-              className="w-full px-3.5 py-2 font-latin-exam bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              ref={explanationEditorRef}
+              contentEditable
+              suppressContentEditableWarning
+              role="textbox"
+              aria-multiline="true"
+              dir="rtl"
+              onFocus={() => setFocusedField({ kind: 'explanation' })}
+              onKeyUp={() => { const s=window.getSelection(); if(s?.rangeCount) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
+              onMouseUp={() => { const s=window.getSelection(); if(s?.rangeCount) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
+              onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setExplanationLatin(getEditorPlainText(el)); const s=window.getSelection(); if(s?.rangeCount) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
+              data-placeholder="Tuliskan arti soal atau pedoman penilaian untuk guru..."
+              className="mixed-script-editor w-full px-3.5 py-2 min-h-[64px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+              style={{textAlign:'right',whiteSpace:'pre-wrap'}}
             />
           </div>
 
