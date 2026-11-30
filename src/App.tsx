@@ -24,6 +24,9 @@ import { savePdfBlobToGoogleDrive } from './services/googleWorkspace';
 
 const STORAGE_KEY = 'bank_soal_bahasa_arab_qudwah_v1';
 const SHEET_LINK_STORAGE_KEY = 'bank_soal_bahasa_arab_sheet_link_v1';
+// Spreadsheet utama milik arsipadm.qudwah@gmail.com
+const DEFAULT_DATABASE_SHEET_ID = '1pdN_FYltteC0IjQ7mvVXLiP-MI77QFXQY11J9mlPxcs';
+const DEFAULT_DATABASE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${DEFAULT_DATABASE_SHEET_ID}/edit`;
 
 type ActiveTab = 'naskah' | 'kunci' | 'latihan' | 'admin';
 
@@ -61,9 +64,12 @@ function loadInitialExamData(): ExamData {
 function loadSavedSheetLink(): { id: string; url: string } {
   try {
     const raw = localStorage.getItem(SHEET_LINK_STORAGE_KEY);
-    if (!raw) return { id: '', url: '' };
+    if (!raw) return { id: DEFAULT_DATABASE_SHEET_ID, url: DEFAULT_DATABASE_SHEET_URL };
     const parsed = JSON.parse(raw) as { id?: string; url?: string };
-    return { id: parsed.id || '', url: parsed.url || '' };
+    return {
+      id: parsed.id || DEFAULT_DATABASE_SHEET_ID,
+      url: parsed.url || DEFAULT_DATABASE_SHEET_URL,
+    };
   } catch {
     return { id: '', url: '' };
   }
