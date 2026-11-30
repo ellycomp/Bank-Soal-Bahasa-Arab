@@ -18,7 +18,9 @@ const renderMixedScriptText = (value: string): React.ReactNode =>
             fontSize: "11pt",
             lineHeight: 1.4,
             direction: "ltr",
-            unicodeBidi: "isolate",
+            unicodeBidi: "embed",
+            display: "inline-block",
+            textAlign: "right",
             fontWeight: "normal",
           }}
         >
@@ -284,7 +286,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: "plaintext", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: getPromptDirection(q.promptArabic) === "ltr" ? "embed" : "plaintext", display: getPromptDirection(q.promptArabic) === "ltr" ? "block" : "block", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
@@ -312,7 +314,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                                 }`}
                               >
                                 <span className="font-normal shrink-0">{opt.key}.</span>
-                                <span dir={getPromptDirection(opt.text)} style={{ direction: getPromptDirection(opt.text), unicodeBidi: "plaintext", textAlign: "right" }}>{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
+                                <span dir={getPromptDirection(opt.text)} style={{ direction: getPromptDirection(opt.text), unicodeBidi: getPromptDirection(opt.text) === "ltr" ? "embed" : "plaintext", display: getPromptDirection(opt.text) === "ltr" ? "inline-block" : "inline", textAlign: "right", whiteSpace: "pre-wrap" }}>{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
                                 {isCorrect && (
                                   <span
                                     dir="ltr"
