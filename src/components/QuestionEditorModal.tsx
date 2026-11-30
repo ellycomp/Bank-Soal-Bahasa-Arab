@@ -854,7 +854,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         ref={el=>{optionEditorRefs.current[opt.key]=el;}}
                         contentEditable
                         suppressContentEditableWarning
-                        dir="auto"
+                        dir="ltr"
                         onFocus={() => { activeOptionKey.current=opt.key; setFocusedField({ kind: 'option', key: opt.key }); }}
                         onInput={e=>{
                            const el=e.currentTarget;
@@ -875,7 +875,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         onKeyUp={()=>{activeOptionKey.current=opt.key;const root=optionEditorRefs.current[opt.key];const sel=window.getSelection();if(root&&sel?.rangeCount&&!sel.isCollapsed&&root.contains(sel.anchorNode)&&root.contains(sel.focusNode))optionSelections.current[opt.key]=sel.getRangeAt(0).cloneRange();}}
                         data-placeholder={"Teks pilihan "+opt.key+"..."}
                         className="option-rich-editor flex-1 min-w-0 px-2.5 py-2 bg-transparent focus:outline-none"
-                        style={{fontFamily:opt.fontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran",fontSize:(opt.fontSize || 20)+"pt",lineHeight:1.6,textAlign:"right"}}
+                        style={{fontFamily:opt.fontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran",fontSize:(opt.fontSize || 18)+"pt",lineHeight:1.6,textAlign:"right",direction:"ltr",unicodeBidi:"plaintext"}}
                       />
                       {isSelected && (
                         <span
