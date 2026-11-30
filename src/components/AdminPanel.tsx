@@ -212,29 +212,45 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleMoveQuestion = (id: string, direction: 'up' | 'down') => {
+    // Gunakan soal yang sedang terlihat agar tombol tetap terasa bekerja
+    // ketika daftar sedang difilter atau dicari.
+    const visibleIndex = filteredQuestions.findIndex((q) => q.id === id);
+    const adjacentIndex = direction === 'up' ? visibleIndex - 1 : visibleIndex + 1;
+    const adjacent = visibleIndex >= 0 ? filteredQuestions[adjacentIndex] : undefined;
+
+    if (!adjacent || adjacent.type !== filteredQuestions[visibleIndex]?.type) {
+      showNotice(direction === 'up'
+        ? 'Soal ini sudah berada di posisi paling atas pada kelompok yang terlihat.'
+        : 'Soal ini sudah berada di posisi paling bawah pada kelompok yang terlihat.');
+      return;
+    }
+
     onUpdateData((prev) => {
       const target = prev.questions.find((q) => q.id === id);
-      if (!target) return prev;
+      const other = prev.questions.find((q) => q.id === adjacent.id);
+      if (!target || !other || target.type !== other.type) return prev;
+
+      // Tukar posisi kedua soal, lalu rapikan nomor urut seluruh jenis soal.
       const sameType = prev.questions
         .filter((q) => q.type === target.type)
         .sort((a, b) => a.order - b.order);
-      const idx = sameType.findIndex((q) => q.id === id);
-      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (swapIdx < 0 || swapIdx >= sameType.length) return prev;
+      const targetIndex = sameType.findIndex((q) => q.id === id);
+      const otherIndex = sameType.findIndex((q) => q.id === adjacent.id);
+      if (targetIndex < 0 || otherIndex < 0) return prev;
 
       const reordered = [...sameType];
-      const temp = reordered[idx];
-      reordered[idx] = reordered[swapIdx];
-      reordered[swapIdx] = temp;
+      [reordered[targetIndex], reordered[otherIndex]] =
+        [reordered[otherIndex], reordered[targetIndex]];
 
       const orderMap = new Map<string, number>();
-      reordered.forEach((item, i) => orderMap.set(item.id, i + 1));
+      reordered.forEach((item, index) => orderMap.set(item.id, index + 1));
 
       return {
         ...prev,
-        questions: prev.questions.map((q) =>
-          orderMap.has(q.id) ? { ...q, order: orderMap.get(q.id)! } : q
-        ),
+        questions: prev.questions.map((q) => {
+          const newOrder = orderMap.get(q.id);
+          return newOrder === undefined ? q : { ...q, order: newOrder };
+        }),
       };
     });
   };
