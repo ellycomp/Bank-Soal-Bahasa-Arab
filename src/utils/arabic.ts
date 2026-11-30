@@ -119,6 +119,6 @@ export const ARABIC_QUICK_SYMBOLS: Array<{ label: string; char: string; name: st
   { label: '«»', char: '«»', name: 'Tanda Kutip Arab' },
   { label: '“”', char: '“”', name: 'Tanda Kutip Ganda' },
   { label: '‘’', char: '‘’', name: 'Tanda Kutip Tunggal' },
-  { label: '" "', char: '" "', name: 'Tanda Petik Lurus' },
+  { label: '""', char: '""', name: 'Tanda Petik Lurus' },
   { label: '.......', char: '.......', name: 'Titik Isian' },
 ];
