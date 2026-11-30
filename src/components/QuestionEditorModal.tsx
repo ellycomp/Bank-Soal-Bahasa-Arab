@@ -12,6 +12,18 @@ interface QuestionEditorModalProps {
   onSave: (question: Omit<Question, 'id' | 'order'>, existingId?: string) => void;
 }
 
+const getEditorPlainText = (editor: HTMLElement): string => {
+  const collect = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) return (node.textContent || '').replace(/\\u200B/g, '');
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+    const element = node as HTMLElement;
+    if (element.tagName === 'BR') return '\\n';
+    const content = Array.from(node.childNodes).map(collect).join('');
+    return content;
+  };
+  return Array.from(editor.childNodes).map(collect).join('').replace(/\\r\\n?/g, '\\n');
+};
+
 const cleanPromptHtml = (html: string): string => {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const walk = (node: ParentNode) => {
@@ -373,7 +385,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       promptSelection.current = range.cloneRange();
       applyAutomaticMixedFonts(editor);
       setPromptHtml(cleanPromptHtml(editor.innerHTML));
-      setPromptArabic(editor.innerText);
+      setPromptArabic(getEditorPlainText(editor));
       return;
     }
 
@@ -438,7 +450,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       selection?.addRange(nextRange);
       promptSelection.current = nextRange.cloneRange();
       setPromptHtml(editor.innerHTML);
-      setPromptArabic(editor.innerText);
+      setPromptArabic(getEditorPlainText(editor));
     } catch {
       setErrorMessage('Pilih teks dalam satu bagian terlebih dahulu, lalu atur font dan ukurannya.');
     }
@@ -446,7 +458,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const currentPrompt = promptEditableRef.current?.innerText ?? promptArabic;
+    const currentPrompt = promptEditableRef.current ? getEditorPlainText(promptEditableRef.current) : promptArabic;
     const currentPromptHtml = promptEditableRef.current?.innerHTML ?? promptHtml;
     const currentOptions = options.map((opt) => {
       const editor = optionEditorRefs.current[opt.key];
@@ -682,14 +694,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 if ((e.nativeEvent as InputEvent).isComposing) return;
                 applyAutomaticMixedFonts(el);
                 setPromptHtml(cleanPromptHtml(el.innerHTML));
-                setPromptArabic(el.innerText);
+                setPromptArabic(getEditorPlainText(el));
               }}
               onCompositionEnd={(e) => {
                 const el = e.currentTarget;
                 requestAnimationFrame(() => {
                   applyAutomaticMixedFonts(el);
                   setPromptHtml(cleanPromptHtml(el.innerHTML));
-                  setPromptArabic(el.innerText);
+                  setPromptArabic(getEditorPlainText(el));
                 });
               }}
               onKeyDown={(e) => {
