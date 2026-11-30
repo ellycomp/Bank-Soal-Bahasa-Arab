@@ -356,6 +356,21 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     });
   }, [isOpen, editingQuestion]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    requestAnimationFrame(() => {
+      const sync = (editor: HTMLDivElement | null, value: string) => {
+        if (editor && editor.textContent !== value) {
+          editor.textContent = value;
+          applyAutomaticMixedFonts(editor);
+        }
+      };
+      sync(answerKeyEditorRef.current, answerKey);
+      sync(alternativesEditorRef.current, alternativesText);
+      sync(explanationEditorRef.current, explanationLatin);
+    });
+  }, [isOpen, editingQuestion, type]);
+
   if (!isOpen) return null;
 
   const activeOptions = options.slice(0, optionCount);
