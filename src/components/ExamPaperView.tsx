@@ -37,7 +37,7 @@ const normalizePromptHtml = (html: string): string => {
       span.dir = 'ltr';
       span.style.direction = 'ltr';
       span.style.unicodeBidi = 'isolate';
-      span.style.display = 'inline-block';
+      span.style.display = 'inline';
     } else if (family.includes('Amiri Quran')) {
       span.dir = 'rtl';
       span.style.direction = 'rtl';
