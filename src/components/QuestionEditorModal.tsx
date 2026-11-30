@@ -120,20 +120,21 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
 
   const arabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/;
   const latin = /[A-Za-z0-9]/;
+  // Keep the script context across adjacent text nodes. Browsers often create
+  // a new text node when a user types a quote at the end of a Latin word.
+  // Treating that punctuation node in isolation used to send it to the RTL side.
+  let previousScript = '';
   nodes.forEach(textNode => {
     const value = textNode.data;
     if (!value || !textNode.parentNode) return;
     const chars = Array.from(value);
     const strong = chars.map((ch) => arabic.test(ch) ? 'arabic' : latin.test(ch) ? 'latin' : '');
-    // Spaces and punctuation follow the preceding typed script; leading
-    // punctuation follows the next script. This preserves typed sequence.
-    let previous = '';
     const resolved = strong.map((script, index) => {
       if (script) {
-        previous = script;
+        previousScript = script;
         return script;
       }
-      if (previous) return previous;
+      if (previousScript) return previousScript;
       for (let next = index + 1; next < strong.length; next++) {
         if (strong[next]) return strong[next];
       }
