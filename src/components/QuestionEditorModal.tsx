@@ -32,6 +32,7 @@ const cleanPromptHtml = (html: string): string => {
             el.dir = family === 'Times New Roman' ? 'ltr' : 'rtl';
             el.style.direction = family === 'Times New Roman' ? 'ltr' : 'rtl';
             el.style.unicodeBidi = 'isolate';
+            if (family === 'Times New Roman') el.style.display = 'inline-block';
           }
           if (size) el.style.fontSize = size;
         } else {
