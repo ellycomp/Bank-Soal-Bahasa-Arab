@@ -122,28 +122,50 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
     const pageHeight = isF4 ? 330 : 297;
-    // Match the preview sheet's physical dimensions exactly. The preview
-    // already contains its own page padding, so do not add a second margin.
-    const pageWidthPixels = Math.round(pageWidth / 25.4 * 96);
-    const pixelScale = canvas.width / clone.scrollWidth;
-    const pageStride = Math.max(1, Math.round(pageWidthPixels * pixelScale));
+
+    // The preview is laid out as CSS columns: each column is one physical
+    // sheet. Crop each column to exactly one page width AND one page height.
+    const cssPixelsPerMm = 96 / 25.4;
+    const pixelScaleX = canvas.width / clone.scrollWidth;
+    const pixelScaleY = canvas.height / clone.scrollHeight;
+    const pageWidthPixels = Math.round(pageWidth * cssPixelsPerMm * pixelScaleX);
+    const pageHeightPixels = Math.round(pageHeight * cssPixelsPerMm * pixelScaleY);
+    const pageStride = Math.max(1, pageWidthPixels);
     const pageCount = Math.max(1, Math.ceil(canvas.width / pageStride));
+
     const { jsPDF } = window.jspdf!;
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [pageWidth, pageHeight], compress: true });
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [pageWidth, pageHeight],
+      compress: true,
+    });
+
     for (let page = 0; page < pageCount; page++) {
       const startX = page * pageStride;
+      const availableWidth = Math.max(0, Math.min(pageStride, canvas.width - startX));
       const slice = document.createElement('canvas');
-      slice.width = Math.min(pageStride, canvas.width - startX);
-      slice.height = canvas.height;
+      // Fixed canvas dimensions prevent the last page from being stretched
+      // and prevent long content from being compressed into one sheet.
+      slice.width = pageStride;
+      slice.height = pageHeightPixels;
       const ctx = slice.getContext('2d');
       if (!ctx) throw new Error('Gagal menyiapkan halaman PDF.');
+
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(canvas, startX, 0, slice.width, canvas.height, 0, 0, slice.width, canvas.height);
+      if (availableWidth > 0) {
+        const availableHeight = Math.min(pageHeightPixels, canvas.height);
+        ctx.drawImage(
+          canvas,
+          startX, 0, availableWidth, availableHeight,
+          0, 0, availableWidth, availableHeight
+        );
+      }
+
       if (page > 0) pdf.addPage([pageWidth, pageHeight], 'portrait');
       const image = slice.toDataURL('image/jpeg', 0.96);
-      const imageHeightMm = canvas.height * pageWidth / pageStride;
-      pdf.addImage(image, 'JPEG', 0, 0, pageWidth, Math.min(pageHeight, imageHeightMm), undefined, 'FAST');
+      pdf.addImage(image, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
     }
     return pdf.output('blob');
   } finally {
