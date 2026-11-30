@@ -671,6 +671,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   })}
                 </div>
               )}
+
+              {/* Bottom action: add a question without scrolling back to the header */}
+              <div className="px-6 py-4 border-t border-[#E5ECE8] bg-[#FAFBFB] flex justify-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleOpenAddModal(filterType === 'all' ? 'pilihan_ganda' : filterType)
+                  }
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-w-[220px] px-6 py-3 text-sm font-semibold rounded-lg bg-[#0E6B47] text-white hover:bg-[#0A5437] shadow-sm transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Tambah Soal
+                </button>
+              </div>
             </div>
           )}
 
