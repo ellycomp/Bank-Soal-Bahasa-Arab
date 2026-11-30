@@ -124,10 +124,9 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     const pageHeight = isF4 ? 330 : 297;
     // Match the preview sheet's physical dimensions exactly. The preview
     // already contains its own page padding, so do not add a second margin.
-    const pageWidthPixels = Math.round(pageWidth / 25.4 * 96 * (window.devicePixelRatio || 1));
-    const pageHeightPixels = Math.round(pageHeight / 25.4 * 96 * (window.devicePixelRatio || 1));
+    const pageWidthPixels = Math.round(pageWidth / 25.4 * 96);
     const pixelScale = canvas.width / clone.scrollWidth;
-    const pageStride = Math.round(pageWidthPixels * pixelScale);
+    const pageStride = Math.max(1, Math.round(pageWidthPixels * pixelScale));
     const pageCount = Math.max(1, Math.ceil(canvas.width / pageStride));
     const { jsPDF } = window.jspdf!;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [pageWidth, pageHeight], compress: true });
@@ -143,8 +142,8 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       ctx.drawImage(canvas, startX, 0, slice.width, canvas.height, 0, 0, slice.width, canvas.height);
       if (page > 0) pdf.addPage([pageWidth, pageHeight], 'portrait');
       const image = slice.toDataURL('image/jpeg', 0.96);
-      const imageWidthMm = slice.width * pageWidth / pageStride;
-      pdf.addImage(image, 'JPEG', 0, 0, Math.min(imageWidthMm, pageWidth), pageHeight, undefined, 'FAST');
+      const imageHeightMm = canvas.height * pageWidth / pageStride;
+      pdf.addImage(image, 'JPEG', 0, 0, pageWidth, Math.min(pageHeight, imageHeightMm), undefined, 'FAST');
     }
     return pdf.output('blob');
   } finally {
