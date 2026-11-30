@@ -167,7 +167,7 @@
 
 /* Keep a clear 1.5-line gap between the final item of one section and the next section heading. */
 .exam-question-flow section + section {
-  padding-top: 1.5em;
+  padding-top: 2em;
 }
 
 /* Section headings may continue onto the next page; do not push a whole short section forward. */
