@@ -1,7 +1,7 @@
 import { ExamData, PaperSize } from '../types/exam';
 import { formatArabicQuestionNumber, orderOptionsForLayout } from './arabic';
 
-function escapeHtml(input: string): string {
+function getTextDirection(text: string): 'rtl' | 'ltr' {\n  return /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(text) ? 'rtl' : 'ltr';\n}\n\nfunction escapeHtml(input: string): string {
   return input
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -298,7 +298,7 @@ export async function buildWordDocumentHtml(
                   ${orderedOpts
                     .map((opt) => {
                       const isCorrect = options.includeAnswerKey && q.answerKey === opt.key;
-                      return `<td style="width:${colWidth}; text-align:right; padding:2pt 4pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
+                      return `<td dir="${getTextDirection(opt.text)}" style="direction:${getTextDirection(opt.text)}; unicode-bidi:plaintext; width:${colWidth}; text-align:right; padding:2pt 4pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
                     })
                     .join('')}
                 </tr>
@@ -311,7 +311,7 @@ export async function buildWordDocumentHtml(
             const renderCell = (opt?: { key: string; text: string; html?: string }) => {
               if (!opt) return '<td style="width:50%;"></td>';
               const isCorrect = options.includeAnswerKey && q.answerKey === opt.key;
-              return `<td style="width:50%; text-align:right; padding:2pt 6pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
+              return `<td dir="${getTextDirection(opt.text)}" style="direction:${getTextDirection(opt.text)}; unicode-bidi:plaintext; width:50%; text-align:right; padding:2pt 6pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
             };
             optionsTable = `
               <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">
