@@ -22,7 +22,7 @@
 
 .font-arabic-exam {
   font-family: 'Amiri Quran', 'Amiri Quran', 'Amiri', serif;
-  font-size: 20pt;
+  font-size: 18pt;
   line-height: 1.85;
   color: #000000;
   direction: rtl;
@@ -31,7 +31,7 @@
 
 .font-arabic-inline {
   font-family: 'Amiri Quran', 'Amiri Quran', 'Amiri', serif;
-  font-size: 20pt;
+  font-size: 18pt;
   line-height: 1.6;
   direction: rtl;
 }
