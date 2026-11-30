@@ -312,7 +312,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                                 }`}
                               >
                                 <span className="font-normal shrink-0">{opt.key}.</span>
-                                <span>{opt.html ? <span dangerouslySetInnerHTML={{ __html: opt.html }} /> : renderMixedScriptText(opt.text)}</span>
+                                <span dir={getPromptDirection(opt.text)} style={{ direction: getPromptDirection(opt.text), unicodeBidi: "plaintext", textAlign: "right" }}>{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
                                 {isCorrect && (
                                   <span
                                     dir="ltr"
