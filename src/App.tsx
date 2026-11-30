@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
 import { Printer } from 'lucide-react';
 import { DEFAULT_EXAM_DATA } from './data/defaultExamData';
-import { ExamData, MultipleChoiceLayout, PaperSize } from './types/exam';
+import { ExamData, GradeLevel, MultipleChoiceLayout, PaperSize } from './types/exam';
 import { ExamPaperView } from './components/ExamPaperView';
 import { AnswerKeyView } from './components/AnswerKeyView';
 import { PracticeExamView } from './components/PracticeExamView';
@@ -98,6 +98,17 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(urlParams.initialTab);
   const [adminInitialSection, setAdminInitialSection] = useState<AdminSection>('bank_soal');
   const [showInlineAnswerKey, setShowInlineAnswerKey] = useState(false);
+  const [selectedGrade, setSelectedGrade] = useState<GradeLevel | 'semua'>('semua');
+  const manuscriptData: ExamData = {
+    ...examData,
+    questions: examData.questions.filter((question) =>
+      selectedGrade === 'semua' || question.gradeLevel === selectedGrade
+    ),
+    identity: {
+      ...examData.identity,
+      className: selectedGrade === 'semua' ? examData.identity.className : String(selectedGrade),
+    },
+  };
   const [isExportingWord, setIsExportingWord] = useState(false);
 
   // Google Workspace Auth State (accessToken kept strictly in memory)
@@ -219,7 +230,8 @@ export default function App() {
   const handleDownloadWord = async (answerKeyOnly = false) => {
     setIsExportingWord(true);
     try {
-      const fileName = await downloadExamAsWord(examData, {
+      const exportData = activeTab === 'naskah' || activeTab === 'kunci' ? manuscriptData : examData;
+      const fileName = await downloadExamAsWord(exportData, {
         includeAnswerKey: answerKeyOnly ? true : showInlineAnswerKey,
         answerKeyOnly,
       });
@@ -365,7 +377,9 @@ export default function App() {
 
         {activeTab === 'naskah' && (
           <ExamPaperView
-            data={examData}
+            data={manuscriptData}
+            selectedGrade={selectedGrade}
+            onChangeGrade={setSelectedGrade}
             showAnswerKey={showInlineAnswerKey}
             onToggleAnswerKey={() => setShowInlineAnswerKey((v) => !v)}
             onChangeMcLayout={handleChangeMcLayout}
@@ -379,7 +393,7 @@ export default function App() {
 
         {activeTab === 'kunci' && (
           <AnswerKeyView
-            data={examData}
+            data={manuscriptData}
             onChangePaperSize={handleChangePaperSize}
             onDownloadWord={() => void handleDownloadWord(true)}
             onPrint={handlePrintPdf}
