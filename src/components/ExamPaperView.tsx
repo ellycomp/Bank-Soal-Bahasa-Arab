@@ -303,9 +303,10 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             style={{
               paddingTop: margins.top + 'mm',
               paddingBottom: margins.bottom + 'mm',
-              marginTop: '-' + margins.top + 'mm',
               boxDecorationBreak: 'clone',
               WebkitBoxDecorationBreak: 'clone',
+              minHeight: '100%',
+              boxSizing: 'border-box',
               minHeight: '100%',
               boxSizing: 'border-box',
             }}
