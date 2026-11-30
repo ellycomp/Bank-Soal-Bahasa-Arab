@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
-import { GradeLevel, Question, QuestionOption, QuestionType, ScoreConfig } from '../types/exam';
+import { ExamFontSize, GradeLevel, Question, QuestionOption, QuestionType, ScoreConfig } from '../types/exam';
 import { ARABIC_QUICK_SYMBOLS, OPTION_KEYS } from '../utils/arabic';
 
 interface QuestionEditorModalProps {
@@ -851,7 +851,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <div className="flex flex-wrap items-center gap-2 rounded-md bg-[#F2F5F3] p-2">
                 <span className="text-xs font-semibold text-[#344A40]">Format pilihan:</span>
                 <select aria-label="Font pilihan jawaban" value={optionFontFamily} onChange={e=>setOptionFontFamily(e.target.value as 'Amiri Quran'|'Times New Roman')} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option>Amiri Quran</option><option>Times New Roman</option></select>
-                <select aria-label="Ukuran pilihan jawaban" value={optionFontSize} onChange={e=>setOptionFontSize(Number(e.target.value) as ExamFontSize)} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option value={12}>12 pt</option><option value={20}>20 pt</option></select>
+                <select aria-label="Ukuran pilihan jawaban" value={optionFontSize} onChange={e=>setOptionFontSize(Number(e.target.value) as ExamFontSize)} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option value={8}>8 pt</option><option value={9}>9 pt</option><option value={10}>10 pt</option><option value={11}>11 pt</option><option value={12}>12 pt</option><option value={13}>13 pt</option><option value={14}>14 pt</option><option value={15}>15 pt</option><option value={16}>16 pt</option><option value={17}>17 pt</option><option value={18}>18 pt</option><option value={19}>19 pt</option><option value={20}>20 pt</option></select>
                 <button
                   type="button"
                   onPointerDown={e=>e.preventDefault()}
