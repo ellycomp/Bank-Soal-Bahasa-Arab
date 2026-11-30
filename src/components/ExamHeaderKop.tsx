@@ -108,32 +108,32 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
       </div>
 
       {/* Identitas Soal Table */}
-      <table className="w-full font-latin-exam border-collapse mb-2.5 border-0">
+      <table className="w-full font-latin-exam border-collapse mb-2.5 border-0" style={{ border: "none", borderCollapse: "collapse", borderSpacing: 0 }}>
         <tbody>
-          <tr>
-            <td className="py-1.5 px-2.5 w-[19%] align-top whitespace-nowrap">Mata Pelajaran</td>
-            <td className="py-1.5 px-1 w-[2%] align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 w-[31%] align-top">
+          <tr className="border-0" style={{ border: "none" }}>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 w-[19%] align-top whitespace-nowrap">Mata Pelajaran</td>
+            <td style={{ border: "none" }} className="py-1.5 px-1 w-[2%] align-top text-center">:</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 w-[31%] align-top">
               {identity.subject}
             </td>
-            <td className="py-1.5 px-2.5 w-[21%] align-top whitespace-nowrap">Kelas</td>
-            <td className="py-1.5 px-1 w-[2%] align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 w-[25%] align-top">{identity.className}</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 w-[21%] align-top whitespace-nowrap">Kelas</td>
+            <td style={{ border: "none" }} className="py-1.5 px-1 w-[2%] align-top text-center">:</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 w-[25%] align-top">{identity.className}</td>
           </tr>
-          <tr>
-            <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Hari/Tanggal</td>
-            <td className="py-1.5 px-1 align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 align-top">
+          <tr className="border-0" style={{ border: "none" }}>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top whitespace-nowrap">Hari/Tanggal</td>
+            <td style={{ border: "none" }} className="py-1.5 px-1 align-top text-center">:</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top">
               {identity.dayDate}
             </td>
-            <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Waktu</td>
-            <td className="py-1.5 px-1 align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 align-top">{identity.duration}</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top whitespace-nowrap">Waktu</td>
+            <td style={{ border: "none" }} className="py-1.5 px-1 align-top text-center">:</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top">{identity.duration}</td>
           </tr>
-          <tr className="border border-neutral-300">
-            <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Nama</td>
-            <td className="py-1.5 px-1 align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 align-top">
+          <tr className="border-0" style={{ border: "none" }}>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top whitespace-nowrap">Nama</td>
+            <td style={{ border: "none" }} className="py-1.5 px-1 align-top text-center">:</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top">
               {studentName ? (
                 <span className="font-semibold">{studentName}</span>
               ) : (
@@ -142,9 +142,9 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
                 </span>
               )}
             </td>
-            <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Jumlah Soal/Poin</td>
-            <td className="py-1.5 px-1 align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 align-top">
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top whitespace-nowrap">Jumlah Soal/Poin</td>
+            <td style={{ border: "none" }} className="py-1.5 px-1 align-top text-center">:</td>
+            <td style={{ border: "none" }} className="py-1.5 px-2.5 align-top">
               {totalQuestions} soal / {totalPoints} poin
             </td>
           </tr>
