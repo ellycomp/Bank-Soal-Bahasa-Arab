@@ -2,7 +2,7 @@ import { PaperSize } from '../types/exam';
 
 declare global {
   interface Window {
-    htmlToImage?: { toCanvas: (element: HTMLElement, options?: Record<string, unknown>) => Promise<HTMLCanvasElement> };
+    html2canvas?: (element: HTMLElement, options?: Record<string, unknown>) => Promise<HTMLCanvasElement>;
     jspdf?: { jsPDF: new (options?: Record<string, unknown>) => any };
   }
 }
@@ -27,9 +27,7 @@ function loadScript(src: string, test: () => boolean): Promise<void> {
 
 
 async function ensurePdfLibraries() {
-  // html-to-image uses the browser's native SVG/foreignObject text layout.
-  // Unlike html2canvas, this preserves Arabic contextual shaping and ligatures.
-  await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js', () => !!window.htmlToImage?.toCanvas);
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => !!window.html2canvas);
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!window.jspdf?.jsPDF);
 }
 
@@ -122,14 +120,16 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     });
     await frameDoc.fonts.load('18pt "Amiri Quran"');
     await frameDoc.fonts.ready;
-    const canvas = await window.htmlToImage!.toCanvas(clone, {
-      pixelRatio: 2,
+    const canvas = await window.html2canvas!(clone, {
+      scale: 2,
       backgroundColor: '#ffffff',
-      cacheBust: true,
+      useCORS: true,
+      logging: false,
       width: clone.scrollWidth,
       height: clone.scrollHeight,
-      canvasWidth: Math.ceil(clone.scrollWidth * 2),
-      canvasHeight: Math.ceil(clone.scrollHeight * 2),
+      windowWidth: clone.scrollWidth,
+      windowHeight: clone.scrollHeight,
+      window: frameWindow,
     });
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
