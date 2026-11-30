@@ -194,30 +194,55 @@ export async function downloadExamElementAsPdf(
   paperSize: PaperSize,
   filename: string
 ): Promise<void> {
-  const blob = await createExamPdfBlob(element, paperSize);
-  if (!(blob instanceof Blob) || blob.size === 0) {
-    throw new Error('File PDF kosong. Silakan coba unduh kembali.');
+  // Reserve a browser tab immediately while the original button click is still
+  // an active user gesture. Some mobile/in-app browsers block downloads that
+  // are triggered only after the PDF has finished rendering asynchronously.
+  const previewWindow = window.open('', '_blank');
+  if (previewWindow) {
+    previewWindow.document.write(
+      '<!doctype html><html><head><title>Menyiapkan PDF...</title></head><body style="font-family:Arial,sans-serif;padding:24px">Menyiapkan PDF. Mohon tunggu...</body></html>'
+    );
+    previewWindow.document.close();
   }
 
-  const safeFilename = filename.replace(/[\\/:*?"<>|]+/g, '-').replace(/\\.pdf$/i, '') + '.pdf';
-
-  // Use the browser's native download manager. Keep the object URL alive
-  // long enough for Android/Chrome and desktop browsers to finish accepting it.
-  const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = safeFilename;
-  link.rel = 'noopener';
-  link.style.position = 'fixed';
-  link.style.left = '-10000px';
-  link.style.top = '0';
-  document.body.appendChild(link);
-
+  let objectUrl: string | null = null;
   try {
+    const blob = await createExamPdfBlob(element, paperSize);
+    if (!(blob instanceof Blob) || blob.size === 0) {
+      throw new Error('File PDF kosong. Silakan coba unduh kembali.');
+    }
+
+    const safeFilename = filename.replace(/[\\/:*?"<>|]+/g, '-').replace(/\.pdf$/i, '') + '.pdf';
+    objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+
+    if (previewWindow && !previewWindow.closed) {
+      // Open the finished PDF in the reserved tab. The browser PDF viewer
+      // exposes its own Download/Save control, including on mobile devices.
+      previewWindow.location.replace(objectUrl);
+      window.setTimeout(() => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }, 10 * 60 * 1000);
+      return;
+    }
+
+    // Popup-blocked fallback: offer a direct native download.
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = safeFilename;
+    link.rel = 'noopener';
+    link.textContent = 'Unduh PDF';
+    link.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647;padding:14px 20px;background:#0E6B47;color:#fff;border-radius:8px;font:600 16px Arial,sans-serif;';
+    document.body.appendChild(link);
     link.click();
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 1200));
-  } finally {
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    // Keep the fallback link visible so the user can tap it if automatic
+    // download is blocked by the browser.
+    window.setTimeout(() => {
+      link.remove();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }, 10 * 60 * 1000);
+  } catch (error) {
+    if (previewWindow && !previewWindow.closed) previewWindow.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    throw error;
   }
 }
