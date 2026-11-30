@@ -10,7 +10,6 @@ import { DEFAULT_EXAM_DATA } from './data/defaultExamData';
 import { ExamData, GradeLevel, MultipleChoiceLayout, PaperSize } from './types/exam';
 import { ExamPaperView } from './components/ExamPaperView';
 import { AnswerKeyView } from './components/AnswerKeyView';
-import { PracticeExamView } from './components/PracticeExamView';
 import { AdminPanel, AdminSection } from './components/AdminPanel';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { applyPrintPaperSize, downloadExamAsWord } from './utils/exportDocument';
@@ -32,7 +31,7 @@ const SHEET_LINK_STORAGE_KEY = 'bank_soal_bahasa_arab_sheet_link_v1';
 const DEFAULT_DATABASE_SHEET_ID = '1pdN_FYltteC0IjQ7mvVXLiP-MI77QFXQY11J9mlPxcs';
 const DEFAULT_DATABASE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${DEFAULT_DATABASE_SHEET_ID}/edit`;
 
-type ActiveTab = 'naskah' | 'kunci' | 'latihan' | 'admin';
+type ActiveTab = 'naskah' | 'kunci' | 'admin';
 
 function normalizeLogoPath(url: string | undefined, fallback: string): string {
   if (!url) return fallback;
@@ -79,25 +78,21 @@ function loadSavedSheetLink(): { id: string; url: string } {
   }
 }
 
-function getInitialUrlParams(): { studentOnlyMode: boolean; initialTab: ActiveTab; sheetParam: string } {
+function getInitialUrlParams(): { initialTab: ActiveTab; sheetParam: string } {
   if (typeof window === 'undefined') {
-    return { studentOnlyMode: false, initialTab: 'naskah', sheetParam: '' };
+    return { initialTab: 'naskah', sheetParam: '' };
   }
   const params = new URLSearchParams(window.location.search);
   const view = params.get('view');
   const sheetParam = params.get('sheet')?.trim() || '';
-  if (view === 'latihan') {
-    return { studentOnlyMode: true, initialTab: 'latihan', sheetParam };
-  }
   if (view === 'kunci' || view === 'admin' || view === 'naskah') {
-    return { studentOnlyMode: false, initialTab: view, sheetParam };
+    return { initialTab: view, sheetParam };
   }
-  return { studentOnlyMode: false, initialTab: 'naskah', sheetParam };
+  return { initialTab: 'naskah', sheetParam };
 }
 
 export default function App() {
   const urlParams = getInitialUrlParams();
-  const [studentOnlyMode] = useState<boolean>(urlParams.studentOnlyMode);
   const [examData, setExamData] = useState<ExamData>(loadInitialExamData);
   const [activeTab, setActiveTab] = useState<ActiveTab>(urlParams.initialTab);
   const [adminInitialSection, setAdminInitialSection] = useState<AdminSection>('bank_soal');
@@ -367,7 +362,7 @@ export default function App() {
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
-            onClick={() => setActiveTab(studentOnlyMode ? 'latihan' : 'naskah')}
+            onClick={() => setActiveTab('naskah')}
             className="text-base font-bold tracking-tight text-[#14211C] hover:text-[#0E6B47] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Bank Soal Bahasa Arab
@@ -378,15 +373,11 @@ export default function App() {
             aria-label="Navigasi utama"
             className="flex items-center gap-6 overflow-x-auto text-sm font-medium"
           >
-            {(studentOnlyMode
-              ? ([{ id: 'latihan', label: 'Simulasi Ujian' }] as const)
-              : ([
-                  { id: 'naskah', label: 'Naskah Soal' },
-                  { id: 'kunci', label: 'Kunci Jawaban' },
-                  { id: 'latihan', label: 'Simulasi' },
-                  { id: 'admin', label: 'Panel Admin' },
-                ] as const)
-            ).map((nav) => {
+            {([
+              { id: 'naskah', label: 'Naskah Soal' },
+              { id: 'kunci', label: 'Kunci Jawaban' },
+              { id: 'admin', label: 'Panel Admin' },
+            ] as const).map((nav) => {
               const isActive = activeTab === nav.id;
               return (
                 <button
@@ -463,8 +454,6 @@ export default function App() {
             onPrint={handlePrintPdf}
           />
         )}
-
-        {activeTab === 'latihan' && <PracticeExamView data={examData} />}
 
         {activeTab === 'admin' && (
           <AdminPanel
