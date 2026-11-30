@@ -212,7 +212,7 @@ export const GoogleWorkspacePanel: React.FC<GoogleWorkspacePanelProps> = ({
   };
 
   const requestSaveDriveFile = (
-    format: 'word' | 'gdoc',
+    format: 'gdoc',
     includeAnswerKey: boolean,
     answerKeyOnly = false
   ) => {
@@ -222,7 +222,7 @@ export const GoogleWorkspacePanel: React.FC<GoogleWorkspacePanelProps> = ({
       : includeAnswerKey
       ? 'Naskah Soal + Kunci'
       : 'Naskah Soal';
-    const formatLabel = format === 'word' ? 'Microsoft Word (.doc)' : 'Google Docs (siap ekspor PDF)';
+    const formatLabel = 'Google Docs (siap diekspor menjadi PDF)';
     setPendingConfirm({
       title: `Simpan ${docLabel} ke Google Drive?`,
       description: `File ${docLabel} akan diunggah ke folder "Bank Soal Bahasa Arab — SD IT Qudwah" di Google Drive Anda.`,
@@ -534,8 +534,7 @@ export const GoogleWorkspacePanel: React.FC<GoogleWorkspacePanelProps> = ({
                   Arsip File Naskah di Google Drive
                 </h3>
                 <p className="text-xs text-[#54685F] mt-0.5">
-                  Simpan naskah soal ukuran {data.paperSize} dalam format Microsoft Word (.doc) atau
-                  Google Docs (dapat diekspor langsung menjadi PDF dari Drive).
+                  Simpan naskah soal sebagai Google Docs yang dapat diekspor menjadi PDF dari Drive.
                 </p>
               </div>
               <button
@@ -554,29 +553,11 @@ export const GoogleWorkspacePanel: React.FC<GoogleWorkspacePanelProps> = ({
               <button
                 type="button"
                 disabled={isBusy}
-                onClick={() => requestSaveDriveFile('word', false, false)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <CloudUpload className="w-3.5 h-3.5" />
-                Simpan Naskah Word (.doc)
-              </button>
-              <button
-                type="button"
-                disabled={isBusy}
                 onClick={() => requestSaveDriveFile('gdoc', false, false)}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#CFDAD4] bg-white text-[#1D3028] hover:bg-[#F5F8F6] transition-colors cursor-pointer disabled:opacity-60"
               >
                 <CloudUpload className="w-3.5 h-3.5" />
                 Simpan Naskah ke Google Docs
-              </button>
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => requestSaveDriveFile('word', true, true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#CFDAD4] bg-white text-[#1D3028] hover:bg-[#F5F8F6] transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <CloudUpload className="w-3.5 h-3.5" />
-                Simpan Kunci Jawaban (.doc)
               </button>
             </div>
 
@@ -600,7 +581,7 @@ export const GoogleWorkspacePanel: React.FC<GoogleWorkspacePanelProps> = ({
                       ? 'Google Sheets'
                       : isGdoc
                       ? 'Google Docs'
-                      : 'Word (.doc)';
+                      : 'File';
 
                     return (
                       <div
