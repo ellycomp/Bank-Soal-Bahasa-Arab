@@ -80,32 +80,15 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
   Object.assign(clone.style, {
     position: 'static',
     width: `${Math.ceil(rect.width)}px`,
-    minHeight: '0',
     height: 'auto',
-    margin: '0',
-    border: '0',
-    outline: '0',
-    boxShadow: 'none',
     transition: 'none',
-    background: '#ffffff',
-    paddingTop: '0',
-    paddingBottom: '0',
+    // Keep the preview's original padding, borders, background and layout.
+    // Only remove the decorative shadow, which is not part of the paper.
+    boxShadow: 'none',
   });
-  // Preserve the exact Arabic/Latin DOM produced by the exam preview.
-  // Do not split or rebuild Arabic text nodes: doing so can break joining,
-  // ligatures, and harakat placement during canvas rendering.
-
-  // Remove gray borders from identity tables, but keep a clearly boxed
-  // assessment table. Reapply its grid after the generic cleanup.
-  clone.querySelectorAll<HTMLElement>('table:not(.exam-score-table), table:not(.exam-score-table) *, .exam-paper-sheet').forEach((node) => {
-    node.style.border = '0';
-    node.style.outline = '0';
-    node.style.boxShadow = 'none';
-  });
-  clone.querySelectorAll<HTMLElement>('.exam-score-table, .exam-score-table th, .exam-score-table td').forEach((node) => {
-    node.style.border = '1px solid #333333';
-    node.style.borderCollapse = 'collapse';
-  });
+  // Preserve all content and visual formatting from the actual preview DOM.
+  // In particular, do not remove table borders, page padding, or text styles;
+  // those were causing the exported PDF to differ from what users saw.
   frameDoc.open();
   frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
   frameDoc.close();
@@ -139,13 +122,9 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     const isF4 = paperSize === 'F4';
     const pageWidth = isF4 ? 215 : 210;
     const pageHeight = isF4 ? 330 : 297;
-    // Apply identical physical margins to every page, not just the first:
-    // top 10 mm, bottom 20 mm, left/right 20 mm (horizontal padding stays
-    // on the sheet clone; vertical padding is applied to each PDF page).
-    const marginTopMm = 10;
-    const marginBottomMm = 20;
-    const usableHeightMm = pageHeight - marginTopMm - marginBottomMm;
-    const maxContentPixels = Math.round(canvas.width * usableHeightMm / pageWidth);
+    // Match the preview sheet's physical dimensions exactly. The preview
+    // already contains its own page padding, so do not add a second margin.
+    const maxContentPixels = Math.round(canvas.width * pageHeight / pageWidth);
     const pixelScale = canvas.width / clone.scrollWidth;
     const questionTops = Array.from(clone.querySelectorAll<HTMLElement>('.exam-question-item'))
       .map((node) => Math.max(0, Math.round((node.getBoundingClientRect().top - clone.getBoundingClientRect().top) * pixelScale)))
@@ -181,7 +160,7 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       if (page > 0) pdf.addPage([pageWidth, pageHeight], 'portrait');
       const image = slice.toDataURL('image/jpeg', 0.96);
       const imageHeightMm = slice.height * pageWidth / canvas.width;
-      pdf.addImage(image, 'JPEG', 0, marginTopMm, pageWidth, Math.min(imageHeightMm, usableHeightMm), undefined, 'FAST');
+      pdf.addImage(image, 'JPEG', 0, 0, pageWidth, Math.min(imageHeightMm, pageHeight), undefined, 'FAST');
     });
     return pdf.output('blob');
   } finally {
