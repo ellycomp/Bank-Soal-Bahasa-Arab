@@ -120,7 +120,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
             <td className="py-1.5 px-1 w-[2%] align-top text-center">:</td>
             <td className="py-1.5 px-2.5 w-[25%] align-top">{identity.className}</td>
           </tr>
-          <tr className="border border-neutral-300">
+          <tr>
             <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Hari/Tanggal</td>
             <td className="py-1.5 px-1 align-top text-center">:</td>
             <td className="py-1.5 px-2.5 align-top">
@@ -133,7 +133,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
           <tr className="border border-neutral-300">
             <td className="py-1.5 px-2.5 align-top whitespace-nowrap">Nama</td>
             <td className="py-1.5 px-1 align-top text-center">:</td>
-            <td className="py-1.5 px-2.5 align-top border-r border-neutral-300">
+            <td className="py-1.5 px-2.5 align-top">
               {studentName ? (
                 <span className="font-semibold">{studentName}</span>
               ) : (
