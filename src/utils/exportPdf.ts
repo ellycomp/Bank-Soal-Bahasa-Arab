@@ -61,6 +61,13 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
 
   const clone = element.cloneNode(true) as HTMLElement;
   clone.classList.remove('shadow-sm');
+
+  // Read the user's paper margins from the live preview. Vertical margins are
+  // applied separately to every PDF page during pagination; horizontal
+  // margins remain part of the rendered page width.
+  const paperStyle = window.getComputedStyle(element);
+  const marginTopCss = Number.parseFloat(paperStyle.paddingTop) || 0;
+  const marginBottomCss = Number.parseFloat(paperStyle.paddingBottom) || 0;
   const sourceNodes = [element, ...Array.from(element.querySelectorAll<HTMLElement>('*'))];
   const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
   sourceNodes.forEach((source, index) => {
@@ -86,9 +93,14 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     // Only remove the decorative shadow, which is not part of the paper.
     boxShadow: 'none',
   });
-  // Preserve all content and visual formatting from the actual preview DOM.
-  // In particular, do not remove table borders, page padding, or text styles;
-  // those were causing the exported PDF to differ from what users saw.
+  // Preserve horizontal page margins, but paginate vertical content ourselves
+  // so the configured top and bottom margins repeat on every PDF sheet.
+  clone.style.paddingTop = '0px';
+  clone.style.paddingBottom = '0px';
+  clone.querySelectorAll<HTMLElement>('.exam-question-flow').forEach((flow) => {
+    flow.style.paddingTop = '0px';
+    flow.style.paddingBottom = '0px';
+  });
   frameDoc.open();
   frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head><body style="margin:0;padding:0;background:#fff;"></body></html>');
   frameDoc.close();
@@ -123,15 +135,16 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
     const pageWidth = isF4 ? 215 : 210;
     const pageHeight = isF4 ? 330 : 297;
 
-    // The preview is laid out as CSS columns: each column is one physical
-    // sheet. Crop each column to exactly one page width AND one page height.
+    // Paginate the tall preview vertically into physical A4/F4 pages.
+    // Margins are converted from the live preview's CSS pixels to canvas pixels.
     const cssPixelsPerMm = 96 / 25.4;
     const pixelScaleX = canvas.width / clone.scrollWidth;
     const pixelScaleY = canvas.height / clone.scrollHeight;
     const pageWidthPixels = Math.round(pageWidth * cssPixelsPerMm * pixelScaleX);
     const pageHeightPixels = Math.round(pageHeight * cssPixelsPerMm * pixelScaleY);
-    const pageStride = Math.max(1, pageWidthPixels);
-    const pageCount = Math.max(1, Math.ceil(canvas.width / pageStride));
+    const topMarginPixels = Math.round(marginTopCss * pixelScaleY);
+    const bottomMarginPixels = Math.round(marginBottomCss * pixelScaleY);
+    const usableHeight = Math.max(1, pageHeightPixels - topMarginPixels - bottomMarginPixels);
 
     const { jsPDF } = window.jspdf!;
     const pdf = new jsPDF({
@@ -141,31 +154,49 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       compress: true,
     });
 
-    for (let page = 0; page < pageCount; page++) {
-      const startX = page * pageStride;
-      const availableWidth = Math.max(0, Math.min(pageStride, canvas.width - startX));
+    // Prefer page breaks between questions. If a single question is taller
+    // than the printable area, fall back to a clean fixed-height split.
+    const questionStarts = Array.from(clone.querySelectorAll<HTMLElement>('.exam-question-item'))
+      .map((item) => Math.round(item.getBoundingClientRect().top * pixelScaleY))
+      .filter((top) => Number.isFinite(top) && top > 0)
+      .sort((a, b) => a - b);
+
+    let sourceY = 0;
+    let page = 0;
+    while (sourceY < canvas.height) {
+      const maxEnd = Math.min(canvas.height, sourceY + usableHeight);
+      let endY = maxEnd;
+
+      if (maxEnd < canvas.height) {
+        const safeBreaks = questionStarts.filter((top) => top > sourceY + 24 && top <= maxEnd);
+        if (safeBreaks.length > 0) {
+          endY = safeBreaks[safeBreaks.length - 1];
+        }
+      }
+
+      // Guarantee forward progress even if a question begins at the current edge.
+      if (endY <= sourceY) endY = maxEnd;
+      const contentHeight = Math.max(1, endY - sourceY);
       const slice = document.createElement('canvas');
-      // Fixed canvas dimensions prevent the last page from being stretched
-      // and prevent long content from being compressed into one sheet.
-      slice.width = pageStride;
+      slice.width = pageWidthPixels;
       slice.height = pageHeightPixels;
       const ctx = slice.getContext('2d');
       if (!ctx) throw new Error('Gagal menyiapkan halaman PDF.');
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, slice.width, slice.height);
-      if (availableWidth > 0) {
-        const availableHeight = Math.min(pageHeightPixels, canvas.height);
-        ctx.drawImage(
-          canvas,
-          startX, 0, availableWidth, availableHeight,
-          0, 0, availableWidth, availableHeight
-        );
-      }
+      ctx.drawImage(
+        canvas,
+        0, sourceY, Math.min(canvas.width, pageWidthPixels), contentHeight,
+        0, topMarginPixels, Math.min(canvas.width, pageWidthPixels), contentHeight
+      );
 
       if (page > 0) pdf.addPage([pageWidth, pageHeight], 'portrait');
       const image = slice.toDataURL('image/jpeg', 0.96);
       pdf.addImage(image, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+
+      sourceY = endY;
+      page += 1;
     }
     return pdf.output('blob');
   } finally {
