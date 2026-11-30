@@ -37,7 +37,8 @@ const cleanPromptHtml = (html: string): string => {
         if (el.tagName === 'SPAN') {
           const family = el.style.fontFamily.includes('Times New Roman') ? 'Times New Roman' :
             el.style.fontFamily.includes('Amiri Quran') ? 'Amiri Quran' : '';
-          const size = el.style.fontSize === '11pt' ? '11pt' : el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '18pt' ? '18pt' : '';
+          const parsedSize = Number.parseFloat(el.style.fontSize);
+          const size = Number.isInteger(parsedSize) && parsedSize >= 8 && parsedSize <= 20 ? `${parsedSize}pt` : '';
           Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
           if (family) {
             el.style.fontFamily = family;
@@ -233,7 +234,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [gradeLevel, setGradeLevel] = useState<GradeLevel>(3);
   const [promptArabic, setPromptArabic] = useState('');
   const [promptFontFamily, setPromptFontFamily] = useState<'Amiri Quran' | 'Times New Roman'>('Amiri Quran');
-  const [promptFontSize, setPromptFontSize] = useState<12 | 18>(18);
+  const [promptFontSize, setPromptFontSize] = useState<ExamFontSize>(18);
   const [promptHtml, setPromptHtml] = useState('');
   const promptSelection = useRef<Range | null>(null);
   const optionEditorRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -492,7 +493,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
 
 
-  const applyPromptFormat = (font: string, size: 12 | 20) => {
+  const applyPromptFormat = (font: string, size: ExamFontSize) => {
     const editor = promptEditableRef.current;
     const range = promptSelection.current;
     if (!editor || !range || range.collapsed || !editor.contains(range.commonAncestorContainer)) return;
@@ -728,9 +729,20 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   <option value="Times New Roman">Times New Roman</option>
                 </select>
                 <label className="text-xs text-[#53675E]">Ukuran</label>
-                <select aria-label="Ukuran font pertanyaan" value={promptFontSize} onChange={(e) => setPromptFontSize(Number(e.target.value) as 12 | 18)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1 bg-white">
+                <select aria-label="Ukuran font pertanyaan" value={promptFontSize} onChange={(e) => setPromptFontSize(Number(e.target.value) as ExamFontSize)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1 bg-white">
+                                    <option value={8}>8 pt</option>
+                  <option value={9}>9 pt</option>
+                  <option value={10}>10 pt</option>
+                  <option value={11}>11 pt</option>
                   <option value={12}>12 pt</option>
+                  <option value={13}>13 pt</option>
+                  <option value={14}>14 pt</option>
+                  <option value={15}>15 pt</option>
+                  <option value={16}>16 pt</option>
+                  <option value={17}>17 pt</option>
                   <option value={18}>18 pt</option>
+                  <option value={19}>19 pt</option>
+                  <option value={20}>20 pt</option>
                 </select>
               </div>
             </div>
@@ -739,8 +751,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <select aria-label="Font teks terpilih" value={promptFontFamily} onChange={(e) => { setPromptFontFamily(e.target.value as 'Amiri Quran' | 'Times New Roman'); applyPromptFormat(e.target.value, promptFontSize); }} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs">
                 <option value="Amiri Quran">Amiri Quran</option><option value="Times New Roman">Times New Roman</option>
               </select>
-              <select aria-label="Ukuran teks terpilih" value={promptFontSize} onChange={(e) => { const z=Number(e.target.value) as 12 | 20; setPromptFontSize(z); applyPromptFormat(promptFontFamily,z); }} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs">
-                <option value={12}>12 pt</option><option value={20}>20 pt</option>
+              <select aria-label="Ukuran teks terpilih" value={promptFontSize} onChange={(e) => { const z=Number(e.target.value) as ExamFontSize; setPromptFontSize(z); applyPromptFormat(promptFontFamily,z); }} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs">
+                <option value={8}>8 pt</option><option value={9}>9 pt</option><option value={10}>10 pt</option><option value={11}>11 pt</option><option value={12}>12 pt</option><option value={13}>13 pt</option><option value={14}>14 pt</option><option value={15}>15 pt</option><option value={16}>16 pt</option><option value={17}>17 pt</option><option value={18}>18 pt</option><option value={19}>19 pt</option><option value={20}>20 pt</option>
               </select>
               <span className="text-[11px] text-[#64786F]">Blok huruf terlebih dahulu, lalu pilih format.</span>
             </div>
@@ -839,7 +851,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <div className="flex flex-wrap items-center gap-2 rounded-md bg-[#F2F5F3] p-2">
                 <span className="text-xs font-semibold text-[#344A40]">Format pilihan:</span>
                 <select aria-label="Font pilihan jawaban" value={optionFontFamily} onChange={e=>setOptionFontFamily(e.target.value as 'Amiri Quran'|'Times New Roman')} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option>Amiri Quran</option><option>Times New Roman</option></select>
-                <select aria-label="Ukuran pilihan jawaban" value={optionFontSize} onChange={e=>setOptionFontSize(Number(e.target.value) as 12|20)} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option value={12}>12 pt</option><option value={20}>20 pt</option></select>
+                <select aria-label="Ukuran pilihan jawaban" value={optionFontSize} onChange={e=>setOptionFontSize(Number(e.target.value) as ExamFontSize)} className="rounded border border-[#CFDAD4] bg-white px-2 py-1.5 text-xs"><option value={12}>12 pt</option><option value={20}>20 pt</option></select>
                 <button
                   type="button"
                   onPointerDown={e=>e.preventDefault()}
