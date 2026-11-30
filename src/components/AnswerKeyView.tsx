@@ -7,14 +7,12 @@ import { ExamHeaderKop } from './ExamHeaderKop';
 interface AnswerKeyViewProps {
   data: ExamData;
   onChangePaperSize: (size: PaperSize) => void;
-  onDownloadWord: () => void;
   onPrint: () => void;
 }
 
 export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
   data,
   onChangePaperSize,
-  onDownloadWord,
   onPrint,
 }) => {
   const activeQuestions = data.questions.filter((q) => q.includedInExam);
@@ -75,14 +73,6 @@ export const AnswerKeyView: React.FC<AnswerKeyViewProps> = ({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={onDownloadWord}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D0DCD6] bg-white text-[#283B33] hover:bg-[#F5F8F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <FileDown className="w-3.5 h-3.5" />
-            Unduh Word (.doc)
-          </button>
 
           <button
             type="button"
