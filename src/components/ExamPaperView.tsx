@@ -113,7 +113,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
   ) => {
     const sec = data.sections[type];
     return (
-      <div className="font-latin-exam mb-3 mt-1 first:mt-1">
+      <div className="font-latin-exam mb-3 -mt-[3mm] first:-mt-[3mm]">
         {type === 'pilihan_ganda' && (
           <div className="section-divider-rule mb-2" aria-hidden="true" />
         )}
