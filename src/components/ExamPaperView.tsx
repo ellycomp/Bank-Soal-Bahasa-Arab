@@ -274,7 +274,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             padding: margins.top + 'mm ' + margins.right + 'mm ' + margins.bottom + 'mm ' + margins.left + 'mm',
             columnWidth: `calc(${data.paperSize === 'F4' ? '215mm' : '210mm'} - ${margins.left + margins.right}mm)`,
             columnGap: (margins.left + margins.right) + 'mm',
-            height: `calc(${data.paperSize === 'F4' ? '330mm' : '297mm'} - ${margins.top + margins.bottom}mm)`,
+            height: data.paperSize === 'F4' ? '330mm' : '297mm',
           }}
         >
           <ExamHeaderKop
