@@ -84,6 +84,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
   onPrint,
 }) => {
   const [margins, setMargins] = useState({ top: 10, right: 20, bottom: 20, left: 20 });
+  const [questionMode, setQuestionMode] = useState<'standar' | 'koran'>('standar');
   const updateMargin = (side: keyof typeof margins, value: string) => {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return;
@@ -162,6 +163,14 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
               </label>
             ))}
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#344A40]">
+              Mode soal
+              <select value={questionMode} onChange={(event) => setQuestionMode(event.target.value as 'standar' | 'koran')}
+                className="px-2 py-1.5 rounded-md border border-[#CFDAD4] bg-white text-[#14211C]">
+                <option value="standar">Standar</option>
+                <option value="koran">Koran (2 kolom)</option>
+              </select>
+            </label>
             <span>Amiri Quran 18pt (RTL)</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
             <span>Times New Roman 12pt</span>
@@ -272,11 +281,13 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           }`}
           style={{
             padding: margins.top + 'mm ' + margins.right + 'mm ' + margins.bottom + 'mm ' + margins.left + 'mm',
-            columnWidth: `calc(${data.paperSize === 'F4' ? '215mm' : '210mm'} - ${margins.left + margins.right}mm)`,
-            columnGap: (margins.left + margins.right) + 'mm',
-            height: data.paperSize === 'F4' ? '330mm' : '297mm',
+            columnWidth: data.paperSize === 'F4' ? '215mm' : '210mm',
+            columnGap: '0mm',
+            height: (data.paperSize === 'F4' ? '330mm' : '297mm') + ' ',
+            width: data.paperSize === 'F4' ? '215mm' : '210mm',
           }}
         >
+          <div className="exam-page-header-spanner">
           <ExamHeaderKop
             kop={data.kop}
             identity={data.identity}
@@ -286,7 +297,8 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             documentSubtitle={showAnswerKey ? 'Naskah + Kunci Jawaban' : undefined}
             showInstructions={true}
           />
-
+          </div>
+          <div className={`exam-question-flow ${questionMode === 'koran' ? 'exam-question-flow-newspaper' : 'exam-question-flow-standard'}`}>
           {/* Empty state if admin unchecked all questions */}
           {totalQuestions === 0 && (
             <div className="font-latin-exam text-center py-14 border border-dashed border-neutral-300 text-neutral-600">
@@ -541,6 +553,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
             </footer>
           )}
+          </div>
         </article>
       </div>
     </div>
