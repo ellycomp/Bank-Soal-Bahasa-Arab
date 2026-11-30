@@ -114,7 +114,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
               Naskah Ujian ({data.paperSize === 'F4' ? 'F4 · 215×330mm' : 'A4 · 210×297mm'})
             </span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
-            <span>Amiri Quran 20pt (RTL)</span>
+            <span>Amiri Quran 18pt (RTL)</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
             <span>Times New Roman 12pt</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
@@ -278,7 +278,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p dir="rtl" style={{ direction: "rtl", unicodeBidi: "plaintext", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dir="auto" dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          <p dir="rtl" style={{ direction: "rtl", unicodeBidi: "plaintext", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dir="auto" dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
@@ -351,7 +351,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
-                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
@@ -402,7 +402,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                         {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                       </span>
                       <div className="flex-1">
-                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 20}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
@@ -441,7 +441,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           {totalQuestions > 0 && (
             <footer className="exam-paper-footer mt-auto pt-3 border-t border-neutral-300 flex flex-col items-stretch gap-3">
               <div className="text-center self-end w-full">
-                <p dir="rtl" className="font-arabic-exam text-[20pt] m-0 leading-snug">
+                <p dir="rtl" className="font-arabic-exam text-[18pt] m-0 leading-snug">
                   مَعَ النَّجَاحِ وَالتَّوْفِيقِ
                 </p>
                 <p className="font-latin-exam text-[11pt] italic text-neutral-600 mt-3 mb-0">
