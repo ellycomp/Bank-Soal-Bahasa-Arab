@@ -37,7 +37,7 @@ const cleanPromptHtml = (html: string): string => {
         if (el.tagName === 'SPAN') {
           const family = el.style.fontFamily.includes('Times New Roman') ? 'Times New Roman' :
             el.style.fontFamily.includes('Amiri Quran') ? 'Amiri Quran' : '';
-          const size = el.style.fontSize === '11pt' ? '11pt' : el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '20pt' ? '20pt' : '';
+          const size = el.style.fontSize === '11pt' ? '11pt' : el.style.fontSize === '12pt' ? '12pt' : el.style.fontSize === '18pt' ? '18pt' : '';
           Array.from(el.attributes).forEach((attr) => el.removeAttribute(attr.name));
           if (family) {
             el.style.fontFamily = family;
@@ -227,14 +227,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [gradeLevel, setGradeLevel] = useState<GradeLevel>(3);
   const [promptArabic, setPromptArabic] = useState('');
   const [promptFontFamily, setPromptFontFamily] = useState<'Amiri Quran' | 'Times New Roman'>('Amiri Quran');
-  const [promptFontSize, setPromptFontSize] = useState<12 | 20>(20);
+  const [promptFontSize, setPromptFontSize] = useState<12 | 18>(18);
   const [promptHtml, setPromptHtml] = useState('');
   const promptSelection = useRef<Range | null>(null);
   const optionEditorRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const optionSelections = useRef<Record<string, Range | null>>({});
   const activeOptionKey = useRef<string | null>(null);
   const [optionFontFamily, setOptionFontFamily] = useState<'Amiri Quran' | 'Times New Roman'>('Amiri Quran');
-  const [optionFontSize, setOptionFontSize] = useState<12 | 20>(20);
+  const [optionFontSize, setOptionFontSize] = useState<12 | 18>(18);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
   const [optionCount, setOptionCount] = useState<3 | 4>(4);
   const [options, setOptions] = useState<QuestionOption[]>(DEFAULT_OPTIONS);
@@ -324,7 +324,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         const editor = optionEditorRefs.current[opt.key];
         if (editor) {
           // Pulihkan HTML tersimpan, lalu kenali ulang tiap karakter agar format
-          // Arab 20pt dan Latin 11pt tetap benar setelah halaman/modal dibuka ulang.
+          // Arab 18pt dan Latin 11pt tetap benar setelah halaman/modal dibuka ulang.
           editor.innerHTML = opt.html || opt.text || '';
           applyAutomaticMixedFonts(editor);
           const normalizedHtml = cleanPromptHtml(editor.innerHTML);
@@ -547,7 +547,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {editingQuestion ? 'Edit Soal Bahasa Arab' : 'Tambah Soal Bahasa Arab Baru'}
             </h2>
             <p className="text-xs text-[#54685F] mt-0.5">
-              Input kanan ke kiri (RTL) · Font Arab Amiri Quran 20pt · Latin Times New Roman 12pt
+              Input kanan ke kiri (RTL) · Font Arab Amiri Quran 18pt · Latin Times New Roman 12pt
             </p>
           </div>
           <button
@@ -673,9 +673,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   <option value="Times New Roman">Times New Roman</option>
                 </select>
                 <label className="text-xs text-[#53675E]">Ukuran</label>
-                <select aria-label="Ukuran font pertanyaan" value={promptFontSize} onChange={(e) => setPromptFontSize(Number(e.target.value) as 12 | 20)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1 bg-white">
+                <select aria-label="Ukuran font pertanyaan" value={promptFontSize} onChange={(e) => setPromptFontSize(Number(e.target.value) as 12 | 18)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1 bg-white">
                   <option value={12}>12 pt</option>
-                  <option value={20}>20 pt</option>
+                  <option value={18}>18 pt</option>
                 </select>
               </div>
             </div>
