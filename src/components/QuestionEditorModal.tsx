@@ -252,6 +252,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [focusedField, setFocusedField] = useState<FocusedField>({ kind: 'prompt' });
   const promptRef = useRef<HTMLTextAreaElement | null>(null);
   const promptEditableRef = useRef<HTMLDivElement | null>(null);
+  const answerKeyInputRef = useRef<HTMLInputElement | null>(null);
+  const answerKeyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const alternativesInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -426,10 +429,25 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setOptions(prev => prev.map(opt => opt.key === optionKey
         ? { ...opt, text: editor.innerText, html: cleanPromptHtml(editor.innerHTML) }
         : opt));
-    } else if (focusedField.kind === 'answerKey') {
-      setAnswerKey((prev) => prev + char);
-    } else if (focusedField.kind === 'alternatives') {
-      setAlternativesText((prev) => prev + char);
+    } else if (focusedField.kind === 'answerKey' || focusedField.kind === 'alternatives') {
+      // Sisipkan harakat tepat pada posisi caret/teks yang dipilih, bukan di akhir
+      // nilai input. Ini penting karena kunci isian memakai input/textarea terkontrol.
+      const isAnswer = focusedField.kind === 'answerKey';
+      const field = isAnswer
+        ? (type === 'isian_singkat' ? answerKeyInputRef.current : answerKeyTextareaRef.current)
+        : alternativesInputRef.current;
+      if (!field) return;
+      const currentValue = isAnswer ? answerKey : alternativesText;
+      const start = field.selectionStart ?? currentValue.length;
+      const end = field.selectionEnd ?? start;
+      const nextValue = currentValue.slice(0, start) + char + currentValue.slice(end);
+      const nextCaret = start + char.length;
+      if (isAnswer) setAnswerKey(nextValue);
+      else setAlternativesText(nextValue);
+      requestAnimationFrame(() => {
+        field.focus();
+        field.setSelectionRange(nextCaret, nextCaret);
+      });
     }
   };
 
@@ -907,6 +925,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 {type === 'isian_singkat' ? (
                   <input
                     id="answer-key-ar"
+                    ref={answerKeyInputRef}
                     type="text"
                     dir="rtl"
                     value={answerKey}
@@ -918,6 +937,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 ) : (
                   <textarea
                     id="answer-key-ar"
+                    ref={answerKeyTextareaRef}
                     dir="rtl"
                     rows={2}
                     value={answerKey}
@@ -939,6 +959,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   </label>
                   <input
                     id="answer-alt-ar"
+                    ref={alternativesInputRef}
                     type="text"
                     dir="rtl"
                     value={alternativesText}
