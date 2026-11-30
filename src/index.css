@@ -167,7 +167,18 @@
 
 /* Keep a clear 1.5-line gap between the final item of one section and the next section heading. */
 .exam-question-flow section + section {
-  padding-top: 2em;
+  padding-top: 3em;
+}
+
+/* Let the closing block follow the last question instead of being pushed wholesale to the next page. */
+.exam-question-flow footer {
+  break-inside: auto;
+  page-break-inside: auto;
+  margin-top: 3em;
+}
+.exam-question-flow .exam-score-table {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 /* Section headings may continue onto the next page; do not push a whole short section forward. */
