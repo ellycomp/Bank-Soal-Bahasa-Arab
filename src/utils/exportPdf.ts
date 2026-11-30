@@ -231,55 +231,98 @@ export async function downloadExamElementAsPdf(
   paperSize: PaperSize,
   filename: string
 ): Promise<void> {
-  // Reserve a browser tab immediately while the original button click is still
-  // an active user gesture. Some mobile/in-app browsers block downloads that
-  // are triggered only after the PDF has finished rendering asynchronously.
-  const previewWindow = window.open('', '_blank');
-  if (previewWindow) {
-    previewWindow.document.write(
-      '<!doctype html><html><head><title>Menyiapkan PDF...</title></head><body style="font-family:Arial,sans-serif;padding:24px">Menyiapkan PDF. Mohon tunggu...</body></html>'
-    );
-    previewWindow.document.close();
+  if (!element.isConnected) throw new Error('Lembar soal tidak ditemukan pada halaman.');
+
+  // Use the browser's native print engine for the downloaded PDF. Unlike
+  // html2canvas, Chromium's print pipeline performs full Arabic OpenType
+  // shaping (joining, ligatures and combining harakat) before writing PDF.
+  // Open the window synchronously so mobile browsers do not block the popup.
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    throw new Error('Jendela cetak diblokir. Izinkan pop-up untuk situs ini, lalu tekan Unduh PDF kembali.');
   }
 
-  let objectUrl: string | null = null;
+  const clone = element.cloneNode(true) as HTMLElement;
+  clone.classList.remove('shadow-sm');
+  clone.querySelectorAll<HTMLElement>('.no-print').forEach((node) => node.remove());
+
+  const isF4 = paperSize === 'F4';
+  const pageWidth = isF4 ? '215mm' : '210mm';
+  const pageHeight = isF4 ? '330mm' : '297mm';
+  const computed = window.getComputedStyle(element);
+  const margins = {
+    top: computed.paddingTop || '10mm',
+    right: computed.paddingRight || '20mm',
+    bottom: computed.paddingBottom || '20mm',
+    left: computed.paddingLeft || '20mm',
+  };
+
+  clone.style.width = pageWidth;
+  clone.style.minHeight = '0';
+  clone.style.height = 'auto';
+  clone.style.margin = '0 auto';
+  clone.style.boxSizing = 'border-box';
+  clone.style.padding = '0';
+  clone.style.border = '0';
+  clone.style.boxShadow = 'none';
+  clone.style.background = '#fff';
+  clone.style.overflow = 'visible';
+
+  const sourceNodes = [element, ...Array.from(element.querySelectorAll<HTMLElement>('*'))];
+  const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
+  sourceNodes.forEach((source, index) => {
+    const target = cloneNodes[index] as HTMLElement | undefined;
+    if (!target) return;
+    const style = window.getComputedStyle(source);
+    for (let i = 0; i < style.length; i++) {
+      const property = style.item(i);
+      const value = style.getPropertyValue(property);
+      if (value && !value.includes('oklch(') && !value.includes('color-mix(')) {
+        target.style.setProperty(property, value);
+      }
+    }
+    target.style.boxShadow = 'none';
+    target.style.outline = 'none';
+  });
+  // Re-apply print geometry after copying the live computed styles.
+  clone.style.width = pageWidth;
+  clone.style.minHeight = '0';
+  clone.style.height = 'auto';
+  clone.style.margin = '0';
+  clone.style.padding = '0';
+  clone.style.border = '0';
+
+  const safeFilename = filename.replace(/[\\/:*?"<>|]+/g, '-').replace(/\.pdf$/i, '') + '.pdf';
+  const doc = printWindow.document;
+  doc.open();
+  doc.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
+    safeFilename.replace(/[&<>"]/g, '') +
+    '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap"><style>' +
+    '@page{size:' + pageWidth + ' ' + pageHeight + ';margin:' +
+      margins.top + ' ' + margins.right + ' ' + margins.bottom + ' ' + margins.left + ';}' +
+    'html,body{margin:0!important;padding:0!important;background:#fff!important;color:#000!important;}' +
+    'body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+    '.exam-paper-sheet{width:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important;}' +
+    '.exam-question-item{break-inside:avoid!important;page-break-inside:avoid!important;}' +
+    '.exam-question-flow-standard{column-count:1!important;}' +
+    '.exam-question-flow-newspaper{column-count:2!important;}' +
+    '.exam-section-heading{break-after:avoid!important;page-break-after:avoid!important;}' +
+    '.font-arabic-exam,.font-arabic-inline,.mixed-script-editor{font-family:"Amiri Quran","Amiri",serif!important;direction:rtl;}' +
+    '.no-print{display:none!important;}' +
+    '</style></head><body></body></html>');
+  doc.close();
+  doc.body.appendChild(clone);
+
   try {
-    const blob = await createExamPdfBlob(element, paperSize);
-    if (!(blob instanceof Blob) || blob.size === 0) {
-      throw new Error('File PDF kosong. Silakan coba unduh kembali.');
-    }
-
-    const safeFilename = filename.replace(/[\\/:*?"<>|]+/g, '-').replace(/\.pdf$/i, '') + '.pdf';
-    objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-
-    if (previewWindow && !previewWindow.closed) {
-      // Open the finished PDF in the reserved tab. The browser PDF viewer
-      // exposes its own Download/Save control, including on mobile devices.
-      previewWindow.location.replace(objectUrl);
-      window.setTimeout(() => {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-      }, 10 * 60 * 1000);
-      return;
-    }
-
-    // Popup-blocked fallback: offer a direct native download.
-    const link = document.createElement('a');
-    link.href = objectUrl;
-    link.download = safeFilename;
-    link.rel = 'noopener';
-    link.textContent = 'Unduh PDF';
-    link.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647;padding:14px 20px;background:#0E6B47;color:#fff;border-radius:8px;font:600 16px Arial,sans-serif;';
-    document.body.appendChild(link);
-    link.click();
-    // Keep the fallback link visible so the user can tap it if automatic
-    // download is blocked by the browser.
-    window.setTimeout(() => {
-      link.remove();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    }, 10 * 60 * 1000);
+    await new Promise<void>((resolve) => {
+      if (doc.fonts?.ready) doc.fonts.ready.then(() => resolve()).catch(() => resolve());
+      else resolve();
+    });
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 250));
+    printWindow.focus();
+    printWindow.print();
   } catch (error) {
-    if (previewWindow && !previewWindow.closed) previewWindow.close();
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    printWindow.close();
     throw error;
   }
 }
