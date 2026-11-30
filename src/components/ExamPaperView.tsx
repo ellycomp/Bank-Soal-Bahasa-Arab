@@ -356,7 +356,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
                       {/* RTL Options Grid: Single Row (أ ب ج د) or Stacked 2 (Top: أ & ج, Bottom: ب & د) */}
                       {orderedOptions.length > 0 && (
-                        <div className={`grid ${optionGridClass} pr-9 mt-[1em] font-arabic-exam`}>
+                        <div className={`grid ${optionGridClass} pr-9 mt-[0.75em] font-arabic-exam`}>
                           {orderedOptions.map((opt, optionIndex) => {
                             const isCorrect = showAnswerKey && q.answerKey === opt.key;
                             const expandLastOption =
