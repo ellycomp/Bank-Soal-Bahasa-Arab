@@ -174,7 +174,7 @@
 .exam-question-flow footer {
   break-inside: auto;
   page-break-inside: auto;
-  margin-top: 10em;
+  margin-top: 5em;
 }
 .exam-question-flow .exam-score-table {
   break-inside: avoid;
