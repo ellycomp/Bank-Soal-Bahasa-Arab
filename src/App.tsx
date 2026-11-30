@@ -214,7 +214,14 @@ export default function App() {
       const safeName = (value: string) =>
         value.trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '');
       const documentType = tabToExport === 'kunci' ? 'Kunci-Jawaban' : 'Naskah-Soal';
-      const filename = `Bank-Soal-Bahasa-Arab-${safeName(examData.identity.className)}-${examData.paperSize}-${documentType}.pdf`;
+      const className = safeName(manuscriptData.identity.className || 'Tanpa-Kelas');
+      const now = new Date();
+      const downloadDate = [
+        String(now.getDate()).padStart(2, '0'),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        now.getFullYear(),
+      ].join('-');
+      const filename = `Bank-Soal-Bahasa-Arab-Kelas-${className}-${downloadDate}-${documentType}.pdf`;
 
       showGlobalNotice('success', 'PDF sedang disiapkan. Unduhan akan masuk ke folder Download perangkat.');
       await downloadExamElementAsPdf(paper, examData.paperSize, filename);
