@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CloudUpload, Eye, EyeOff, FileDown, Printer } from 'lucide-react';
 import { ExamData, GradeLevel, MultipleChoiceLayout, PaperSize, Question } from '../types/exam';
 import { formatArabicQuestionNumber, orderOptionsForLayout } from '../utils/arabic';
@@ -83,6 +83,13 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
   onRequestSaveToDrive,
   onPrint,
 }) => {
+  const [margins, setMargins] = useState({ top: 10, right: 20, bottom: 20, left: 20 });
+  const updateMargin = (side: keyof typeof margins, value: string) => {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return;
+    setMargins((current) => ({ ...current, [side]: Math.min(40, Math.max(0, parsed)) }));
+  };
+
   const activeQuestions = data.questions.filter((q) => q.includedInExam);
   const pgQuestions = activeQuestions
     .filter((q) => q.type === 'pilihan_ganda')
@@ -141,6 +148,19 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                 <option value="6">Kelas 6</option>
               </select>
             </label>
+            <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
+            <span>Margin (mm)</span>
+            {([
+              ['top', 'Atas'], ['right', 'Kanan'], ['bottom', 'Bawah'], ['left', 'Kiri'],
+            ] as const).map(([side, label]) => (
+              <label key={side} className="inline-flex items-center gap-1 text-xs text-[#344A40]">
+                {label}
+                <input type="number" min="0" max="40" step="1" value={margins[side]}
+                  onChange={(event) => updateMargin(side, event.target.value)}
+                  className="w-14 px-1.5 py-1 rounded border border-[#CFDAD4] bg-white text-[#14211C]"
+                  aria-label={"Margin " + label.toLowerCase() + " dalam milimeter"} />
+              </label>
+            ))}
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
             <span>Amiri Quran 18pt (RTL)</span>
             <span aria-hidden="true" className="text-[#C2CEC8]">·</span>
@@ -250,6 +270,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           className={`exam-paper-sheet flex flex-col ${
             data.paperSize === 'F4' ? 'paper-f4' : 'paper-a4'
           }`}
+          style={{ padding: margins.top + 'mm ' + margins.right + 'mm ' + margins.bottom + 'mm ' + margins.left + 'mm' }}
         >
           <ExamHeaderKop
             kop={data.kop}
