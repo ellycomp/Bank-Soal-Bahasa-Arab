@@ -28,6 +28,12 @@ const renderMixedScriptText = (value: string): React.ReactNode =>
       : part
   );
 
+/** Choose paragraph flow from the actual script; mixed text follows RTL question numbering. */
+const getPromptDirection = (text: string): 'rtl' | 'ltr' => {
+  const hasArabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
+  return hasArabic ? 'rtl' : 'ltr';
+};
+
 /** Add explicit bidi isolation to stored mixed-font HTML without changing its text. */
 const normalizePromptHtml = (html: string): string => {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -278,7 +284,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p dir="rtl" style={{ direction: "rtl", unicodeBidi: "plaintext", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dir="auto" dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: "plaintext", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
