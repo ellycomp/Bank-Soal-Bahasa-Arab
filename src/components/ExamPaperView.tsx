@@ -300,7 +300,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             className={`exam-question-flow ${questionMode === 'koran' ? 'exam-question-flow-newspaper' : 'exam-question-flow-standard'}`}
             style={{
               paddingTop: '0mm',
-              paddingBottom: margins.bottom + 'mm',
+              paddingBottom: '0mm',
               boxDecorationBreak: 'clone',
               WebkitBoxDecorationBreak: 'clone',
               minHeight: '100%',
