@@ -161,7 +161,7 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
       span.dir = 'ltr';
       span.style.direction = 'ltr';
       span.style.unicodeBidi = 'isolate';
-      span.style.display = 'inline-block';
+      span.style.display = 'inline';
       span.style.fontFamily = 'Times New Roman';
       span.style.fontSize = '11pt';
       span.appendChild(document.createTextNode(token));
@@ -184,10 +184,15 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
     return { node: editor, offset: editor.childNodes.length };
   };
 
-  const containsArabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(editor.textContent || '');
-  // Latin-only content is typed LTR but stays visually aligned to the right.
-  editor.dir = containsArabic ? 'rtl' : 'ltr';
-  editor.style.direction = containsArabic ? 'rtl' : 'ltr';
+  const text = editor.textContent || '';
+  const hasArabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
+  const hasLatin = /[A-Za-z0-9]/.test(text);
+  // Arab-only: RTL. Latin-only: LTR, aligned to the right edge.
+  // Mixed script: RTL paragraph flow, with each Latin run isolated as LTR.
+  const direction = hasArabic && hasLatin ? 'rtl' : hasArabic ? 'rtl' : 'ltr';
+  editor.dir = direction;
+  editor.style.direction = direction;
+  editor.style.unicodeBidi = 'plaintext';
   editor.style.textAlign = 'right';
 
   if (selection) {
