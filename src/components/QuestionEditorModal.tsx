@@ -333,7 +333,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         applyAutomaticMixedFonts(promptEditor);
         const normalizedPromptHtml = cleanPromptHtml(promptEditor.innerHTML);
         setPromptHtml(normalizedPromptHtml);
-        setPromptArabic(promptEditor.innerText);
+        setPromptArabic(getEditorPlainText(promptEditor));
       }
     });
   }, [isOpen, editingQuestion]);
@@ -726,7 +726,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 selection.removeAllRanges();
                 selection.addRange(next);
                 setPromptHtml(editor.innerHTML);
-                setPromptArabic(editor.innerText.replace(/\u200B/g, '\n'));
+                setPromptArabic(getEditorPlainText(editor));
                 promptSelection.current = next.cloneRange();
               }}
               onMouseUp={rememberPromptSelection}
