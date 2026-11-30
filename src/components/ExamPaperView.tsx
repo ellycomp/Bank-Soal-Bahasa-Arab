@@ -9,10 +9,10 @@ import { ExamHeaderKop } from './ExamHeaderKop';
 const renderMixedScriptText = (value: string): React.ReactNode => {
   // Latin-only content must remain one uninterrupted text run. Splitting it
   // into bidi spans can reverse word order in html2canvas/PDF rendering.
-  const hasArabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(value);
+  const hasArabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(value);
   if (!hasArabic) return value;
 
-  return value.split(/([A-Za-z0-9]+(?:[ \\t]+[A-Za-z0-9]+)*)/g).map((part, index) =>
+  return value.split(/([A-Za-z0-9]+(?:[ \t]+[A-Za-z0-9]+)*)/g).map((part, index) =>
     /^[A-Za-z0-9]/.test(part)
       ? (
         <span
