@@ -179,3 +179,26 @@
   font-weight: normal;
 }
 
+
+
+/* Rich editors apply Arabic/Latin font and direction rules per text segment. */
+.mixed-script-editor {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: right;
+  font-family: 'Amiri Quran', 'Amiri', serif;
+  font-size: 18pt;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.mixed-script-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #9AA8A0;
+  pointer-events: none;
+}
+.mixed-script-editor span[data-auto-script="latin"] {
+  font-family: 'Times New Roman', Times, serif !important;
+  font-size: 11pt !important;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
