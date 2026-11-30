@@ -49,7 +49,7 @@ export function applyPrintPaperSize(paperSize: PaperSize): void {
 
 /**
  * Generates a Word-compatible HTML document (.doc / Google Docs upload) with embedded base64 logos,
- * exact A4 or F4 dimensions, Amiri Quran 20pt RTL questions, and Times New Roman 12pt Latin.
+ * exact A4 or F4 dimensions, Amiri Quran 18pt RTL questions, and Times New Roman 12pt Latin.
  */
 export async function buildWordDocumentHtml(
   data: ExamData,
@@ -192,9 +192,9 @@ export async function buildWordDocumentHtml(
               const matched = q.options?.find((o) => o.key === q.answerKey);
               return `
                 <tr>
-                  <td style="border:0.75pt solid #666; padding:3pt; text-align:center; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</td>
-                  <td style="border:0.75pt solid #666; padding:3pt; text-align:center; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; font-weight:bold; color:#0E6B47;">${escapeHtml(q.answerKey)}</td>
-                  <td dir="rtl" style="border:0.75pt solid #666; padding:3pt 6pt; text-align:right; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">${escapeHtml(matched?.text || q.answerKey)}</td>
+                  <td style="border:0.75pt solid #666; padding:3pt; text-align:center; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</td>
+                  <td style="border:0.75pt solid #666; padding:3pt; text-align:center; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; font-weight:bold; color:#0E6B47;">${escapeHtml(q.answerKey)}</td>
+                  <td dir="rtl" style="border:0.75pt solid #666; padding:3pt 6pt; text-align:right; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">${escapeHtml(matched?.text || q.answerKey)}</td>
                   <td style="border:0.75pt solid #666; padding:4pt 6pt; font-family:'Times New Roman', serif; font-size:11pt;">${escapeHtml(q.explanationLatin)}</td>
                 </tr>
               `;
@@ -219,8 +219,8 @@ export async function buildWordDocumentHtml(
             .map(
               (q, idx) => `
               <tr>
-                <td style="border:0.75pt solid #666; padding:3pt; text-align:center; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</td>
-                <td dir="rtl" style="border:0.75pt solid #666; padding:3pt 6pt; text-align:right; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; font-weight:bold; color:#0E6B47;">${escapeHtml(q.answerKey)}</td>
+                <td style="border:0.75pt solid #666; padding:3pt; text-align:center; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</td>
+                <td dir="rtl" style="border:0.75pt solid #666; padding:3pt 6pt; text-align:right; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; font-weight:bold; color:#0E6B47;">${escapeHtml(q.answerKey)}</td>
                 <td style="border:0.75pt solid #666; padding:4pt 6pt; font-family:'Times New Roman', serif; font-size:11pt;">${escapeHtml(q.explanationLatin)}</td>
               </tr>
             `
@@ -239,10 +239,10 @@ export async function buildWordDocumentHtml(
           .map(
             (q, idx) => `
             <div style="border:0.75pt solid #666; padding:6pt 8pt; margin-bottom:8pt;">
-              <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right;">
+              <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right;">
                 <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong> ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
               </div>
-              <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; color:#0E6B47; text-align:right; margin-top:4pt;">
+              <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; color:#0E6B47; text-align:right; margin-top:4pt;">
                 ${escapeHtml(q.answerKey)}
               </div>
               <div style="font-family:'Times New Roman', serif; font-size:11pt; margin-top:4pt;">
@@ -293,12 +293,12 @@ export async function buildWordDocumentHtml(
           if (data.mcOptionLayout === 'single_row') {
             const colWidth = orderedOpts.length === 3 ? '33%' : '25%';
             optionsTable = `
-              <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">
+              <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">
                 <tr>
                   ${orderedOpts
                     .map((opt) => {
                       const isCorrect = options.includeAnswerKey && q.answerKey === opt.key;
-                      return `<td style="width:${colWidth}; text-align:right; padding:2pt 4pt; font-family:'Amiri Quran','Arial',serif; font-size:20pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
+                      return `<td style="width:${colWidth}; text-align:right; padding:2pt 4pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
                     })
                     .join('')}
                 </tr>
@@ -311,10 +311,10 @@ export async function buildWordDocumentHtml(
             const renderCell = (opt?: { key: string; text: string; html?: string }) => {
               if (!opt) return '<td style="width:50%;"></td>';
               const isCorrect = options.includeAnswerKey && q.answerKey === opt.key;
-              return `<td style="width:50%; text-align:right; padding:2pt 6pt; font-family:'Amiri Quran','Arial',serif; font-size:20pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
+              return `<td style="width:50%; text-align:right; padding:2pt 6pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
             };
             optionsTable = `
-              <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">
+              <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">
                 <tr>${renderCell(row1[0])}${renderCell(row1[1])}</tr>
                 ${row2.length > 0 ? `<tr>${renderCell(row2[0])}${renderCell(row2[1])}</tr>` : ''}
               </table>
@@ -324,7 +324,7 @@ export async function buildWordDocumentHtml(
 
         bodyContent += `
           <div style="margin-bottom:8pt;">
-            <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
+            <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
               <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
             </div>
             ${optionsTable}
@@ -350,12 +350,12 @@ export async function buildWordDocumentHtml(
       isianQuestions.forEach((q, idx) => {
         bodyContent += `
           <div style="margin-bottom:10pt;">
-            <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
+            <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
               <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
             </div>
             ${
               options.includeAnswerKey
-                ? `<div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; color:#0E6B47; background:#ECFDF5; padding:2pt 8pt; margin-right:24pt;">الجَوَابُ: ${escapeHtml(q.answerKey)}</div>`
+                ? `<div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; color:#0E6B47; background:#ECFDF5; padding:2pt 8pt; margin-right:24pt;">الجَوَابُ: ${escapeHtml(q.answerKey)}</div>`
                 : `<div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.0; mso-line-height-rule:at-least; text-align:right; margin-right:24pt;">الجَوَابُ: ....................................................................................</div>`
             }
           </div>
@@ -375,12 +375,12 @@ export async function buildWordDocumentHtml(
       essayQuestions.forEach((q, idx) => {
         bodyContent += `
           <div style="margin-bottom:12pt;">
-            <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
+            <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; line-height:2.2; mso-line-height-rule:at-least;">
               <strong>${escapeHtml(formatArabicQuestionNumber(idx + 1, data.numberingMode))}</strong>&nbsp; ${q.promptHtml ? q.promptHtml : escapeHtml(q.promptArabic)}
             </div>
             ${
               options.includeAnswerKey
-                ? `<div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; color:#0E6B47; background:#ECFDF5; padding:4pt 8pt; margin-right:24pt;">${escapeHtml(q.answerKey)}</div>
+                ? `<div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least; text-align:right; color:#0E6B47; background:#ECFDF5; padding:4pt 8pt; margin-right:24pt;">${escapeHtml(q.answerKey)}</div>
                    <div style="font-family:'Times New Roman', serif; font-size:11pt; margin:3pt 24pt 0 0;"><strong>Pedoman (${data.scores.essay} poin):</strong> ${escapeHtml(q.explanationLatin)}</div>`
                 : `<div dir="rtl" style="margin-right:24pt; margin-top:6pt; line-height:2.1; color:#444;">
                      <div>..................................................................................................................</div>
@@ -395,7 +395,7 @@ export async function buildWordDocumentHtml(
 
     bodyContent += `
       <div style="text-align:center; margin-top:16pt; border-top:0.75pt solid #999; padding-top:8pt;">
-        <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:20pt; line-height:2.2; mso-line-height-rule:at-least;">مَعَ النَّجَاحِ وَالتَّوْفِيقِ</div>
+        <div dir="rtl" style="font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">مَعَ النَّجَاحِ وَالتَّوْفِيقِ</div>
         <div style="font-family:'Times New Roman', serif; font-size:10.5pt; font-style:italic; color:#555;">Selamat Mengerjakan</div>
       </div>
     `;
