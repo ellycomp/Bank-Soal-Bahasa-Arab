@@ -153,7 +153,7 @@ export const ExamHeaderKop: React.FC<ExamHeaderKopProps> = ({
 
       {/* Garis pemisah tipis sebelum petunjuk */}
       {showInstructions && generalInstructions.length > 0 && (
-        <div className="border-t-[1.2px] border-neutral-500 w-full mt-1 mb-2" aria-hidden="true" />
+        <div className="border-t-[1.2px] border-neutral-500 w-full mt-0 mb-2" aria-hidden="true" />
       )}
 
       {/* Petunjuk Pengerjaan */}
