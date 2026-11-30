@@ -298,7 +298,16 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
             showInstructions={true}
           />
           </div>
-          <div className={`exam-question-flow ${questionMode === 'koran' ? 'exam-question-flow-newspaper' : 'exam-question-flow-standard'}`}>
+          <div
+            className={`exam-question-flow ${questionMode === 'koran' ? 'exam-question-flow-newspaper' : 'exam-question-flow-standard'}`}
+            style={{
+              paddingTop: margins.top + 'mm',
+              paddingBottom: margins.bottom + 'mm',
+              marginTop: '-' + margins.top + 'mm',
+              boxDecorationBreak: 'clone',
+              WebkitBoxDecorationBreak: 'clone',
+            }}
+          >
           {/* Empty state if admin unchecked all questions */}
           {totalQuestions === 0 && (
             <div className="font-latin-exam text-center py-14 border border-dashed border-neutral-300 text-neutral-600">
