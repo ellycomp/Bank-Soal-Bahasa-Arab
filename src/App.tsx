@@ -223,9 +223,9 @@ export default function App() {
       ].join('-');
       const filename = `Bank-Soal-Bahasa-Arab-Kelas-${className}-${downloadDate}-${documentType}.pdf`;
 
-      showGlobalNotice('success', 'PDF sedang disiapkan. Unduhan akan masuk ke folder Download perangkat.');
+      showGlobalNotice('success', 'PDF sedang disiapkan. Setelah selesai, PDF akan dibuka pada tab baru.');
       await downloadExamElementAsPdf(paper, examData.paperSize, filename);
-      showGlobalNotice('success', 'Perintah unduh PDF sudah dikirim ke browser. Periksa ikon unduhan atau folder Download perangkat.');
+      showGlobalNotice('success', 'PDF sudah dibuka di tab baru. Tekan ikon Unduh/Simpan pada penampil PDF agar tersimpan di perangkat.');
     } catch (error) {
       showGlobalNotice(
         'error',
