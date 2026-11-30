@@ -120,15 +120,23 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
 
   const arabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/;
   const latin = /[A-Za-z0-9]/;
-  // Keep the script context across adjacent text nodes. Browsers often create
-  // a new text node when a user types a quote at the end of a Latin word.
-  // Treating that punctuation node in isolation used to send it to the RTL side.
+  // Resolve punctuation and spaces from the nearest typed script context.
+  // A punctuation-only text node inherits its existing parent span direction;
+  // this is important for a closing quote typed at the end of an LTR word.
   let previousScript = '';
   nodes.forEach(textNode => {
     const value = textNode.data;
     if (!value || !textNode.parentNode) return;
+    const parentSpan = textNode.parentElement?.closest('span') as HTMLElement | null;
+    const parentDirection = parentSpan?.dir === 'ltr' || parentSpan?.style.direction === 'ltr'
+      ? 'latin'
+      : parentSpan?.dir === 'rtl' || parentSpan?.style.direction === 'rtl'
+        ? 'arabic'
+        : '';
     const chars = Array.from(value);
     const strong = chars.map((ch) => arabic.test(ch) ? 'arabic' : latin.test(ch) ? 'latin' : '');
+    const hasStrongScript = strong.some(Boolean);
+    if (!hasStrongScript && parentDirection) previousScript = parentDirection;
     const resolved = strong.map((script, index) => {
       if (script) {
         previousScript = script;
@@ -138,7 +146,7 @@ function applyAutomaticMixedFonts(editor: HTMLElement): void {
       for (let next = index + 1; next < strong.length; next++) {
         if (strong[next]) return strong[next];
       }
-      return 'arabic';
+      return parentDirection || 'arabic';
     });
     const runs: Array<{ text: string; script: string; family: string; size: string }> = [];
     chars.forEach((ch, index) => {
@@ -374,7 +382,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       selection?.removeAllRanges();
       selection?.addRange(range);
       promptSelection.current = range.cloneRange();
-      setPromptHtml(editor.innerHTML);
+      applyAutomaticMixedFonts(editor);
+      setPromptHtml(cleanPromptHtml(editor.innerHTML));
       setPromptArabic(editor.innerText);
       return;
     }
@@ -401,8 +410,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       selection?.removeAllRanges();
       selection?.addRange(range);
       optionSelections.current[optionKey] = range.cloneRange();
+      applyAutomaticMixedFonts(editor);
       setOptions(prev => prev.map(opt => opt.key === optionKey
-        ? { ...opt, text: editor.innerText, html: editor.innerHTML }
+        ? { ...opt, text: editor.innerText, html: cleanPromptHtml(editor.innerHTML) }
         : opt));
     } else if (focusedField.kind === 'answerKey') {
       setAnswerKey((prev) => prev + char);
