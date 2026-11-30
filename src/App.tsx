@@ -109,7 +109,6 @@ export default function App() {
       className: selectedGrade === 'semua' ? examData.identity.className : String(selectedGrade),
     },
   };
-  const [isExportingWord, setIsExportingWord] = useState(false);
 
   // Google Workspace Auth State (accessToken kept strictly in memory)
   const [googleUser, setGoogleUser] = useState<User | null>(null);
@@ -234,21 +233,7 @@ export default function App() {
     }
   };
 
-  const handleDownloadWord = async (answerKeyOnly = false) => {
-    setIsExportingWord(true);
-    try {
-      const exportData = activeTab === 'naskah' || activeTab === 'kunci' ? manuscriptData : examData;
-      const fileName = await downloadExamAsWord(exportData, {
-        includeAnswerKey: answerKeyOnly ? true : showInlineAnswerKey,
-        answerKeyOnly,
-      });
-      showGlobalNotice('success', `File Word "${fileName}" berhasil diunduh.`);
-    } catch {
-      showGlobalNotice('error', 'Gagal menyiapkan file Word. Silakan coba lagi.');
-    } finally {
-      setIsExportingWord(false);
-    }
-  };
+
 
   const handleRequestQuickSaveDrive = () => {
     if (!googleAccessToken) {
@@ -391,10 +376,8 @@ export default function App() {
             onToggleAnswerKey={() => setShowInlineAnswerKey((v) => !v)}
             onChangeMcLayout={handleChangeMcLayout}
             onChangePaperSize={handleChangePaperSize}
-            onDownloadWord={() => void handleDownloadWord(false)}
             onRequestSaveToDrive={handleRequestQuickSaveDrive}
             onPrint={handlePrintPdf}
-            isExportingWord={isExportingWord}
           />
         )}
 
@@ -402,7 +385,6 @@ export default function App() {
           <AnswerKeyView
             data={manuscriptData}
             onChangePaperSize={handleChangePaperSize}
-            onDownloadWord={() => void handleDownloadWord(true)}
             onPrint={handlePrintPdf}
           />
         )}
