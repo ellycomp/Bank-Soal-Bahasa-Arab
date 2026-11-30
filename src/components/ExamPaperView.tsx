@@ -6,8 +6,13 @@ import { ExamHeaderKop } from './ExamHeaderKop';
 
 
 /** Split mixed Arabic/Latin text so Latin characters get an explicit font in PDF output. */
-const renderMixedScriptText = (value: string): React.ReactNode =>
-  value.split(/([A-Za-z0-9]+(?:[ \\t]+[A-Za-z0-9]+)*)/g).map((part, index) =>
+const renderMixedScriptText = (value: string): React.ReactNode => {
+  // Latin-only content must remain one uninterrupted text run. Splitting it
+  // into bidi spans can reverse word order in html2canvas/PDF rendering.
+  const hasArabic = /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(value);
+  if (!hasArabic) return value;
+
+  return value.split(/([A-Za-z0-9]+(?:[ \\t]+[A-Za-z0-9]+)*)/g).map((part, index) =>
     /^[A-Za-z0-9]/.test(part)
       ? (
         <span
@@ -18,9 +23,8 @@ const renderMixedScriptText = (value: string): React.ReactNode =>
             fontSize: "11pt",
             lineHeight: 1.4,
             direction: "ltr",
-            unicodeBidi: "embed",
-            display: "inline-block",
-            textAlign: "right",
+            unicodeBidi: "isolate",
+            display: "inline",
             fontWeight: "normal",
           }}
         >
@@ -29,6 +33,7 @@ const renderMixedScriptText = (value: string): React.ReactNode =>
       )
       : part
   );
+};
 
 /** Choose paragraph flow from the actual script; mixed text follows RTL question numbering. */
 const getPromptDirection = (text: string): 'rtl' | 'ltr' => {
@@ -286,7 +291,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
                         <div className="flex-1">
-                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: getPromptDirection(q.promptArabic) === "ltr" ? "embed" : "plaintext", display: getPromptDirection(q.promptArabic) === "ltr" ? "block" : "block", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: getPromptDirection(q.promptArabic) === "ltr" ? "normal" : "plaintext", display: getPromptDirection(q.promptArabic) === "ltr" ? "block" : "block", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                           {q.promptNoteLatin && (
                             <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
                               ({q.promptNoteLatin})
@@ -314,7 +319,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                                 }`}
                               >
                                 <span className="font-normal shrink-0">{opt.key}.</span>
-                                <span dir={getPromptDirection(opt.text)} style={{ direction: getPromptDirection(opt.text), unicodeBidi: getPromptDirection(opt.text) === "ltr" ? "embed" : "plaintext", display: getPromptDirection(opt.text) === "ltr" ? "inline-block" : "inline", textAlign: "right", whiteSpace: "pre-wrap" }}>{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
+                                <span dir={getPromptDirection(opt.text)} style={{ direction: getPromptDirection(opt.text), unicodeBidi: getPromptDirection(opt.text) === "ltr" ? "normal" : "plaintext", display: getPromptDirection(opt.text) === "ltr" ? "inline-block" : "inline", textAlign: "right", whiteSpace: "pre-wrap" }}>{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
                                 {isCorrect && (
                                   <span
                                     dir="ltr"
