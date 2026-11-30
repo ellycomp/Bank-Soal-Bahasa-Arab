@@ -123,7 +123,7 @@ export async function createExamPdfBlob(element: HTMLElement, paperSize: PaperSi
       fontLink.onerror = () => reject(new Error('Gagal memuat font Amiri Quran untuk PDF. Periksa koneksi internet.'));
       frameDoc.head.appendChild(fontLink);
     });
-    await frameDoc.fonts.load('20pt "Amiri Quran"');
+    await frameDoc.fonts.load('18pt "Amiri Quran"');
     await frameDoc.fonts.ready;
     const canvas = await window.html2canvas!(clone, {
       scale: 2,
