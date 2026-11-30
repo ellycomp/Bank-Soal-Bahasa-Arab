@@ -338,7 +338,21 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                                 }`}
                               >
                                 <span className="font-normal shrink-0">{opt.key}.</span>
-                                <span dir={getPromptDirection(opt.text)} style={{ direction: getPromptDirection(opt.text), unicodeBidi: getPromptDirection(opt.text) === "ltr" ? "normal" : "plaintext", display: getPromptDirection(opt.text) === "ltr" ? "inline-block" : "inline", textAlign: "right", whiteSpace: "pre-wrap" }}>{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
+                                <span
+                                  dir={getPromptDirection(opt.text)}
+                                  style={{
+                                    direction: getPromptDirection(opt.text),
+                                    unicodeBidi: "isolate",
+                                    display: "inline-block",
+                                    textAlign: "right",
+                                    whiteSpace: "pre-wrap",
+                                    fontFamily: getPromptDirection(opt.text) === "rtl" ? "'Amiri Quran', 'Amiri', serif" : "'Times New Roman', Times, serif",
+                                    fontSize: getPromptDirection(opt.text) === "rtl" ? "18pt" : "11pt",
+                                    lineHeight: 1.85,
+                                    fontKerning: "normal",
+                                    fontVariantLigatures: "normal",
+                                  }}
+                                >{opt.html ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(opt.html) }} /> : renderMixedScriptText(opt.text)}</span>
                                 {isCorrect && (
                                   <span
                                     dir="ltr"
