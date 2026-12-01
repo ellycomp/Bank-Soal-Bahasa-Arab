@@ -60,10 +60,11 @@ const normalizePromptHtml = (html: string): string => {
   return doc.body.innerHTML;
 };
 
-const renderQuestionContext = (question: Question, questionNumber: number, numberingMode: ExamData['numberingMode']): React.ReactNode => {
+const renderQuestionContext = (question: Question, questionNumber: number, numberingMode: ExamData['numberingMode'], promptContent?: React.ReactNode): React.ReactNode => {
   const lines = (question.statements || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   if (!lines.length && !question.illustrationUrl) return null;
   const questionLabel = <span className="font-normal shrink-0 min-w-[28px] text-right">{formatArabicQuestionNumber(questionNumber, numberingMode)}</span>;
+  const promptBlock = promptContent ? <div className="mt-3 pr-9 text-right">{promptContent}</div> : null;
   const statementBlock = lines.length > 0 ? (
     <div className="flex-1 min-w-0">
       <div className="flex items-start gap-2">
@@ -75,8 +76,9 @@ const renderQuestionContext = (question: Question, questionNumber: number, numbe
           })}
         </div>
       </div>
+      {promptBlock}
     </div>
-  ) : <div className="flex-1 min-w-0">{questionLabel}</div>;
+  ) : <div className="flex-1 min-w-0">{questionLabel}{promptBlock}</div>;
   return <div className="relative mb-2 flex flex-row-reverse items-start gap-3">
     {question.illustrationUrl && <div className="w-[32%] shrink-0 flex justify-center"><img src={question.illustrationUrl} alt="Ilustrasi soal" className="w-full max-h-[48mm] object-contain object-top" /></div>}
     {statementBlock}
@@ -363,23 +365,13 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
                   return (
                     <div key={q.id} className="exam-question-item exam-question-multiple-choice relative">
-                      {renderQuestionContext(q, idx + 1, data.numberingMode)}
-                      <div className="flex items-baseline gap-2.5 font-arabic-exam">
-                      {!(q.illustrationUrl || (q.statements || '').trim()) && (
-                        <span className="font-normal shrink-0 min-w-[28px] text-right">
-                          {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
-                        </span>
-                      )}
-                        
-                        <div className="flex-1">
-                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: getPromptDirection(q.promptArabic) === "ltr" ? "normal" : "plaintext", display: getPromptDirection(q.promptArabic) === "ltr" ? "block" : "block", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
-                          {q.promptNoteLatin && (
-                            <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">
-                              ({q.promptNoteLatin})
-                            </p>
-                          )}
+                      {renderQuestionContext(q, idx + 1, data.numberingMode, (
+                        <div className="font-arabic-exam">
+                          <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: getPromptDirection(q.promptArabic) === "ltr" ? "normal" : "plaintext", display: "block", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                          {q.promptNoteLatin && <p dir="ltr" className="font-latin-exam text-neutral-700 text-right mt-0.5">({q.promptNoteLatin})</p>}
                         </div>
-                      </div>
+                      ))}
+                      
 
                       {/* RTL Options Grid: Single Row (أ ب ج د) or Stacked 2 (Top: أ & ج, Bottom: ب & د) */}
                       {orderedOptions.length > 0 && (
