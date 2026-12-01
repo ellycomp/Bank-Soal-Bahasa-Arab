@@ -1,0 +1,8 @@
+{
+  "appId": "com.sitqudwah.banksoalbahasaarab",
+  "appName": "Bank Soal Bahasa Arab",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
