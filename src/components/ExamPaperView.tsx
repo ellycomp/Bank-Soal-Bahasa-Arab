@@ -462,7 +462,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                       )}
                       
                       <div className="flex-1">
-                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                        <p dir={getPromptDirection(q.promptArabic)} className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, direction: getPromptDirection(q.promptArabic), unicodeBidi: "plaintext", textAlign: getPromptDirection(q.promptArabic) === "ltr" ? "left" : "right" }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
@@ -517,7 +517,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                       )}
                       
                       <div className="flex-1">
-                        <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
+                        <p dir={getPromptDirection(q.promptArabic)} className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, direction: getPromptDirection(q.promptArabic), unicodeBidi: "plaintext", textAlign: getPromptDirection(q.promptArabic) === "ltr" ? "left" : "right" }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
                       </div>
                     </div>
 
