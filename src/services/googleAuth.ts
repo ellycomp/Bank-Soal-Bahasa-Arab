@@ -32,14 +32,15 @@ const provider = new GoogleAuthProvider();
 WORKSPACE_SCOPES.forEach((scope) => provider.addScope(scope));
 provider.setCustomParameters({ prompt: 'select_account' });
 
-// Token OAuth disimpan hanya selama sesi tab, bukan di localStorage.
-// Token Google umumnya berlaku sekitar 1 jam; gunakan batas aman 50 menit.
+// Login Firebase menggunakan browserLocalPersistence sehingga tetap masuk
+// sampai pengguna menekan tombol Keluar. Token Google disimpan di localStorage
+// agar tetap tersedia setelah tab/browser ditutup; token tetap dibatasi 50 menit.
 const TOKEN_SESSION_KEY = 'bank_soal_google_workspace_token_v1';
 const TOKEN_MAX_AGE_MS = 50 * 60 * 1000;
 
 function readSessionToken(): string | null {
   try {
-    const raw = sessionStorage.getItem(TOKEN_SESSION_KEY);
+    const raw = localStorage.getItem(TOKEN_SESSION_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as { token?: string; savedAt?: number };
     if (
@@ -47,7 +48,7 @@ function readSessionToken(): string | null {
       !saved.savedAt ||
       Date.now() - saved.savedAt >= TOKEN_MAX_AGE_MS
     ) {
-      sessionStorage.removeItem(TOKEN_SESSION_KEY);
+      localStorage.removeItem(TOKEN_SESSION_KEY);
       return null;
     }
     return saved.token;
@@ -58,7 +59,7 @@ function readSessionToken(): string | null {
 
 function storeSessionToken(token: string): void {
   try {
-    sessionStorage.setItem(
+    localStorage.setItem(
       TOKEN_SESSION_KEY,
       JSON.stringify({ token, savedAt: Date.now() })
     );
