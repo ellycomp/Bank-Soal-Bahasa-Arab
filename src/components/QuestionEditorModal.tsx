@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
-import { ExamFontSize, GradeLevel, Question, QuestionOption, QuestionType, ScoreConfig } from '../types/exam';
+import { ExamFontSize, GradeLevel, Question, QuestionOption, QuestionType, ScoreConfig, StatementNumbering } from '../types/exam';
 import { ARABIC_QUICK_SYMBOLS, OPTION_KEYS } from '../utils/arabic';
 
 interface QuestionEditorModalProps {
@@ -243,6 +243,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [optionFontFamily, setOptionFontFamily] = useState<'Amiri Quran' | 'Times New Roman'>('Amiri Quran');
   const [optionFontSize, setOptionFontSize] = useState<ExamFontSize>(18);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
+  const [statements, setStatements] = useState('');
+  const [statementNumbering, setStatementNumbering] = useState<StatementNumbering>('latin');
+  const [illustrationUrl, setIllustrationUrl] = useState('');
+  const [illustrationError, setIllustrationError] = useState('');
   const [optionCount, setOptionCount] = useState<3 | 4>(4);
   const [options, setOptions] = useState<QuestionOption[]>(DEFAULT_OPTIONS);
   const [answerKey, setAnswerKey] = useState('أ');
@@ -300,6 +304,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setPromptFontFamily(editingQuestion.promptFontFamily === 'Times New Roman' ? 'Times New Roman' : 'Amiri Quran');
       setPromptFontSize(editingQuestion.promptFontSize || 20);
       setPromptNoteLatin(editingQuestion.promptNoteLatin || '');
+      setStatements(editingQuestion.statements || '');
+      setStatementNumbering(editingQuestion.statementNumbering || 'latin');
+      setIllustrationUrl(editingQuestion.illustrationUrl || '');
+      setIllustrationError('');
       const existingLen = editingQuestion.options?.length === 3 ? 3 : 4;
       setOptionCount(existingLen);
       const mergedOptions = DEFAULT_OPTIONS.map((defOpt) => {
@@ -320,6 +328,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setPromptFontFamily('Amiri Quran');
       setPromptFontSize(20);
       setPromptNoteLatin('');
+      setStatements('');
+      setStatementNumbering('latin');
+      setIllustrationUrl('');
+      setIllustrationError('');
       setOptionCount(4);
       setOptions(DEFAULT_OPTIONS.map((o) => ({ ...o })));
       setAnswerKey(defaultType === 'pilihan_ganda' ? 'أ' : '');
@@ -516,6 +528,39 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     }
   };
 
+  const handleIllustrationUpload = (file?: File) => {
+    if (!file) return;
+    setIllustrationError('');
+    if (!file.type.startsWith('image/')) { setIllustrationError('Pilih berkas gambar.'); return; }
+    const reader = new FileReader();
+    reader.onerror = () => setIllustrationError('Gambar gagal dibaca.');
+    reader.onload = () => {
+      const source = new Image();
+      source.onerror = () => setIllustrationError('Gambar tidak dapat dibuka.');
+      source.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = source.width, height = source.height;
+        const maxSide = 1200;
+        if (Math.max(width, height) > maxSide) { const scale = maxSide / Math.max(width, height); width = Math.round(width * scale); height = Math.round(height * scale); }
+        canvas.width = width; canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) { setIllustrationError('Browser tidak mendukung pemrosesan gambar.'); return; }
+        context.fillStyle = '#fff'; context.fillRect(0, 0, width, height); context.drawImage(source, 0, 0, width, height);
+        let quality = 0.82, dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length * 0.75 > 100 * 1024 && quality > 0.25) { quality -= 0.08; dataUrl = canvas.toDataURL('image/jpeg', quality); }
+        while (dataUrl.length * 0.75 > 100 * 1024 && width > 240 && height > 240) {
+          width = Math.round(width * 0.82); height = Math.round(height * 0.82); canvas.width = width; canvas.height = height;
+          context.fillStyle = '#fff'; context.fillRect(0, 0, width, height); context.drawImage(source, 0, 0, width, height);
+          dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+        }
+        if (dataUrl.length * 0.75 > 100 * 1024) { setIllustrationError('Gambar tidak dapat diperkecil hingga 100 kB. Pilih gambar lain.'); return; }
+        setIllustrationUrl(dataUrl);
+      };
+      source.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const currentPrompt = promptEditableRef.current ? getEditorPlainText(promptEditableRef.current) : promptArabic;
@@ -572,6 +617,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         promptFontFamily,
         promptFontSize,
         promptNoteLatin: promptNoteLatin.trim() || undefined,
+        statements: statements.trim() || undefined,
+        statementNumbering,
+        illustrationUrl: illustrationUrl || undefined,
         options:
           type === 'pilihan_ganda'
             ? currentOptions.slice(0, optionCount).map((o) => ({ ...o, text: o.text.trim(), html: o.html ? cleanPromptHtml(o.html) : undefined }))
@@ -712,6 +760,26 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             </select>
             <p className="text-[11px] text-[#718078] mt-1">Soal akan tersimpan dalam bank soal sesuai kelas yang dipilih.</p>
           </div>
+
+          <section className="space-y-3 rounded-lg border border-[#DCE4E0] bg-[#FAFCFB] p-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#2A3D35] mb-1.5">Pernyataan / Teks Pengantar Soal Cerita (opsional)</label>
+              <textarea value={statements} onChange={(e) => setStatements(e.target.value)} rows={4} placeholder="Satu pernyataan setiap baris. Tekan Enter untuk baris baru." dir="auto" className="w-full min-h-[100px] px-3 py-2 text-sm border border-[#CFDAD4] rounded-md bg-white focus:outline-none focus:border-[#0E6B47] whitespace-pre-wrap" />
+              <div className="mt-2 flex flex-wrap items-center gap-2"><label className="text-xs text-[#53675E]">Penomoran pernyataan</label>
+                <select value={statementNumbering} onChange={(e) => setStatementNumbering(e.target.value as StatementNumbering)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1.5 bg-white">
+                  <option value="latin">Huruf Latin (a, b, c)</option><option value="arab">Huruf Arab (أ، ب، ج)</option>
+                </select>
+              </div>
+              <p className="text-[11px] text-[#718078] mt-1">Arah tulisan dan font Arab/Latin mengikuti aturan otomatis aplikasi.</p>
+            </div>
+            <div><label className="block text-xs font-semibold text-[#2A3D35] mb-1.5">Gambar Ilustrasi Soal (maksimal 100 kB)</label>
+              <input type="file" accept="image/*" onChange={(e) => handleIllustrationUpload(e.target.files?.[0])} className="block w-full text-xs text-[#53675E]" />
+              {illustrationError && <p className="text-xs text-red-700 mt-1">{illustrationError}</p>}
+              {illustrationUrl && <div className="mt-2 flex items-start gap-3"><img src={illustrationUrl} alt="Pratinjau ilustrasi soal" className="max-w-[180px] max-h-[130px] object-contain border rounded bg-white" />
+                <div><p className="text-[11px] text-[#64786F]">Ukuran sekitar {Math.round(illustrationUrl.length * 0.75 / 1024)} kB.</p><button type="button" onClick={() => setIllustrationUrl('')} className="text-xs text-red-700 underline">Hapus gambar</button></div>
+              </div>}
+            </div>
+          </section>
 
           {/* Arabic Question Prompt */}
           <div>
