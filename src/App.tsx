@@ -22,8 +22,8 @@ import {
 import {
   loadExamDataFromSpreadsheet,
   savePdfBlobToGoogleDrive,
-  syncExamDataToSpreadsheet,
 } from './services/googleWorkspace';
+import { readSharedDatabase, saveSharedDatabase } from './services/sharedDatabase';
 
 const STORAGE_KEY = 'bank_soal_bahasa_arab_qudwah_v1';
 const SHEET_LINK_STORAGE_KEY = 'bank_soal_bahasa_arab_sheet_link_v1';
@@ -115,6 +115,10 @@ export default function App() {
   const [cloudDatabaseReady, setCloudDatabaseReady] = useState(false);
   const cloudLoadRequest = useRef(0);
   const cloudSaveTimer = useRef<number | null>(null);
+  const cloudRevision = useRef(0);
+  const cloudSaveInProgress = useRef(false);
+  const ignoreNextCloudSave = useRef(false);
+  const [cloudRole, setCloudRole] = useState<'admin' | 'teacher' | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const [sheetLink, setSheetLink] = useState<{ id: string; url: string }>(() => {
     const saved = loadSavedSheetLink();
@@ -147,73 +151,113 @@ export default function App() {
     applyPrintPaperSize(examData.paperSize);
   }, [examData.paperSize]);
 
-  // Saat admin terhubung ke Google, muat database pusat sebelum mengizinkan
-  // sinkronisasi otomatis. Ini mencegah data awal perangkat menimpa database.
+  // Muat database pusat. Jika database baru, hanya administrator yang
+  // boleh memindahkan data lama dari sheet Bank_Soal ke penyimpanan JSON pusat.
   useEffect(() => {
-    if (!googleAccessToken || !sheetLink.id) {
+    if (!googleAccessToken) {
       setCloudDatabaseReady(false);
+      setCloudRole(null);
+      cloudRevision.current = 0;
       return;
     }
 
     const requestId = ++cloudLoadRequest.current;
     setCloudDatabaseReady(false);
-    showGlobalNotice('success', 'Menghubungkan dan memuat Bank Soal dari Google Sheets...');
+    showGlobalNotice('success', 'Menghubungkan ke database bersama...');
 
-    void loadExamDataFromSpreadsheet(googleAccessToken, sheetLink.id)
-      .then((loaded) => {
+    void (async () => {
+      try {
+        let result = await readSharedDatabase(googleAccessToken);
         if (requestId !== cloudLoadRequest.current) return;
-        setExamData(loaded);
+
+        if (!result.data) {
+          if (result.identity?.role !== 'admin') {
+            throw new Error('Database pusat belum diinisialisasi. Administrator harus masuk terlebih dahulu untuk memindahkan data lama.');
+          }
+          const legacyData = await loadExamDataFromSpreadsheet(googleAccessToken, sheetLink.id);
+          const initialized = await saveSharedDatabase(googleAccessToken, legacyData, result.revision || 0);
+          if (!initialized.data) throw new Error('Migrasi data lama tidak mengembalikan data.');
+          result = initialized;
+          showGlobalNotice('success', 'Migrasi data lama berhasil. Database bersama sudah dibuat.');
+        }
+
+        if (requestId !== cloudLoadRequest.current) return;
+        cloudRevision.current = result.revision || 0;
+        setCloudRole(result.identity?.role || null);
+        ignoreNextCloudSave.current = true;
+        setExamData(result.data as ExamData);
         setCloudDatabaseReady(true);
         showGlobalNotice(
           'success',
-          `Database online terhubung. ${loaded.questions.length} soal berhasil dimuat.`
+          `Database bersama terhubung. ${(result.data as ExamData).questions.length} soal dimuat sebagai ${result.identity?.role === 'admin' ? 'Administrator' : 'Guru'}.`
         );
-      })
-      .catch((error) => {
+      } catch (error) {
         if (requestId !== cloudLoadRequest.current) return;
         setCloudDatabaseReady(false);
-        showGlobalNotice(
-          'error',
-          error instanceof Error
-            ? `Database Google Sheets belum dapat dimuat: ${error.message}`
-            : 'Database Google Sheets belum dapat dimuat.'
-        );
-      });
+        showGlobalNotice('error', error instanceof Error ? error.message : 'Gagal menghubungkan database bersama.');
+      }
+    })();
 
     return () => {
       cloudLoadRequest.current += 1;
     };
   }, [googleAccessToken, sheetLink.id]);
 
-  // Setiap perubahan setelah database pusat berhasil dimuat akan disimpan
-  // otomatis ke Google Sheets dengan jeda singkat agar tidak mengirim tiap ketikan.
+  // Simpan perubahan dengan nomor revisi. Server menolak penyimpanan bila
+  // perangkat lain lebih dahulu mengubah database.
   useEffect(() => {
-    if (!googleAccessToken || !cloudDatabaseReady || !sheetLink.id) return;
-    if (cloudSaveTimer.current !== null) {
-      window.clearTimeout(cloudSaveTimer.current);
+    if (!googleAccessToken || !cloudDatabaseReady) return;
+    if (ignoreNextCloudSave.current) {
+      ignoreNextCloudSave.current = false;
+      return;
     }
+    if (cloudSaveTimer.current !== null) window.clearTimeout(cloudSaveTimer.current);
 
-    cloudSaveTimer.current = window.setTimeout(() => {
-      void syncExamDataToSpreadsheet(googleAccessToken, sheetLink.id, examData)
-        .then(() => {
-          showGlobalNotice('success', 'Perubahan berhasil disimpan ke database online.');
-        })
-        .catch((error) => {
-          showGlobalNotice(
-            'error',
-            error instanceof Error
-              ? `Gagal menyimpan ke Google Sheets: ${error.message}`
-              : 'Gagal menyimpan perubahan ke Google Sheets.'
-          );
-        });
-    }, 1800);
+    cloudSaveTimer.current = window.setTimeout(async () => {
+      if (cloudSaveInProgress.current) return;
+      cloudSaveInProgress.current = true;
+      try {
+        const saved = await saveSharedDatabase(googleAccessToken, examData, cloudRevision.current);
+        if (saved.conflict) {
+          cloudRevision.current = saved.revision || cloudRevision.current;
+          setCloudDatabaseReady(false);
+          showGlobalNotice('error', 'Ada perubahan dari perangkat lain. Demi keamanan, penyimpanan dihentikan. Muat ulang halaman dan periksa perubahan terbaru sebelum mengedit kembali.');
+          return;
+        }
+        cloudRevision.current = saved.revision || cloudRevision.current;
+        showGlobalNotice('success', 'Perubahan berhasil disimpan ke database bersama.');
+      } catch (error) {
+        showGlobalNotice('error', error instanceof Error ? error.message : 'Gagal menyimpan ke database bersama.');
+      } finally {
+        cloudSaveInProgress.current = false;
+      }
+    }, 1200);
 
     return () => {
-      if (cloudSaveTimer.current !== null) {
-        window.clearTimeout(cloudSaveTimer.current);
-      }
+      if (cloudSaveTimer.current !== null) window.clearTimeout(cloudSaveTimer.current);
     };
-  }, [examData, googleAccessToken, cloudDatabaseReady, sheetLink.id]);
+  }, [examData, googleAccessToken, cloudDatabaseReady]);
+
+  // Periksa perubahan dari perangkat guru lain setiap 10 detik.
+  useEffect(() => {
+    if (!googleAccessToken || !cloudDatabaseReady) return;
+    const timer = window.setInterval(async () => {
+      if (cloudSaveInProgress.current || cloudSaveTimer.current !== null) return;
+      try {
+        const latest = await readSharedDatabase(googleAccessToken);
+        const latestRevision = latest.revision || 0;
+        if (latestRevision > cloudRevision.current && latest.data) {
+          cloudRevision.current = latestRevision;
+          ignoreNextCloudSave.current = true;
+          setExamData(latest.data as ExamData);
+          showGlobalNotice('success', 'Bank soal diperbarui dari perangkat lain.');
+        }
+      } catch {
+        // Kegagalan pemeriksaan berkala tidak mengganggu pekerjaan yang sedang dibuka.
+      }
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [googleAccessToken, cloudDatabaseReady]);
 
   useEffect(() => {
     const unsubscribe = initGoogleAuth(
@@ -462,6 +506,7 @@ export default function App() {
             initialSection={adminInitialSection}
             googleUser={googleUser}
             googleAccessToken={googleAccessToken}
+            isAdministrator={cloudRole === 'admin'}
             isGoogleSigningIn={isGoogleSigningIn}
             spreadsheetId={sheetLink.id}
             spreadsheetUrl={sheetLink.url}
