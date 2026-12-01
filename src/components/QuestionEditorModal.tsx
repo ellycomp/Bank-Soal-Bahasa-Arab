@@ -584,8 +584,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
     const currentPrompt = promptEditableRef.current ? getEditorPlainText(promptEditableRef.current) : promptArabic;
     const currentPromptHtml = promptEditableRef.current?.innerHTML ?? promptHtml;
     const currentOptions = options.map((opt) => {
@@ -1231,13 +1231,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => {
-              const form = document.getElementById('question-editor-form') as HTMLFormElement | null;
-              if (form) {
-                if (typeof form.requestSubmit === 'function') form.requestSubmit();
-                else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-              }
-            }}
+            onClick={() => handleSubmit()}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors cursor-pointer"
           >
             <Check className="w-3.5 h-3.5" />
