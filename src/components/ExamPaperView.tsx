@@ -365,6 +365,11 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                     <div key={q.id} className="exam-question-item exam-question-multiple-choice relative">
                       {renderQuestionContext(q, idx + 1, data.numberingMode)}
                       <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                      {!(q.illustrationUrl || (q.statements || '').trim()) && (
+                        <span className="font-normal shrink-0 min-w-[28px] text-right">
+                          {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
+                        </span>
+                      )}
                         
                         <div className="flex-1">
                           <p dir={getPromptDirection(q.promptArabic)} style={{ direction: getPromptDirection(q.promptArabic), unicodeBidi: getPromptDirection(q.promptArabic) === "ltr" ? "normal" : "plaintext", display: getPromptDirection(q.promptArabic) === "ltr" ? "block" : "block", textAlign: "right", margin: 0, fontFamily: q.promptFontFamily === "Times New Roman" ? "Times New Roman" : "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt`, lineHeight: 1.85 }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
@@ -451,6 +456,11 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                   <div key={q.id} className="exam-question-item relative">
                     {renderQuestionContext(q, idx + 1, data.numberingMode)}
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                      {!(q.illustrationUrl || (q.statements || '').trim()) && (
+                        <span className="font-normal shrink-0 min-w-[28px] text-right">
+                          {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
+                        </span>
+                      )}
                       
                       <div className="flex-1">
                         <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
@@ -501,6 +511,11 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                   <div key={q.id} className="exam-question-item relative">
                     {renderQuestionContext(q, idx + 1, data.numberingMode)}
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                      {!(q.illustrationUrl || (q.statements || '').trim()) && (
+                        <span className="font-normal shrink-0 min-w-[28px] text-right">
+                          {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
+                        </span>
+                      )}
                       
                       <div className="flex-1">
                         <p className="m-0" style={{ fontFamily: q.promptFontFamily || "Amiri Quran", fontSize: `${q.promptFontSize || 18}pt` }}>{q.promptHtml ? <span dangerouslySetInnerHTML={{ __html: normalizePromptHtml(q.promptHtml) }} /> : renderMixedScriptText(q.promptArabic)}</p>
