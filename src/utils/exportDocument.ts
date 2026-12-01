@@ -318,7 +318,7 @@ export async function buildWordDocumentHtml(
               return `<td dir="${getTextDirection(opt.text)}" style="direction:${getTextDirection(opt.text)}; unicode-bidi:plaintext; width:50%; text-align:right; padding:2pt 6pt; font-family:'Amiri Quran','Arial',serif; font-size:18pt; line-height:2.2; ${isCorrect ? 'background:#ECFDF5; font-weight:bold; color:#0E6B47;' : ''}"><span style="font-weight:normal;">${escapeHtml(opt.key)}.</span> ${opt.html || escapeHtml(opt.text)}${isCorrect ? ' &#10003;' : ''}</td>`;
             };
             optionsTable = `
-              <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:collapse; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">
+              <table dir="rtl" style="width:94%; margin-right:24pt; border-collapse:separate; border-spacing:0 1em; font-family:'Amiri Quran','Arial',serif; mso-bidi-font-family:'Amiri Quran'; font-size:18pt; line-height:2.2; mso-line-height-rule:at-least;">
                 <tr>${renderCell(row1[0])}${renderCell(row1[1])}</tr>
                 ${row2.length > 0 ? `<tr>${renderCell(row2[0])}${renderCell(row2[1])}</tr>` : ''}
               </table>
