@@ -60,10 +60,10 @@ const normalizePromptHtml = (html: string): string => {
   return doc.body.innerHTML;
 };
 
-const renderQuestionContext = (question: Question, questionNumber: number): React.ReactNode => {
+const renderQuestionContext = (question: Question, questionNumber: number, numberingMode: ExamData['numberingMode']): React.ReactNode => {
   const lines = (question.statements || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   if (!lines.length && !question.illustrationUrl) return null;
-  const questionLabel = <span className="font-normal shrink-0 min-w-[28px] text-right">{formatArabicQuestionNumber(questionNumber, data.numberingMode)}</span>;
+  const questionLabel = <span className="font-normal shrink-0 min-w-[28px] text-right">{formatArabicQuestionNumber(questionNumber, numberingMode)}</span>;
   const statementBlock = lines.length > 0 ? (
     <div className="flex-1 min-w-0">
       <div className="flex items-start gap-2">
@@ -363,7 +363,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
                   return (
                     <div key={q.id} className="exam-question-item exam-question-multiple-choice relative">
-                      {renderQuestionContext(q, idx + 1)}
+                      {renderQuestionContext(q, idx + 1, data.numberingMode)}
                       <div className="flex items-baseline gap-2.5 font-arabic-exam">
                         
                         <div className="flex-1">
@@ -449,7 +449,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
               <div dir="rtl" className="exam-question-list">
                 {isianQuestions.map((q: Question, idx: number) => (
                   <div key={q.id} className="exam-question-item relative">
-                    {renderQuestionContext(q, idx + 1)}
+                    {renderQuestionContext(q, idx + 1, data.numberingMode)}
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
                       
                       <div className="flex-1">
@@ -499,7 +499,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
               <div dir="rtl" className="exam-question-list">
                 {essayQuestions.map((q: Question, idx: number) => (
                   <div key={q.id} className="exam-question-item relative">
-                    {renderQuestionContext(q, idx + 1)}
+                    {renderQuestionContext(q, idx + 1, data.numberingMode)}
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
                       
                       <div className="flex-1">
