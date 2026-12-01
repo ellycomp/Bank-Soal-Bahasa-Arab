@@ -16,15 +16,22 @@ const CONFIG = {
   APP_ORIGIN: 'https://ellycomp.github.io'
 };
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.payload) return handleRequest_(e.parameter.payload);
   return HtmlService.createHtmlOutput('Bank Soal Bahasa Arab API aktif.');
 }
 
 function doPost(e) {
+  var payloadText = e && e.parameter && e.parameter.payload;
+  if (!payloadText) return reply_({ ok: false, error: 'Payload tidak ditemukan.' }, '');
+  return handleRequest_(payloadText);
+}
+
+function handleRequest_(payloadText) {
+  var requestId = '';
   try {
-    var payloadText = e && e.parameter && e.parameter.payload;
-    if (!payloadText) return reply_({ ok: false, error: 'Payload tidak ditemukan.' });
     var request = JSON.parse(payloadText);
+    requestId = request.requestId || '';
     var identity = verifyGoogleToken_(request.accessToken);
     var role = getRole_(identity.email);
     if (!role) return reply_({ ok: false, error: 'Akun tidak terdaftar dalam Bank Soal Bahasa Arab.' });
@@ -39,18 +46,19 @@ function doPost(e) {
     }
     result.ok = true;
     result.identity = { email: identity.email, name: identity.name || identity.email, role: role };
-    return reply_(result);
+    return reply_(result, requestId);
   } catch (err) {
-    return reply_({ ok: false, error: err && err.message ? err.message : String(err) });
+    return reply_({ ok: false, error: err && err.message ? err.message : String(err) }, requestId);
   }
 }
 
-function reply_(value) {
-  var safe = JSON.stringify(value).replace(/</g, '\\u003c');
+function reply_(value, requestId) {
+  var envelope = { requestId: requestId || '', result: value };
+  var safe = JSON.stringify(envelope).replace(/</g, '\\u003c');
   var html = '<!doctype html><html><body><script>' +
     'window.parent.postMessage(' + safe + ', "' + CONFIG.APP_ORIGIN + '");' +
     '</script>Bank Soal API</body></html>';
-  return HtmlService.createHtmlOutput(html);
+  return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function verifyGoogleToken_(accessToken) {
@@ -124,11 +132,15 @@ function saveDatabase_(request, identity, role) {
 
     var oldData = row[1] ? JSON.parse(String(row[1])) : null;
     var newData = request.data;
+    if (!oldData && role !== 'admin') {
+      throw new Error('Hanya administrator yang dapat melakukan inisialisasi database.');
+    }
     if (role !== 'admin' && oldData) {
-      var oldIds = (oldData.questions || []).map(function(q) { return q.id; }).sort();
-      var newIds = (newData.questions || []).map(function(q) { return q.id; }).sort();
-      if (JSON.stringify(oldIds) !== JSON.stringify(newIds)) {
-        throw new Error('Guru tidak memiliki izin menghapus atau mengubah ID soal.');
+      var newIdSet = {};
+      (newData.questions || []).forEach(function(q) { newIdSet[String(q.id)] = true; });
+      var deletedIds = (oldData.questions || []).filter(function(q) { return !newIdSet[String(q.id)]; });
+      if (deletedIds.length) {
+        throw new Error('Guru tidak memiliki izin menghapus soal.');
       }
     }
 
