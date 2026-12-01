@@ -17,7 +17,15 @@ const CONFIG = {
 };
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.payload) return handleRequest_(e.parameter.payload);
+  if (e && e.parameter && e.parameter.payload) {
+    var result = handleRequestValue_(e.parameter.payload);
+    var callback = e.parameter.callback;
+    if (callback && /^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback)) {
+      var js = callback + '(' + JSON.stringify(result).replace(/</g, '\\u003c') + ');';
+      return ContentService.createTextOutput(js).setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return reply_(result.result, result.requestId);
+  }
   return HtmlService.createHtmlOutput('Bank Soal Bahasa Arab API aktif.');
 }
 
@@ -28,13 +36,18 @@ function doPost(e) {
 }
 
 function handleRequest_(payloadText) {
+  var value = handleRequestValue_(payloadText);
+  return reply_(value.result, value.requestId);
+}
+
+function handleRequestValue_(payloadText) {
   var requestId = '';
   try {
     var request = JSON.parse(payloadText);
     requestId = request.requestId || '';
     var identity = verifyGoogleToken_(request.accessToken);
     var role = getRole_(identity.email);
-    if (!role) return reply_({ ok: false, error: 'Akun tidak terdaftar dalam Bank Soal Bahasa Arab.' }, requestId);
+    if (!role) return { requestId: requestId, result: { ok: false, error: 'Akun tidak terdaftar dalam Bank Soal Bahasa Arab.' } };
 
     var result;
     if (request.action === 'read') {
@@ -46,9 +59,9 @@ function handleRequest_(payloadText) {
     }
     result.ok = true;
     result.identity = { email: identity.email, name: identity.name || identity.email, role: role };
-    return reply_(result, requestId);
+    return { requestId: requestId, result: result };
   } catch (err) {
-    return reply_({ ok: false, error: err && err.message ? err.message : String(err) }, requestId);
+    return { requestId: requestId, result: { ok: false, error: err && err.message ? err.message : String(err) } };
   }
 }
 
