@@ -74,6 +74,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [modalDefaultType, setModalDefaultType] = useState<QuestionType>('pilihan_ganda');
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
@@ -227,6 +228,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }));
     setConfirmDeleteId(null);
     showNotice('Soal dihapus dari bank soal.');
+  };
+
+  const handleDeleteCheckedQuestions = () => {
+    const checkedIds = new Set(filteredQuestions.filter((q) => q.includedInExam).map((q) => q.id));
+    if (!checkedIds.size) {
+      setConfirmBulkDelete(false);
+      showNotice('Tidak ada soal yang dicentang pada daftar yang terlihat.');
+      return;
+    }
+    onUpdateData((prev) => ({
+      ...prev,
+      questions: prev.questions.filter((q) => !checkedIds.has(q.id)),
+    }));
+    setConfirmBulkDelete(false);
+    showNotice(`${checkedIds.size} soal yang dicentang berhasil dihapus.`);
   };
 
   const handleMoveQuestion = (id: string, direction: 'up' | 'down') => {
@@ -480,6 +496,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     />
                     Pilih Semua
                   </label>
+                  {isAdministrator && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={!filteredQuestions.some((q) => q.includedInExam)}
+                        onClick={() => setConfirmBulkDelete(true)}
+                        className="px-3 py-2 text-xs font-semibold rounded-md border border-red-200 text-red-700 bg-white hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        Hapus yang Dicentang ({filteredQuestions.filter((q) => q.includedInExam).length})
+                      </button>
+                      {confirmBulkDelete && (
+                        <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2">
+                          <span className="text-xs text-red-800">Hapus permanen semua soal yang dicentang dan terlihat?</span>
+                          <button type="button" onClick={handleDeleteCheckedQuestions} className="px-2 py-1 text-xs font-semibold rounded bg-red-600 text-white">Ya, Hapus</button>
+                          <button type="button" onClick={() => setConfirmBulkDelete(false)} className="px-2 py-1 text-xs rounded border border-gray-300 bg-white">Batal</button>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
 
                 {/* Live Search */}
