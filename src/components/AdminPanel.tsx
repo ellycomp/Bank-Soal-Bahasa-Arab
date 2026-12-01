@@ -153,19 +153,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleSaveQuestion = (payload: Omit<Question, 'id' | 'order'>, existingId?: string) => {
+    // Jenis halaman menjadi sumber kebenaran untuk soal baru. Ini mencegah
+    // state editor yang tertinggal menyimpan Isian/Essay sebagai Pilihan Ganda.
+    const savedPayload = {
+      ...payload,
+      type: existingId ? payload.type : modalDefaultType,
+    };
     onUpdateData((prev) => {
       if (existingId) {
         return {
           ...prev,
           questions: prev.questions.map((q) =>
-            q.id === existingId ? { ...q, ...payload } : q
+            q.id === existingId ? { ...q, ...savedPayload } : q
           ),
         };
       }
-      const sameTypeCount = prev.questions.filter((q) => q.type === payload.type).length;
+      const sameTypeCount = prev.questions.filter((q) => q.type === savedPayload.type).length;
       const newQuestion: Question = {
-        ...payload,
-        id: `${payload.type.slice(0, 2)}-${Date.now()}`,
+        ...savedPayload,
+        id: `${savedPayload.type.slice(0, 2)}-${Date.now()}`,
         order: sameTypeCount + 1,
       };
       return {
@@ -493,7 +499,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </p>
                   <button
                     type="button"
-                    onClick={() => handleOpenAddModal('pilihan_ganda')}
+                    onClick={() => handleOpenAddModal(currentQuestionType)}
                     className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -1468,6 +1474,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* Add/Edit Question Modal */}
       <QuestionEditorModal
+        key={`${modalDefaultType}-${editingQuestion?.id || 'new'}`}
         isOpen={isModalOpen}
         editingQuestion={editingQuestion}
         scores={data.scores}
