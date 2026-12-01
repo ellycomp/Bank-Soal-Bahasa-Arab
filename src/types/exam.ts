@@ -3,7 +3,7 @@ export type QuestionType = 'pilihan_ganda' | 'isian_singkat' | 'essay';
 export type ArabicNumberingMode = 'angka_arab' | 'huruf_arab';
 
 export type MultipleChoiceLayout = 'single_row' | 'two_rows';
-export type StatementNumbering = 'latin' | 'arab';
+export type StatementNumbering = 'none' | 'latin' | 'arab';
 
 export type PaperSize = 'A4' | 'F4';
 
