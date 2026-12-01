@@ -402,7 +402,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       sync(alternativesEditorRef.current, alternativesText);
       sync(explanationEditorRef.current, explanationLatin);
     });
-  }, [isOpen, editingQuestion, type, answerKey, alternativesText, explanationLatin]);
+  // Sinkronkan isi editor hanya saat modal dibuka atau data soal berganti.
+  // Jangan jalankan setiap perubahan state ketikan: hal itu menulis ulang
+  // contentEditable dan membuat kursor meloncat sehingga kolom terasa terkunci.
+  }, [isOpen, editingQuestion, type]);
 
   if (!isOpen) return null;
 
