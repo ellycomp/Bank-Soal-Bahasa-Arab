@@ -734,10 +734,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           </div>
 
           {/* Quick Arabic Harakat & Symbol Bar */}
-          <div className="sticky top-0 z-30 bg-[#F7FAF8] border border-[#C9D8D0] border-b-2 rounded-lg p-3 shadow-md">
+          <div className="fixed bottom-3 left-3 right-3 z-[80] mx-auto max-w-[760px] bg-[#F7FAF8]/95 backdrop-blur border border-[#0E6B47]/40 border-b-2 rounded-xl p-2.5 shadow-xl">
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-xs font-medium text-[#344A40]">
-                Bantuan Harakat & Simbol Arab (klik untuk menyisipkan ke kolom aktif)
+                Harakat & Simbol Arab — selalu tersedia saat mengetik
               </span>
               <span className="text-xs text-[#64786F]">
                 Kolom aktif:{' '}
@@ -761,7 +761,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   onPointerDown={(e) => e.preventDefault()}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertArabicSymbol(sym.char)}
-                  className="min-w-[34px] h-9 px-2 rounded bg-white border border-[#D5E0DA] hover:border-[#0E6B47] hover:bg-[#ECFDF5] font-arabic-inline text-[17pt] leading-none text-[#14211C] transition-colors cursor-pointer"
+                  className="min-w-[38px] h-10 px-2 rounded-lg bg-white border border-[#D5E0DA] hover:border-[#0E6B47] hover:bg-[#ECFDF5] font-arabic-inline text-[19pt] leading-none text-[#14211C] transition-colors cursor-pointer shadow-sm"
                 >
                   {sym.label}
                 </button>
