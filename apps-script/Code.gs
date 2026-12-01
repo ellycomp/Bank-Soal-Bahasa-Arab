@@ -98,9 +98,11 @@ function ensureSheets_() {
 
 function readDatabase_() {
   var sheets = ensureSheets_();
-  var row = sheets.db.getRange('A2:B2').getValues()[0];
-  var revision = Number(row[0]) || 0;
-  var json = row[1] ? String(row[1]) : '';
+  var revision = Number(sheets.db.getRange('A2').getValue()) || 0;
+  var lastRow = Math.max(sheets.db.getLastRow(), 2);
+  var chunks = sheets.db.getRange(2, 2, lastRow - 1, 1).getDisplayValues()
+    .map(function(row) { return String(row[0] || ''); }).filter(function(value) { return value.length > 0; });
+  var json = chunks.join('');
   if (!json) {
     return {
       revision: revision,
@@ -118,19 +120,22 @@ function saveDatabase_(request, identity, role) {
   lock.waitLock(20000);
   try {
     var sheets = ensureSheets_();
-    var row = sheets.db.getRange('A2:B2').getValues()[0];
-    var currentRevision = Number(row[0]) || 0;
+    var currentRevision = Number(sheets.db.getRange('A2').getValue()) || 0;
+    var lastRow = Math.max(sheets.db.getLastRow(), 2);
+    var oldChunks = sheets.db.getRange(2, 2, lastRow - 1, 1).getDisplayValues()
+      .map(function(row) { return String(row[0] || ''); }).filter(function(value) { return value.length > 0; });
+    var oldJson = oldChunks.join('');
     var baseRevision = Number(request.baseRevision);
     if (baseRevision !== currentRevision) {
       return {
         conflict: true,
         revision: currentRevision,
-        data: row[1] ? JSON.parse(String(row[1])) : null,
+        data: oldJson ? JSON.parse(oldJson) : null,
         message: 'Data berubah di perangkat lain. Muat data terbaru sebelum menyimpan.'
       };
     }
 
-    var oldData = row[1] ? JSON.parse(String(row[1])) : null;
+    var oldData = oldJson ? JSON.parse(oldJson) : null;
     var newData = request.data;
     if (!oldData && role !== 'admin') {
       throw new Error('Hanya administrator yang dapat melakukan inisialisasi database.');
@@ -145,7 +150,16 @@ function saveDatabase_(request, identity, role) {
     }
 
     var nextRevision = currentRevision + 1;
-    sheets.db.getRange('A2:B2').setValues([[nextRevision, JSON.stringify(newData)]]);
+    var newJson = JSON.stringify(newData);
+    var chunkSize = 40000; // Di bawah batas 50.000 karakter per sel Google Sheets.
+    var newChunks = [];
+    for (var offset = 0; offset < newJson.length; offset += chunkSize) {
+      newChunks.push([newJson.slice(offset, offset + chunkSize)]);
+    }
+    sheets.db.getRange('A2').setValue(nextRevision);
+    var rowsToClear = Math.max(sheets.db.getLastRow() - 1, newChunks.length, 1);
+    sheets.db.getRange(2, 2, rowsToClear, 1).clearContent();
+    if (newChunks.length) sheets.db.getRange(2, 2, newChunks.length, 1).setValues(newChunks);
     var action = oldData ? 'UPDATE_DATABASE' : 'INITIALIZE_DATABASE';
     sheets.audit.appendRow([
       new Date(), identity.email, identity.name || '', role, action, nextRevision,
