@@ -244,7 +244,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [optionFontSize, setOptionFontSize] = useState<ExamFontSize>(18);
   const [promptNoteLatin, setPromptNoteLatin] = useState('');
   const [statements, setStatements] = useState('');
-  const [statementNumbering, setStatementNumbering] = useState<StatementNumbering>('latin');
+  const [statementNumbering, setStatementNumbering] = useState<StatementNumbering>('none');
   const [illustrationUrl, setIllustrationUrl] = useState('');
   const [illustrationError, setIllustrationError] = useState('');
   const [optionCount, setOptionCount] = useState<3 | 4>(4);
@@ -305,7 +305,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setPromptFontSize(editingQuestion.promptFontSize || 20);
       setPromptNoteLatin(editingQuestion.promptNoteLatin || '');
       setStatements(editingQuestion.statements || '');
-      setStatementNumbering(editingQuestion.statementNumbering || 'latin');
+      setStatementNumbering(editingQuestion.statementNumbering || 'none');
       setIllustrationUrl(editingQuestion.illustrationUrl || '');
       setIllustrationError('');
       const existingLen = editingQuestion.options?.length === 3 ? 3 : 4;
@@ -329,7 +329,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       setPromptFontSize(20);
       setPromptNoteLatin('');
       setStatements('');
-      setStatementNumbering('latin');
+      setStatementNumbering('none');
       setIllustrationUrl('');
       setIllustrationError('');
       setOptionCount(4);
@@ -767,7 +767,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <textarea value={statements} onChange={(e) => setStatements(e.target.value)} rows={4} placeholder="Satu pernyataan setiap baris. Tekan Enter untuk baris baru." dir="auto" className="w-full min-h-[100px] px-3 py-2 text-sm border border-[#CFDAD4] rounded-md bg-white focus:outline-none focus:border-[#0E6B47] whitespace-pre-wrap" />
               <div className="mt-2 flex flex-wrap items-center gap-2"><label className="text-xs text-[#53675E]">Penomoran pernyataan</label>
                 <select value={statementNumbering} onChange={(e) => setStatementNumbering(e.target.value as StatementNumbering)} className="text-xs border border-[#CFDAD4] rounded px-2 py-1.5 bg-white">
-                  <option value="latin">Huruf Latin (a, b, c)</option><option value="arab">Huruf Arab (أ، ب، ج)</option>
+                  <option value="none">Tanpa penomoran</option><option value="latin">Huruf Latin (a, b, c)</option><option value="arab">Huruf Arab (أ، ب، ج)</option>
                 </select>
               </div>
               <p className="text-[11px] text-[#718078] mt-1">Arah tulisan dan font Arab/Latin mengikuti aturan otomatis aplikasi.</p>
