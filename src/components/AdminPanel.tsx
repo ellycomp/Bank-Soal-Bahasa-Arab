@@ -28,7 +28,7 @@ import { formatArabicQuestionNumber, getQuestionTypeLabel } from '../utils/arabi
 import { QuestionEditorModal } from './QuestionEditorModal';
 import { GoogleWorkspacePanel } from './GoogleWorkspacePanel';
 
-export type AdminSection = 'bank_soal' | 'kop_identitas' | 'bobot_data' | 'google_workspace';
+export type AdminSection = 'bank_soal' | 'bank_pg' | 'bank_isian' | 'bank_essay' | 'kop_identitas' | 'bobot_data' | 'google_workspace';
 
 interface AdminPanelProps {
   data: ExamData;
@@ -64,7 +64,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onPreviewExam,
 }) => {
   const [activeSection, setActiveSection] = useState<AdminSection>(initialSection);
-  const [filterType, setFilterType] = useState<'all' | QuestionType>('all');
+  const currentQuestionType: QuestionType = activeSection === 'bank_isian' ? 'isian_singkat' : activeSection === 'bank_essay' ? 'essay' : 'pilihan_ganda';
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'draft'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterGrade, setFilterGrade] = useState<'all' | GradeLevel>('all');
@@ -109,7 +109,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const qLower = searchQuery.trim().toLowerCase();
     return [...data.questions]
       .filter((q) => (filterGrade === 'all' ? true : (q.gradeLevel || 3) === filterGrade))
-      .filter((q) => (filterType === 'all' ? true : q.type === filterType))
+      .filter((q) => q.type === currentQuestionType)
       .filter((q) =>
         filterStatus === 'all'
           ? true
@@ -137,7 +137,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         }
         return a.order - b.order;
       });
-  }, [data.questions, filterType, filterStatus, filterGrade, searchQuery]);
+  }, [data.questions, currentQuestionType, filterStatus, filterGrade, searchQuery]);
 
   // CRUD Handlers
   const handleOpenAddModal = (type: QuestionType = 'pilihan_ganda') => {
@@ -175,6 +175,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     });
     setIsModalOpen(false);
     showNotice(existingId ? 'Perubahan soal berhasil disimpan.' : 'Soal baru ditambahkan ke bank soal.');
+  };
+
+  const handleSetVisibleIncluded = (included: boolean) => {
+    const ids = new Set(filteredQuestions.map((q) => q.id));
+    if (!ids.size) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      questions: prev.questions.map((q) => ids.has(q.id) ? { ...q, includedInExam: included } : q),
+    }));
+    showNotice(included ? `${ids.size} soal pada halaman ini dipilih untuk naskah.` : `${ids.size} soal pada halaman ini dikeluarkan dari naskah.`);
   };
 
   const handleToggleInclude = (id: string) => {
@@ -318,7 +328,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <nav className="space-y-1">
               {(
                 [
-                  { id: 'bank_soal', label: 'Bank Soal & Kunci', icon: FileText },
+                  { id: 'bank_pg', label: 'Soal Pilihan Ganda', icon: FileText },
+                  { id: 'bank_isian', label: 'Soal Isian', icon: FileText },
+                  { id: 'bank_essay', label: 'Soal Essai', icon: FileText },
                   { id: 'kop_identitas', label: 'Kop Baku & Format', icon: Pencil },
                   { id: 'google_workspace', label: 'Google Drive & Sheets', icon: Cloud },
                   { id: 'bobot_data', label: 'Bobot Skor & JSON', icon: SlidersHorizontal },
@@ -401,13 +413,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           )}
 
           {/* ===================== TAB 1: BANK SOAL ===================== */}
-          {activeSection === 'bank_soal' && (
+          {(activeSection === 'bank_soal' || activeSection === 'bank_pg' || activeSection === 'bank_isian' || activeSection === 'bank_essay') && (
             <div className="bg-white border border-[#DCE4E0] rounded-lg overflow-hidden">
               {/* Top Header */}
               <div className="px-6 py-5 border-b border-[#E5ECE8] flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h1 className="text-lg font-semibold text-[#14211C]">
-                    Manajemen Bank Soal Bahasa Arab
+                    {currentQuestionType === 'pilihan_ganda' ? 'Manajemen Soal Pilihan Ganda' : currentQuestionType === 'isian_singkat' ? 'Manajemen Soal Isian' : 'Manajemen Soal Essai'}
                   </h1>
                   <p className="text-xs text-[#54685F] mt-0.5">
                     {stats.totalBank} total soal tersimpan · {stats.totalActive} aktif di naskah ujian ·{' '}
@@ -419,7 +431,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      handleOpenAddModal(filterType === 'all' ? 'pilihan_ganda' : filterType)
+                      handleOpenAddModal(currentQuestionType)
                     }
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437] transition-colors whitespace-nowrap cursor-pointer"
                   >
@@ -437,27 +449,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </select>
                   {/* Type segmented filter */}
                   <div className="flex items-center gap-1 p-1 bg-[#EEF2F0] rounded-md">
-                    {(
-                      [
-                        { id: 'all', label: 'Semua Jenis' },
-                        { id: 'pilihan_ganda', label: 'Pilihan Ganda' },
-                        { id: 'isian_singkat', label: 'Isian Singkat' },
-                        { id: 'essay', label: 'Essay' },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setFilterType(tab.id)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
-                          filterType === tab.id
-                            ? 'bg-white text-[#14211C] shadow-xs'
-                            : 'text-[#4F635B] hover:text-[#14211C]'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+                    <span className="px-3 py-1.5 text-xs font-semibold rounded bg-white text-[#0E6B47] shadow-xs">{currentQuestionType === 'pilihan_ganda' ? 'Pilihan Ganda' : currentQuestionType === 'isian_singkat' ? 'Isian Singkat' : 'Essai'}</span>
                   </div>
 
                   {/* Status filter */}
@@ -471,6 +463,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <option value="active">Aktif di Naskah</option>
                     <option value="draft">Cadangan Bank Soal</option>
                   </select>
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button type="button" onClick={() => handleSetVisibleIncluded(true)} className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437]">Pilih semua yang terlihat</button>
+                    <button type="button" onClick={() => handleSetVisibleIncluded(false)} className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#CFDAD4] bg-white text-[#33463E]">Kosongkan pilihan</button>
+                  </div>
                 </div>
 
                 {/* Live Search */}
