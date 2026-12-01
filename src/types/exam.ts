@@ -3,6 +3,7 @@ export type QuestionType = 'pilihan_ganda' | 'isian_singkat' | 'essay';
 export type ArabicNumberingMode = 'angka_arab' | 'huruf_arab';
 
 export type MultipleChoiceLayout = 'single_row' | 'two_rows';
+export type StatementNumbering = 'latin' | 'arab';
 
 export type PaperSize = 'A4' | 'F4';
 
@@ -40,6 +41,9 @@ export interface Question {
   promptFontSize?: ExamFontSize;
   /** Optional Latin prompt note if needed */
   promptNoteLatin?: string;
+  statements?: string;
+  statementNumbering?: StatementNumbering;
+  illustrationUrl?: string;
   /** Only for pilihan_ganda (3 options أ–ج or 4 options أ–د) */
   options?: QuestionOption[];
   /** Correct option key ('أ'|'ب'|'ج'|'د') for pilihan_ganda, or Arabic text for isian_singkat & essay */
