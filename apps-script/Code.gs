@@ -56,7 +56,7 @@ function reply_(value, requestId) {
   var envelope = { requestId: requestId || '', result: value };
   var safe = JSON.stringify(envelope).replace(/</g, '\\u003c');
   var html = '<!doctype html><html><body><script>' +
-    'window.parent.postMessage(' + safe + ', "' + CONFIG.APP_ORIGIN + '");' +
+    'window.top.postMessage(' + safe + ', "' + CONFIG.APP_ORIGIN + '");' +
     '</script>Bank Soal API</body></html>';
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
