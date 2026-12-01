@@ -70,7 +70,7 @@ function storeSessionToken(token: string): void {
 
 function clearSessionToken(): void {
   try {
-    sessionStorage.removeItem(TOKEN_SESSION_KEY);
+    localStorage.removeItem(TOKEN_SESSION_KEY);
   } catch {
     // Abaikan jika sessionStorage tidak tersedia.
   }
