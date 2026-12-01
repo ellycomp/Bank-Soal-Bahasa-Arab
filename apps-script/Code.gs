@@ -55,13 +55,11 @@ function handleRequest_(payloadText) {
 function reply_(value, requestId) {
   var envelope = { requestId: requestId || '', result: value };
   var safe = JSON.stringify(envelope).replace(/</g, '\\u003c');
-  // Kirim balasan ke origin halaman pemanggil. Website memakai GitHub Pages,
-  // sedangkan APK Capacitor Android berjalan pada origin https://localhost.
-  // Mengunci balasan ke APP_ORIGIN saja membuat APK terus menunggu sampai timeout.
+  // Balasan dikirim ke halaman pemanggil melalui iframe tersembunyi.
+  // Target "*" diperlukan karena origin website (GitHub Pages) dan APK
+  // Capacitor (https://localhost) berbeda. Klien mencocokkan requestId acak.
   var html = '<!doctype html><html><body><script>' +
-    'var origin = "' + CONFIG.APP_ORIGIN + '";' +
-    'try { if (document.referrer) origin = new URL(document.referrer).origin; } catch (e) {}' +
-    'window.top.postMessage(' + safe + ', origin);' +
+    'window.top.postMessage(' + safe + ', "*");' +
     '</script>Bank Soal API</body></html>';
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
