@@ -113,6 +113,7 @@ export default function App() {
   const [googleUser, setGoogleUser] = useState<User | null>(null);
   const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
   const [cloudDatabaseReady, setCloudDatabaseReady] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState('Belum terhubung ke database bersama.');
   const cloudLoadRequest = useRef(0);
   const cloudSaveTimer = useRef<number | null>(null);
   const cloudRevision = useRef(0);
@@ -158,11 +159,15 @@ export default function App() {
       setCloudDatabaseReady(false);
       setCloudRole(null);
       cloudRevision.current = 0;
+      setCloudStatus(googleUser
+        ? 'Akun Google sudah masuk, tetapi token akses belum tersedia. Buka Google Drive & Sheets lalu tekan Sign in with Google kembali.'
+        : 'Belum masuk ke akun Google. Buka Panel Admin → Google Drive & Sheets.');
       return;
     }
 
     const requestId = ++cloudLoadRequest.current;
     setCloudDatabaseReady(false);
+    setCloudStatus('Sedang menghubungkan ke database bersama…');
     showGlobalNotice('success', 'Menghubungkan ke database bersama...');
 
     void (async () => {
@@ -187,6 +192,7 @@ export default function App() {
         ignoreNextCloudSave.current = true;
         setExamData(result.data as ExamData);
         setCloudDatabaseReady(true);
+        setCloudStatus(`TERHUBUNG sebagai ${result.identity?.role === 'admin' ? 'Administrator' : 'Guru'} · ${result.data.questions.length} soal · Revisi ${result.revision || 0}`);
         showGlobalNotice(
           'success',
           `Database bersama terhubung. ${(result.data as ExamData).questions.length} soal dimuat sebagai ${result.identity?.role === 'admin' ? 'Administrator' : 'Guru'}.`
@@ -194,7 +200,9 @@ export default function App() {
       } catch (error) {
         if (requestId !== cloudLoadRequest.current) return;
         setCloudDatabaseReady(false);
-        showGlobalNotice('error', error instanceof Error ? error.message : 'Gagal menghubungkan database bersama.');
+        const message = error instanceof Error ? error.message : 'Gagal menghubungkan database bersama.';
+        setCloudStatus(`GAGAL TERHUBUNG: ${message}`);
+        showGlobalNotice('error', message);
       }
     })();
 
@@ -222,13 +230,17 @@ export default function App() {
         if (saved.conflict) {
           cloudRevision.current = saved.revision || cloudRevision.current;
           setCloudDatabaseReady(false);
+          setCloudStatus('PENYIMPANAN DIHENTIKAN: ada perubahan dari perangkat lain. Muat ulang halaman sebelum mengedit kembali.');
           showGlobalNotice('error', 'Ada perubahan dari perangkat lain. Demi keamanan, penyimpanan dihentikan. Muat ulang halaman dan periksa perubahan terbaru sebelum mengedit kembali.');
           return;
         }
         cloudRevision.current = saved.revision || cloudRevision.current;
+        setCloudStatus(`TERHUBUNG · Perubahan tersimpan · Revisi ${cloudRevision.current}`);
         showGlobalNotice('success', 'Perubahan berhasil disimpan ke database bersama.');
       } catch (error) {
-        showGlobalNotice('error', error instanceof Error ? error.message : 'Gagal menyimpan ke database bersama.');
+        const message = error instanceof Error ? error.message : 'Gagal menyimpan ke database bersama.';
+        setCloudStatus(`GAGAL MENYIMPAN: ${message}`);
+        showGlobalNotice('error', message);
       } finally {
         cloudSaveInProgress.current = false;
       }
@@ -251,6 +263,7 @@ export default function App() {
           cloudRevision.current = latestRevision;
           ignoreNextCloudSave.current = true;
           setExamData(latest.data as ExamData);
+          setCloudStatus(`TERHUBUNG · Data diperbarui dari perangkat lain · Revisi ${latestRevision}`);
           showGlobalNotice('success', 'Bank soal diperbarui dari perangkat lain.');
         }
       } catch {
@@ -457,6 +470,11 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 px-4 sm:px-6 pt-6">
+        <div className={`no-print max-w-[1160px] mx-auto mb-4 px-4 py-3 rounded-lg border text-sm font-medium ${cloudDatabaseReady ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]' : cloudStatus.startsWith('GAGAL') || cloudStatus.startsWith('PENYIMPANAN') ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]' : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'}`}>
+          <div>STATUS DATABASE BERSAMA: {cloudStatus}</div>
+          <div className="mt-1 text-xs font-normal">Akun Google: {googleUser?.email || 'Belum masuk'}{cloudRole ? ` · Hak akses: ${cloudRole === 'admin' ? 'Administrator' : 'Guru'}` : ''}</div>
+        </div>
+
         {globalNotice && (
           <div className="no-print max-w-[1160px] mx-auto mb-4">
             <div
