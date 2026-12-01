@@ -285,6 +285,26 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       const editor = key ? optionEditorRefs.current[key] : null;
       if (editor && editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
         optionSelections.current[key!] = range.cloneRange();
+        return;
+      }
+
+      // Simpan posisi kursor juga pada kolom kunci jawaban, alternatif,
+      // dan pedoman essay. Ini penting pada tablet ketika tombol harakat
+      // disentuh karena fokus visual dapat berpindah dari contentEditable.
+      const editorFields = [
+        { kind: 'answerKey', element: answerKeyEditorRef.current },
+        { kind: 'alternatives', element: alternativesEditorRef.current },
+        { kind: 'explanation', element: explanationEditorRef.current },
+      ] as const;
+      for (const field of editorFields) {
+        if (focusedField.kind === field.kind && field.element &&
+            field.element.contains(range.startContainer) && field.element.contains(range.endContainer)) {
+          const savedRange = range.cloneRange();
+          if (field.kind === 'answerKey') answerSelection.current = savedRange;
+          else if (field.kind === 'alternatives') alternativesSelection.current = savedRange;
+          else explanationSelection.current = savedRange;
+          return;
+        }
       }
     };
     document.addEventListener('selectionchange', rememberEditorRange);
@@ -743,6 +763,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   key={sym.name}
                   type="button"
                   title={sym.name}
+                  onPointerDown={(e) => e.preventDefault()}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insertArabicSymbol(sym.char)}
                   className="min-w-[34px] h-9 px-2 rounded bg-white border border-[#D5E0DA] hover:border-[#0E6B47] hover:bg-[#ECFDF5] font-arabic-inline text-[17pt] leading-none text-[#14211C] transition-colors cursor-pointer"
