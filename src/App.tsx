@@ -214,6 +214,7 @@ export default function App() {
     if (cloudSaveTimer.current !== null) window.clearTimeout(cloudSaveTimer.current);
 
     cloudSaveTimer.current = window.setTimeout(async () => {
+      cloudSaveTimer.current = null;
       if (cloudSaveInProgress.current) return;
       cloudSaveInProgress.current = true;
       try {
