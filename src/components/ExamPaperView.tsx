@@ -360,7 +360,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                   return (
                     <div key={q.id} className="exam-question-item exam-question-multiple-choice relative">
                       {renderQuestionContext(q)}
-                      <div className={`flex items-baseline gap-2.5 font-arabic-exam ${q.illustrationUrl ? "pr-[31mm]" : ""}`}
+                      <div className={`flex items-baseline gap-2.5 font-arabic-exam ${q.illustrationUrl ? "pr-[31mm]" : ""}`}>
                         <span className="font-normal shrink-0 min-w-[28px] text-right">
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
