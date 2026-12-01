@@ -62,7 +62,7 @@ const normalizePromptHtml = (html: string): string => {
 
 const renderQuestionContext = (question: Question): React.ReactNode => {
   const lines = (question.statements || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  if (!lines.length) return null;
+  if (!lines.length && !question.illustrationUrl) return null;
   const arabicLetters = ['أ','ب','ج','د','هـ','و','ز','ح','ط','ي'];
   const numbering = question.statementNumbering || 'none';
   return <div className="pr-9 mb-2 space-y-1.5">
@@ -360,7 +360,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                   return (
                     <div key={q.id} className="exam-question-item exam-question-multiple-choice relative">
                       {renderQuestionContext(q)}
-                      <div className="flex items-baseline gap-2.5 font-arabic-exam">
+                      <div className={`flex items-baseline gap-2.5 font-arabic-exam ${q.illustrationUrl ? "pr-[31mm]" : ""}`}
                         <span className="font-normal shrink-0 min-w-[28px] text-right">
                           {formatArabicQuestionNumber(idx + 1, data.numberingMode)}
                         </span>
@@ -446,7 +446,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
               <div dir="rtl" className="exam-question-list">
                 {isianQuestions.map((q: Question, idx: number) => (
-                  <div key={q.id} className="exam-question-item">
+                  <div key={q.id} className="exam-question-item relative">
                     {renderQuestionContext(q)}
                     <div className="flex items-baseline gap-2.5 font-arabic-exam">
                       <span className="font-normal shrink-0 min-w-[28px] text-right">
