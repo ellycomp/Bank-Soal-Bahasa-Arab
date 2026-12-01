@@ -62,19 +62,20 @@ const normalizePromptHtml = (html: string): string => {
 
 const renderQuestionContext = (question: Question): React.ReactNode => {
   const lines = (question.statements || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  if (!lines.length && !question.illustrationUrl) return null;
+  if (!lines.length) return null;
   const arabicLetters = ['أ','ب','ج','د','هـ','و','ز','ح','ط','ي'];
-  return <div className="pr-9 mb-2 space-y-2">
-    {question.illustrationUrl && <div className="flex justify-center"><img src={question.illustrationUrl} alt="Ilustrasi soal" className="max-w-full max-h-[58mm] object-contain" /></div>}
-    {lines.length > 0 && <div className="space-y-1.5">{lines.map((line, index) => {
-      const arabic = question.statementNumbering === 'arab';
-      const label = arabic ? (arabicLetters[index] || String(index + 1)) : String.fromCharCode(97 + (index % 26));
+  const numbering = question.statementNumbering || 'none';
+  return <div className="pr-9 mb-2 space-y-1.5">
+    {lines.map((line, index) => {
+      const arabic = getPromptDirection(line) === 'rtl';
+      const label = numbering === 'arab' ? (arabicLetters[index] || String(index + 1)) :
+        numbering === 'latin' ? String.fromCharCode(97 + (index % 26)) : '';
       const direction = getPromptDirection(line);
       return <div key={index} className="flex items-start gap-2" dir={direction}>
-        <span className="shrink-0 font-arabic-exam">{arabic ? label + ' .' : label + '.'}</span>
+        {label && <span className="shrink-0 font-arabic-exam">{arabic ? label + ' .' : label + '.'}</span>}
         <div className="flex-1 whitespace-pre-wrap" dir={direction} style={{direction, textAlign:'right', unicodeBidi:'plaintext', fontFamily: direction === 'rtl' ? "'Amiri Quran', serif" : "'Times New Roman', Times, serif", fontSize: direction === 'rtl' ? '18pt' : '11pt', lineHeight:1.7}}>{renderMixedScriptText(line)}</div>
       </div>;
-    })}</div>}
+    })}
   </div>;
 };
 
@@ -357,7 +358,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                       : 'grid-cols-2 gap-x-8 gap-y-[1em]';
 
                   return (
-                    <div key={q.id} className="exam-question-item exam-question-multiple-choice">
+                    <div key={q.id} className="exam-question-item exam-question-multiple-choice relative">
                       {renderQuestionContext(q)}
                       <div className="flex items-baseline gap-2.5 font-arabic-exam">
                         <span className="font-normal shrink-0 min-w-[28px] text-right">
