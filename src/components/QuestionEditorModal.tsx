@@ -1069,7 +1069,27 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   onFocus={() => setFocusedField({ kind: 'answerKey' })}
                   onKeyUp={() => { const s=window.getSelection(); if(s?.rangeCount) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
                   onMouseUp={() => { const s=window.getSelection(); if(s?.rangeCount) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
-                  onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setAnswerKey(getEditorPlainText(el)); const s=window.getSelection(); if(s?.rangeCount) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
+                  onInput={(e) => {
+                    const el = e.currentTarget;
+                    // Jangan mengubah DOM selama keyboard Android masih menyusun huruf/harakat.
+                    if ((e.nativeEvent as InputEvent).isComposing) return;
+                    const value = getEditorPlainText(el);
+                    setAnswerKey(value);
+                    applyAutomaticMixedFonts(el);
+                    const s = window.getSelection();
+                    if (s?.rangeCount && el.contains(s.anchorNode)) answerSelection.current = s.getRangeAt(0).cloneRange();
+                  }}
+                  onCompositionEnd={(e) => {
+                    const el = e.currentTarget;
+                    requestAnimationFrame(() => {
+                      setAnswerKey(getEditorPlainText(el));
+                      applyAutomaticMixedFonts(el);
+                      const s = window.getSelection();
+                      if (s?.rangeCount && el.contains(s.anchorNode)) answerSelection.current = s.getRangeAt(0).cloneRange();
+                    });
+                  }}
+                  onPointerUp={() => { const s=window.getSelection(); if(s?.rangeCount && answerKeyEditorRef.current?.contains(s.anchorNode)) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
+                  onTouchEnd={() => { window.setTimeout(() => { const s=window.getSelection(); if(s?.rangeCount && answerKeyEditorRef.current?.contains(s.anchorNode)) answerSelection.current=s.getRangeAt(0).cloneRange(); }, 80); }}
                   data-placeholder={type === 'isian_singkat' ? 'اُكْتُبِ الإِجَابَةَ الصَّحِيحَةَ...' : 'اُكْتُبْ نَمُوذَجَ الإِجَابَةِ هُنَا...'}
                   className="mixed-script-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
                   style={{textAlign:'right',whiteSpace:'pre-wrap'}}
@@ -1095,7 +1115,25 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     onFocus={() => setFocusedField({ kind: 'alternatives' })}
                     onKeyUp={() => { const s=window.getSelection(); if(s?.rangeCount) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
                     onMouseUp={() => { const s=window.getSelection(); if(s?.rangeCount) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
-                    onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setAlternativesText(getEditorPlainText(el)); const s=window.getSelection(); if(s?.rangeCount) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
+                    onInput={(e) => {
+                      const el = e.currentTarget;
+                      if ((e.nativeEvent as InputEvent).isComposing) return;
+                      setAlternativesText(getEditorPlainText(el));
+                      applyAutomaticMixedFonts(el);
+                      const s = window.getSelection();
+                      if (s?.rangeCount && el.contains(s.anchorNode)) alternativesSelection.current = s.getRangeAt(0).cloneRange();
+                    }}
+                    onCompositionEnd={(e) => {
+                      const el = e.currentTarget;
+                      requestAnimationFrame(() => {
+                        setAlternativesText(getEditorPlainText(el));
+                        applyAutomaticMixedFonts(el);
+                        const s = window.getSelection();
+                        if (s?.rangeCount && el.contains(s.anchorNode)) alternativesSelection.current = s.getRangeAt(0).cloneRange();
+                      });
+                    }}
+                    onPointerUp={() => { const s=window.getSelection(); if(s?.rangeCount && alternativesEditorRef.current?.contains(s.anchorNode)) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
+                    onTouchEnd={() => { window.setTimeout(() => { const s=window.getSelection(); if(s?.rangeCount && alternativesEditorRef.current?.contains(s.anchorNode)) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }, 80); }}
                     data-placeholder="Contoh: بِخَيْرٍ، أَنَا بِخَيْرٍ"
                     className="mixed-script-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
                     style={{textAlign:'right',whiteSpace:'pre-wrap'}}
@@ -1124,7 +1162,25 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               onFocus={() => setFocusedField({ kind: 'explanation' })}
               onKeyUp={() => { const s=window.getSelection(); if(s?.rangeCount) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
               onMouseUp={() => { const s=window.getSelection(); if(s?.rangeCount) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
-              onInput={(e) => { const el=e.currentTarget; applyAutomaticMixedFonts(el); setExplanationLatin(getEditorPlainText(el)); const s=window.getSelection(); if(s?.rangeCount) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                if ((e.nativeEvent as InputEvent).isComposing) return;
+                setExplanationLatin(getEditorPlainText(el));
+                applyAutomaticMixedFonts(el);
+                const s = window.getSelection();
+                if (s?.rangeCount && el.contains(s.anchorNode)) explanationSelection.current = s.getRangeAt(0).cloneRange();
+              }}
+              onCompositionEnd={(e) => {
+                const el = e.currentTarget;
+                requestAnimationFrame(() => {
+                  setExplanationLatin(getEditorPlainText(el));
+                  applyAutomaticMixedFonts(el);
+                  const s = window.getSelection();
+                  if (s?.rangeCount && el.contains(s.anchorNode)) explanationSelection.current = s.getRangeAt(0).cloneRange();
+                });
+              }}
+              onPointerUp={() => { const s=window.getSelection(); if(s?.rangeCount && explanationEditorRef.current?.contains(s.anchorNode)) explanationSelection.current=s.getRangeAt(0).cloneRange(); }}
+              onTouchEnd={() => { window.setTimeout(() => { const s=window.getSelection(); if(s?.rangeCount && explanationEditorRef.current?.contains(s.anchorNode)) explanationSelection.current=s.getRangeAt(0).cloneRange(); }, 80); }}
               data-placeholder="Tuliskan arti soal atau pedoman penilaian untuk guru..."
               className="mixed-script-editor w-full px-3.5 py-2 min-h-[64px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
               style={{textAlign:'right',whiteSpace:'pre-wrap'}}
