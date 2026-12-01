@@ -6,9 +6,12 @@ import {
   setPersistence,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithCredential,
   User,
 } from 'firebase/auth';
 import defaultFirebaseConfig from '../../firebase-applet-config.json';
+import { Capacitor } from '@capacitor/core';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 
 export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
@@ -23,6 +26,7 @@ const firebaseConfig = {
   storageBucket:
     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || defaultFirebaseConfig.storageBucket,
   appId: import.meta.env.VITE_FIREBASE_APP_ID || defaultFirebaseConfig.appId,
+  oAuthClientId: defaultFirebaseConfig.oAuthClientId,
 };
 
 const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
@@ -108,6 +112,45 @@ export const signInWithGoogleWorkspace = async (): Promise<{
   try {
     isSigningIn = true;
     await setPersistence(auth, browserLocalPersistence);
+    if (Capacitor.getPlatform() === 'android') {
+      const webClientId = firebaseConfig.oAuthClientId;
+      if (!webClientId) {
+        throw new Error('ID OAuth Web belum tersedia pada konfigurasi Firebase.');
+      }
+
+      await SocialLogin.initialize({
+        google: { webClientId, mode: 'online' },
+      });
+
+      const nativeResult = await SocialLogin.login({
+        provider: 'google',
+        options: {
+          scopes: [...WORKSPACE_SCOPES],
+          forceRefreshToken: true,
+        },
+      });
+
+      const googleResult = nativeResult.result as {
+        idToken?: string | null;
+        accessToken?: { token?: string } | null;
+      };
+      if (!googleResult.idToken) {
+        throw new Error('Google tidak mengembalikan ID token. Periksa konfigurasi OAuth Android dan SHA-1 aplikasi.');
+      }
+      const accessToken = googleResult.accessToken?.token;
+      if (!accessToken) {
+        throw new Error('Login Google berhasil, tetapi izin Google Drive/Sheets belum menghasilkan access token. Coba masuk kembali.');
+      }
+
+      const firebaseResult = await signInWithCredential(
+        auth,
+        GoogleAuthProvider.credential(googleResult.idToken, accessToken)
+      );
+      cachedAccessToken = accessToken;
+      storeSessionToken(accessToken);
+      return { user: firebaseResult.user, accessToken };
+    }
+
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
@@ -144,5 +187,12 @@ export const getWorkspaceAccessToken = (): string | null => {
 export const signOutGoogleWorkspace = async (): Promise<void> => {
   cachedAccessToken = null;
   clearSessionToken();
+  if (Capacitor.getPlatform() === 'android') {
+    try {
+      await SocialLogin.logout({ provider: 'google' });
+    } catch {
+      // Firebase sign-out tetap dijalankan meskipun sesi native sudah tidak aktif.
+    }
+  }
   await auth.signOut();
 };
