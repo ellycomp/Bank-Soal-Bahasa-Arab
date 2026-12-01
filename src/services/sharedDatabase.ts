@@ -13,6 +13,42 @@ export interface SharedDatabaseResult {
   identity?: { email: string; name: string; role: 'admin' | 'teacher' };
 }
 
+function readWithJsonp(payload: Record<string, unknown>): Promise<SharedDatabaseResult> {
+  return new Promise((resolve, reject) => {
+    const requestId = `bs-read-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const callbackName = `__bankSoalJsonp_${requestId.replace(/[^a-zA-Z0-9_$]/g, '')}`;
+    const script = document.createElement('script');
+    const timeout = window.setTimeout(() => {
+      cleanup();
+      reject(new Error('Server Google Apps Script tidak mengirimkan hasil baca database. Periksa deployment Web App dan izin Anyone.'));
+    }, 30000);
+    const cleanup = () => {
+      window.clearTimeout(timeout);
+      script.remove();
+      try { delete (window as any)[callbackName]; } catch { (window as any)[callbackName] = undefined; }
+    };
+    (window as any)[callbackName] = (message: { requestId?: string; result?: SharedDatabaseResult }) => {
+      cleanup();
+      if (!message?.result || message.requestId !== requestId) {
+        reject(new Error('Balasan database tidak sesuai dengan permintaan aplikasi.'));
+        return;
+      }
+      if (!message.result.ok) reject(new Error(message.result.error || 'Permintaan database gagal.'));
+      else resolve(message.result);
+    };
+    const query = new URLSearchParams({
+      payload: JSON.stringify({ ...payload, requestId }),
+      callback: callbackName,
+    });
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('Gagal memuat balasan Google Apps Script. Periksa URL deployment dan akses Anyone.'));
+    };
+    script.src = `${SHARED_DATABASE_API_URL}?${query.toString()}`;
+    document.head.appendChild(script);
+  });
+}
+
 function submitToAppsScript(payload: Record<string, unknown>): Promise<any> {
   return new Promise((resolve, reject) => {
     const requestId = `bs-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -63,7 +99,7 @@ function submitToAppsScript(payload: Record<string, unknown>): Promise<any> {
 }
 
 export async function readSharedDatabase(accessToken: string): Promise<SharedDatabaseResult> {
-  return submitToAppsScript({ action: 'read', accessToken });
+  return readWithJsonp({ action: 'read', accessToken });
 }
 
 export async function saveSharedDatabase(
