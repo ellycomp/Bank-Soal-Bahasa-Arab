@@ -554,29 +554,51 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const handleIllustrationUpload = (file?: File) => {
     if (!file) return;
     setIllustrationError('');
-    if (!file.type.startsWith('image/')) { setIllustrationError('Pilih berkas gambar.'); return; }
+    if (!file.type.startsWith('image/')) {
+      setIllustrationError('Pilih berkas gambar.');
+      return;
+    }
+
     const reader = new FileReader();
     reader.onerror = () => setIllustrationError('Gambar gagal dibaca.');
     reader.onload = () => {
       const source = new Image();
       source.onerror = () => setIllustrationError('Gambar tidak dapat dibuka.');
       source.onload = () => {
+        // Semua ilustrasi disimpan dalam kanvas JPEG berukuran tetap 276 x 184 px.
+        // Gambar dipertahankan proporsinya dan ruang kosong diisi putih.
         const canvas = document.createElement('canvas');
-        let width = source.width, height = source.height;
-        const maxSide = 1200;
-        if (Math.max(width, height) > maxSide) { const scale = maxSide / Math.max(width, height); width = Math.round(width * scale); height = Math.round(height * scale); }
-        canvas.width = width; canvas.height = height;
+        const targetWidth = 276;
+        const targetHeight = 184;
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
         const context = canvas.getContext('2d');
-        if (!context) { setIllustrationError('Browser tidak mendukung pemrosesan gambar.'); return; }
-        context.fillStyle = '#fff'; context.fillRect(0, 0, width, height); context.drawImage(source, 0, 0, width, height);
-        let quality = 0.82, dataUrl = canvas.toDataURL('image/jpeg', quality);
-        while (dataUrl.length * 0.75 > 100 * 1024 && quality > 0.25) { quality -= 0.08; dataUrl = canvas.toDataURL('image/jpeg', quality); }
-        while (dataUrl.length * 0.75 > 100 * 1024 && width > 240 && height > 240) {
-          width = Math.round(width * 0.82); height = Math.round(height * 0.82); canvas.width = width; canvas.height = height;
-          context.fillStyle = '#fff'; context.fillRect(0, 0, width, height); context.drawImage(source, 0, 0, width, height);
-          dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+        if (!context) {
+          setIllustrationError('Browser tidak mendukung pemrosesan gambar.');
+          return;
         }
-        if (dataUrl.length * 0.75 > 100 * 1024) { setIllustrationError('Gambar tidak dapat diperkecil hingga 100 kB. Pilih gambar lain.'); return; }
+
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, targetWidth, targetHeight);
+        const scale = Math.min(targetWidth / source.width, targetHeight / source.height);
+        const drawWidth = source.width * scale;
+        const drawHeight = source.height * scale;
+        const offsetX = (targetWidth - drawWidth) / 2;
+        const offsetY = (targetHeight - drawHeight) / 2;
+        context.drawImage(source, offsetX, offsetY, drawWidth, drawHeight);
+
+        const maxBytes = 30 * 1024;
+        let quality = 0.86;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length * 0.75 > maxBytes && quality > 0.12) {
+          quality = Math.max(0.12, quality - 0.06);
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+
+        if (dataUrl.length * 0.75 > maxBytes) {
+          setIllustrationError('Ukuran gambar belum dapat mencapai maksimal 30 KB. Silakan pilih gambar yang lebih sederhana.');
+          return;
+        }
         setIllustrationUrl(dataUrl);
       };
       source.src = String(reader.result);
@@ -766,11 +788,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               </div>
               <p className="text-[11px] text-[#718078] mt-1">Arah tulisan dan font Arab/Latin mengikuti aturan otomatis aplikasi.</p>
             </div>
-            <div><label className="block text-xs font-semibold text-[#2A3D35] mb-1.5">Gambar Ilustrasi Soal (maksimal 100 kB)</label>
+            <div><label className="block text-xs font-semibold text-[#2A3D35] mb-1.5">Gambar Ilustrasi Soal (otomatis 276 × 184 px, maksimal 30 KB)</label>
               <input type="file" accept="image/*" onChange={(e) => handleIllustrationUpload(e.target.files?.[0])} className="block w-full text-xs text-[#53675E]" />
               {illustrationError && <p className="text-xs text-red-700 mt-1">{illustrationError}</p>}
-              {illustrationUrl && <div className="mt-2 flex items-start gap-3"><img src={illustrationUrl} alt="Pratinjau ilustrasi soal" className="max-w-[180px] max-h-[130px] object-contain border rounded bg-white" />
-                <div><p className="text-[11px] text-[#64786F]">Ukuran sekitar {Math.round(illustrationUrl.length * 0.75 / 1024)} kB.</p><button type="button" onClick={() => setIllustrationUrl('')} className="text-xs text-red-700 underline">Hapus gambar</button></div>
+              {illustrationUrl && <div className="mt-2 flex items-start gap-3"><img src={illustrationUrl} alt="Pratinjau ilustrasi soal" className="w-[276px] h-[184px] object-contain border rounded bg-white" />
+                <div><p className="text-[11px] text-[#64786F]">Ukuran 276 × 184 px · sekitar {Math.round(illustrationUrl.length * 0.75 / 1024)} KB.</p><button type="button" onClick={() => setIllustrationUrl('')} className="text-xs text-red-700 underline">Hapus gambar</button></div>
               </div>}
             </div>
           </section>
