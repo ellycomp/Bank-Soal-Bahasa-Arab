@@ -30,7 +30,9 @@ const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 WORKSPACE_SCOPES.forEach((scope) => provider.addScope(scope));
-provider.setCustomParameters({ login_hint: 'arsipadm.qudwah@gmail.com' });
+// Tampilkan pemilih akun agar setiap guru dapat memilih akun Google masing-masing.
+// Jangan mengunci login ke akun pemilik spreadsheet.
+provider.setCustomParameters({ prompt: 'select_account' });
 
 // In-memory access token cache ONLY (never stored in localStorage/sessionStorage)
 let isSigningIn = false;
