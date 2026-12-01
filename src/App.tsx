@@ -5,6 +5,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
+import { Capacitor } from '@capacitor/core';
+import { installLatestAndroidUpdate } from './services/appUpdater';
 import { Printer, RefreshCw } from 'lucide-react';
 import { DEFAULT_EXAM_DATA } from './data/defaultExamData';
 import { ExamData, GradeLevel, MultipleChoiceLayout, PaperSize } from './types/exam';
@@ -121,6 +123,7 @@ export default function App() {
   const ignoreNextCloudSave = useRef(false);
   const [cloudRole, setCloudRole] = useState<'admin' | 'teacher' | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
+  const [isUpdatingApp, setIsUpdatingApp] = useState(false);
   const [sheetLink, setSheetLink] = useState<{ id: string; url: string }>(() => {
     const saved = loadSavedSheetLink();
     if (urlParams.sheetParam) {
@@ -309,6 +312,19 @@ export default function App() {
     }
   };
 
+  const handleAppUpdate = async () => {
+    if (Capacitor.getPlatform() !== 'android') return;
+    setIsUpdatingApp(true);
+    try {
+      const result = await installLatestAndroidUpdate();
+      showGlobalNotice('success', result.message);
+    } catch (error) {
+      showGlobalNotice('error', error instanceof Error ? error.message : 'Pembaruan aplikasi gagal dimulai.');
+    } finally {
+      setIsUpdatingApp(false);
+    }
+  };
+
   const handleGoogleSignOut = async () => {
     await signOutGoogleWorkspace();
     setGoogleUser(null);
@@ -456,16 +472,18 @@ export default function App() {
 
           {/* Zone 3: Primary Actions */}
           <div className="shrink-0 flex items-center gap-2">
-            <a
-              href="https://github.com/ellycomp/Bank-Soal-Bahasa-Arab/releases/latest"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0E6B47] bg-[#ECFDF5] border border-[#A7F3D0] rounded-md hover:bg-[#D1FAE5] whitespace-nowrap"
-              aria-label="Periksa dan unduh pembaruan aplikasi Android"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Pembaruan Versi
-            </a>
+            {Capacitor.getPlatform() === 'android' && (
+              <button
+                type="button"
+                onClick={() => void handleAppUpdate()}
+                disabled={isUpdatingApp}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0E6B47] bg-[#ECFDF5] border border-[#A7F3D0] rounded-md hover:bg-[#D1FAE5] disabled:opacity-60 whitespace-nowrap"
+                aria-label="Perbarui aplikasi langsung dari aplikasi"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isUpdatingApp ? 'animate-spin' : ''}`} />
+                {isUpdatingApp ? 'Memeriksa…' : 'Perbarui Aplikasi'}
+              </button>
+            )}
             <button
               type="button"
               onClick={handlePrintPdf}
