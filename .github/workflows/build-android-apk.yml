@@ -87,6 +87,142 @@ jobs:
           sed -i 's/compileSdkVersion = 35/compileSdkVersion = 36/g' android/variables.gradle
           sed -i 's/targetSdkVersion = 35/targetSdkVersion = 36/g' android/variables.gradle
 
+      - name: Configure native in-app APK updater
+        run: |
+          mkdir -p android/app/src/main/java/com/sitqudwah/banksoalbahasaarab
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/java/com/sitqudwah/banksoalbahasaarab/ApkUpdaterPlugin.java <<'EOF'
+          package com.sitqudwah.banksoalbahasaarab;
+
+          import android.app.DownloadManager;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.net.Uri;
+          import android.os.Environment;
+          import android.provider.Settings;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.File;
+
+          @CapacitorPlugin(name = "ApkUpdater")
+          public class ApkUpdaterPlugin extends Plugin {
+            private BroadcastReceiver receiver;
+
+            @PluginMethod
+            public void installApk(PluginCall call) {
+              String url = call.getString("url");
+              if (url == null || !url.startsWith("https://")) {
+                call.reject("Alamat pembaruan tidak valid.");
+                return;
+              }
+              Context context = getContext();
+              File apk = new File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "bank-soal-update.apk");
+              if (apk.exists() && apk.length() > 0) {
+                if (installDownloadedApk(apk)) {
+                  JSObject result = new JSObject();
+                  result.put("message", "Pemasang Android dibuka. Konfirmasikan pemasangan untuk menyelesaikan pembaruan.");
+                  call.resolve(result);
+                } else {
+                  call.reject("APK sudah diunduh. Izinkan pemasangan aplikasi dari sumber ini di Pengaturan, lalu tekan Perbarui Aplikasi sekali lagi.");
+                }
+                return;
+              }
+
+              DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+              DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+              request.setTitle("Pembaruan Bank Soal Bahasa Arab");
+              request.setDescription("Mengunduh versi aplikasi terbaru…");
+              request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+              request.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, "bank-soal-update.apk");
+              long downloadId = manager.enqueue(request);
+
+              if (receiver != null) {
+                try { context.unregisterReceiver(receiver); } catch (Exception ignored) {}
+              }
+              receiver = new BroadcastReceiver() {
+                @Override public void onReceive(Context ctx, Intent intent) {
+                  if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction()) &&
+                      intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) == downloadId) {
+                    try { context.unregisterReceiver(this); } catch (Exception ignored) {}
+                    if (apk.exists() && apk.length() > 0) {
+                      boolean opened = installDownloadedApk(apk);
+                      if (!opened) android.util.Log.i("ApkUpdater", "APK downloaded. Allow unknown app installs, then tap update again.");
+                    }
+                  }
+                }
+              };
+              context.registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_NOT_EXPORTED);
+              JSObject result = new JSObject();
+              result.put("message", "Pembaruan sedang diunduh. Setelah selesai, Android akan meminta konfirmasi pemasangan.");
+              call.resolve(result);
+            }
+
+            private boolean installDownloadedApk(File apk) {
+              Context context = getContext();
+              if (android.os.Build.VERSION.SDK_INT >= 26 && !context.getPackageManager().canRequestPackageInstalls()) {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                  Uri.parse("package:" + context.getPackageName()));
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(settings);
+                return false;
+              }
+              Uri uri = FileProvider.getUriForFile(context,
+                context.getPackageName() + ".fileprovider", apk);
+              Intent install = new Intent(Intent.ACTION_VIEW);
+              install.setDataAndType(uri, "application/vnd.android.package-archive");
+              install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+              context.startActivity(install);
+              return true;
+            }
+          }
+          EOF
+
+          cat > android/app/src/main/res/xml/apk_file_paths.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <external-files-path name="downloaded_apks" path="Download/" />
+          </paths>
+          EOF
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace('<manifest ', '<manifest ')
+          if 'android.permission.REQUEST_INSTALL_PACKAGES' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
+          provider = '''
+                  <provider
+                      android:name="androidx.core.content.FileProvider"
+                      android:authorities="${applicationId}.fileprovider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                      <meta-data
+                          android:name="android.support.FILE_PROVIDER_PATHS"
+                          android:resource="@xml/apk_file_paths" />
+                  </provider>
+          '''
+          if 'androidx.core.content.FileProvider' not in s:
+              s = s.replace('</application>', provider + '\n    </application>')
+          p.write_text(s)
+          PY
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/java/com/sitqudwah/banksoalbahasaarab/MainActivity.java")
+          s = p.read_text()
+          if 'registerPlugin(ApkUpdaterPlugin.class)' not in s:
+              s = s.replace('public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {',
+                'public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {\n  @Override public void onCreate(android.os.Bundle savedInstanceState) {\n    registerPlugin(ApkUpdaterPlugin.class);\n    super.onCreate(savedInstanceState);\n  }')
+          p.write_text(s)
+          PY
+
       - name: Sync Capacitor
         run: npx cap sync android
 
