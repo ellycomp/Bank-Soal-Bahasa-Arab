@@ -34,7 +34,7 @@ function handleRequest_(payloadText) {
     requestId = request.requestId || '';
     var identity = verifyGoogleToken_(request.accessToken);
     var role = getRole_(identity.email);
-    if (!role) return reply_({ ok: false, error: 'Akun tidak terdaftar dalam Bank Soal Bahasa Arab.' });
+    if (!role) return reply_({ ok: false, error: 'Akun tidak terdaftar dalam Bank Soal Bahasa Arab.' }, requestId);
 
     var result;
     if (request.action === 'read') {
