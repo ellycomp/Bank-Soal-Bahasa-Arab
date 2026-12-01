@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
 import { Capacitor } from '@capacitor/core';
 import { installLatestAndroidUpdate } from './services/appUpdater';
-import { Printer, RefreshCw } from 'lucide-react';
+import { Printer, RefreshCw, Menu, X, LogIn, LogOut } from 'lucide-react';
 import { DEFAULT_EXAM_DATA } from './data/defaultExamData';
 import { ExamData, GradeLevel, MultipleChoiceLayout, PaperSize } from './types/exam';
 import { ExamPaperView } from './components/ExamPaperView';
@@ -124,6 +124,7 @@ export default function App() {
   const [cloudRole, setCloudRole] = useState<'admin' | 'teacher' | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const [isUpdatingApp, setIsUpdatingApp] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sheetLink, setSheetLink] = useState<{ id: string; url: string }>(() => {
     const saved = loadSavedSheetLink();
     if (urlParams.sheetParam) {
@@ -430,70 +431,39 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6F5] text-[#14211C]">
-      {/* Strict 3-Zone Top Bar Contract (Hidden on Print) */}
-      <header className="no-print sticky top-0 z-30 bg-white border-b border-[#DCE4E0]">
-        <div className="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('naskah')}
-            className="text-base font-bold tracking-tight text-[#14211C] hover:text-[#0E6B47] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
+      {/* Header responsif: navigasi dan login selalu mudah dijangkau di HP */}
+      <header className="no-print sticky top-0 z-40 bg-white border-b border-[#DCE4E0] shadow-sm">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 min-h-16 flex items-center justify-between gap-2">
+          <button type="button" onClick={() => { setActiveTab('naskah'); setMobileMenuOpen(false); }} className="text-sm sm:text-base font-bold tracking-tight text-[#14211C] whitespace-nowrap shrink-0">
             Bank Soal Bahasa Arab
           </button>
-
-          {/* Zone 2: Concise Single-Line Navigation Links */}
-          <nav
-            aria-label="Navigasi utama"
-            className="flex items-center gap-6 overflow-x-auto text-sm font-medium"
-          >
-            {([
-              { id: 'naskah', label: 'Naskah Soal' },
-              { id: 'kunci', label: 'Kunci Jawaban' },
-              { id: 'admin', label: 'Panel Admin' },
-            ] as const).map((nav) => {
-              const isActive = activeTab === nav.id;
-              return (
-                <button
-                  key={nav.id}
-                  type="button"
-                  onClick={() => setActiveTab(nav.id)}
-                  className={`py-5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'border-[#0E6B47] text-[#0E6B47] font-semibold'
-                      : 'border-transparent text-[#495D54] hover:text-[#14211C]'
-                  }`}
-                >
-                  {nav.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Primary Actions */}
-          <div className="shrink-0 flex items-center gap-2">
-            {Capacitor.getPlatform() === 'android' && (
-              <button
-                type="button"
-                onClick={() => void handleAppUpdate()}
-                disabled={isUpdatingApp}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0E6B47] bg-[#ECFDF5] border border-[#A7F3D0] rounded-md hover:bg-[#D1FAE5] disabled:opacity-60 whitespace-nowrap"
-                aria-label="Perbarui aplikasi langsung dari aplikasi"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isUpdatingApp ? 'animate-spin' : ''}`} />
-                {isUpdatingApp ? 'Memeriksa…' : 'Perbarui Aplikasi'}
+          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-5 text-sm font-medium">
+            {([{ id: 'naskah', label: 'Naskah Soal' }, { id: 'kunci', label: 'Kunci Jawaban' }, { id: 'admin', label: 'Panel Admin' }] as const).map((nav) => (
+              <button key={nav.id} type="button" onClick={() => setActiveTab(nav.id)} className={`py-5 border-b-2 whitespace-nowrap ${activeTab === nav.id ? 'border-[#0E6B47] text-[#0E6B47] font-semibold' : 'border-transparent text-[#495D54] hover:text-[#14211C]'}`}>
+                {nav.label}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={handlePrintPdf}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0E6B47] rounded-md hover:bg-[#0A5437] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Unduh PDF
-            </button>
+            ))}
+          </nav>
+          <div className="hidden md:flex items-center gap-2">
+            {Capacitor.getPlatform() === 'android' && <button type="button" onClick={() => void handleAppUpdate()} disabled={isUpdatingApp} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0E6B47] bg-[#ECFDF5] border border-[#A7F3D0] rounded-md disabled:opacity-60 whitespace-nowrap"><RefreshCw className={`w-3.5 h-3.5 ${isUpdatingApp ? 'animate-spin' : ''}`} />{isUpdatingApp ? 'Memeriksa…' : 'Perbarui APK'}</button>}
+            {googleUser ? <button type="button" onClick={() => void handleGoogleSignOut()} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#475569] border border-[#CBD5E1] rounded-md"><LogOut className="w-3.5 h-3.5" />Keluar</button> : <button type="button" onClick={() => void handleGoogleSignIn()} disabled={isGoogleSigningIn} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#0E6B47] rounded-md disabled:opacity-60"><LogIn className="w-3.5 h-3.5" />{isGoogleSigningIn ? 'Masuk…' : 'Login Google'}</button>}
+            <button type="button" onClick={handlePrintPdf} className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-white bg-[#0E6B47] rounded-md"><Printer className="w-3.5 h-3.5" />Unduh PDF</button>
           </div>
+          <button type="button" onClick={() => setMobileMenuOpen(v => !v)} aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'} aria-expanded={mobileMenuOpen} className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#DCE4E0] text-[#0E6B47] bg-white">
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
+        {mobileMenuOpen && <div className="md:hidden border-t border-[#E2E8E5] bg-white px-3 py-3 space-y-2 shadow-lg">
+          <div className="grid grid-cols-1 gap-1">
+            {([{ id: 'naskah', label: 'Naskah Soal' }, { id: 'kunci', label: 'Kunci Jawaban' }, { id: 'admin', label: 'Panel Admin' }] as const).map(nav => <button key={nav.id} type="button" onClick={() => { setActiveTab(nav.id); setMobileMenuOpen(false); }} className={`w-full text-left px-3 py-3 rounded-lg text-sm font-semibold ${activeTab === nav.id ? 'bg-[#ECFDF5] text-[#0E6B47]' : 'text-[#334155] hover:bg-[#F4F6F5]'}`}>{nav.label}</button>)}
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2E8E5]">
+            {googleUser ? <button type="button" onClick={() => { void handleGoogleSignOut(); setMobileMenuOpen(false); }} className="col-span-2 inline-flex items-center justify-center gap-2 px-3 py-3 text-sm font-semibold text-[#475569] border border-[#CBD5E1] rounded-lg"><LogOut className="w-4 h-4" />Keluar dari {googleUser.email}</button> : <button type="button" onClick={() => { void handleGoogleSignIn(); setMobileMenuOpen(false); }} disabled={isGoogleSigningIn} className="col-span-2 inline-flex items-center justify-center gap-2 px-3 py-3 text-sm font-semibold text-white bg-[#0E6B47] rounded-lg disabled:opacity-60"><LogIn className="w-4 h-4" />{isGoogleSigningIn ? 'Sedang masuk…' : 'Login dengan Google'}</button>}
+            <button type="button" onClick={() => { handlePrintPdf(); setMobileMenuOpen(false); }} className="inline-flex items-center justify-center gap-2 px-3 py-3 text-xs font-semibold text-white bg-[#0E6B47] rounded-lg"><Printer className="w-4 h-4" />Unduh PDF</button>
+            {Capacitor.getPlatform() === 'android' && <button type="button" onClick={() => { void handleAppUpdate(); setMobileMenuOpen(false); }} disabled={isUpdatingApp} className="inline-flex items-center justify-center gap-2 px-2 py-3 text-xs font-semibold text-[#0E6B47] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg disabled:opacity-60"><RefreshCw className={`w-4 h-4 ${isUpdatingApp ? 'animate-spin' : ''}`} />Perbarui APK</button>}
+          </div>
+          <p className="px-2 pt-1 text-[11px] text-[#64748B] break-all">{googleUser ? `Masuk sebagai: ${googleUser.email}` : 'Belum login · Login diperlukan untuk mengakses database bersama.'}</p>
+        </div>}
       </header>
 
       {/* Main Content Area */}
