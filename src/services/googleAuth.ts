@@ -13,6 +13,7 @@ import defaultFirebaseConfig from '../../firebase-applet-config.json';
 export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
   'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/userinfo.email',
 ] as const;
 
 // Supports free static deployments with optional VITE_FIREBASE_* env overrides
