@@ -16,7 +16,6 @@ export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/userinfo.email',
 ] as const;
 
-// Supports free static deployments with optional VITE_FIREBASE_* env overrides
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || defaultFirebaseConfig.apiKey,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || defaultFirebaseConfig.authDomain,
@@ -31,13 +30,53 @@ const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 WORKSPACE_SCOPES.forEach((scope) => provider.addScope(scope));
-// Tampilkan pemilih akun agar setiap guru dapat memilih akun Google masing-masing.
-// Jangan mengunci login ke akun pemilik spreadsheet.
 provider.setCustomParameters({ prompt: 'select_account' });
 
-// In-memory access token cache ONLY (never stored in localStorage/sessionStorage)
+// Token OAuth disimpan hanya selama sesi tab, bukan di localStorage.
+// Token Google umumnya berlaku sekitar 1 jam; gunakan batas aman 50 menit.
+const TOKEN_SESSION_KEY = 'bank_soal_google_workspace_token_v1';
+const TOKEN_MAX_AGE_MS = 50 * 60 * 1000;
+
+function readSessionToken(): string | null {
+  try {
+    const raw = sessionStorage.getItem(TOKEN_SESSION_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { token?: string; savedAt?: number };
+    if (
+      !saved.token ||
+      !saved.savedAt ||
+      Date.now() - saved.savedAt >= TOKEN_MAX_AGE_MS
+    ) {
+      sessionStorage.removeItem(TOKEN_SESSION_KEY);
+      return null;
+    }
+    return saved.token;
+  } catch {
+    return null;
+  }
+}
+
+function storeSessionToken(token: string): void {
+  try {
+    sessionStorage.setItem(
+      TOKEN_SESSION_KEY,
+      JSON.stringify({ token, savedAt: Date.now() })
+    );
+  } catch {
+    // Jika penyimpanan sesi tidak tersedia, login tetap dapat digunakan sampai refresh.
+  }
+}
+
+function clearSessionToken(): void {
+  try {
+    sessionStorage.removeItem(TOKEN_SESSION_KEY);
+  } catch {
+    // Abaikan jika sessionStorage tidak tersedia.
+  }
+}
+
 let isSigningIn = false;
-let cachedAccessToken: string | null = null;
+let cachedAccessToken: string | null = readSessionToken();
 
 export const initGoogleAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
@@ -45,14 +84,17 @@ export const initGoogleAuth = (
 ) => {
   return onAuthStateChanged(auth, (user: User | null) => {
     if (user) {
-      if (cachedAccessToken) {
-        onAuthSuccess?.(user, cachedAccessToken);
+      const token = cachedAccessToken || readSessionToken();
+      if (token) {
+        cachedAccessToken = token;
+        onAuthSuccess?.(user, token);
       } else if (!isSigningIn) {
         cachedAccessToken = null;
         onAuthNeeded?.(user);
       }
     } else {
       cachedAccessToken = null;
+      clearSessionToken();
       onAuthNeeded?.(null);
     }
   });
@@ -64,7 +106,6 @@ export const signInWithGoogleWorkspace = async (): Promise<{
 }> => {
   try {
     isSigningIn = true;
-    // Keep the selected Google account signed in across browser restarts.
     await setPersistence(auth, browserLocalPersistence);
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
@@ -72,6 +113,7 @@ export const signInWithGoogleWorkspace = async (): Promise<{
       throw new Error('Token akses Google Workspace tidak diterima. Silakan coba masuk kembali.');
     }
     cachedAccessToken = credential.accessToken;
+    storeSessionToken(cachedAccessToken);
     return { user: result.user, accessToken: cachedAccessToken };
   } catch (err: unknown) {
     const code =
@@ -94,10 +136,12 @@ export const signInWithGoogleWorkspace = async (): Promise<{
 };
 
 export const getWorkspaceAccessToken = (): string | null => {
+  if (!cachedAccessToken) cachedAccessToken = readSessionToken();
   return cachedAccessToken;
 };
 
 export const signOutGoogleWorkspace = async (): Promise<void> => {
   cachedAccessToken = null;
+  clearSessionToken();
   await auth.signOut();
 };
