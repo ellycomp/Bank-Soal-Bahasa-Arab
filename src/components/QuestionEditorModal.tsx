@@ -693,52 +693,22 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             </div>
           )}
 
-          {/* Row 1: Type & Topic */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#2A3D35] mb-1.5">
-                Jenis Soal & Bobot Skor
-              </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F2F5F3] rounded-lg border border-[#E0E7E3]">
-                {(
-                  [
-                    { id: 'pilihan_ganda', label: `PG (${scores.pilihan_ganda})` },
-                    { id: 'isian_singkat', label: `Isian (${scores.isian_singkat})` },
-                    { id: 'essay', label: `Essay (${scores.essay})` },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleTypeChange(item.id)}
-                    className={`py-2 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                      type === item.id
-                        ? 'bg-white text-[#0E6B47] shadow-xs border border-[#D4E2DA]'
-                        : 'text-[#4C6158] hover:text-[#14211C]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="question-topic"
-                className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
-              >
-                Bab / Topik Materi
-              </label>
-              <input
-                id="question-topic"
-                type="text"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="Contoh: Peralatan Sekolah, Sapaan, Hewan"
-                className="w-full px-3.5 py-2 text-sm bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
-              />
-            </div>
+          {/* Topik materi — jenis soal mengikuti halaman bank yang sedang dibuka */}
+          <div>
+            <label
+              htmlFor="question-topic"
+              className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+            >
+              Bab / Topik Materi
+            </label>
+            <input
+              id="question-topic"
+              type="text"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Contoh: Peralatan Sekolah, Sapaan, Hewan"
+              className="w-full px-3.5 py-2 text-sm bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+            />
           </div>
 
           {/* Quick Arabic Harakat & Symbol Bar */}
