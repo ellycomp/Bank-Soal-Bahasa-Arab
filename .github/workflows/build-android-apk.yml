@@ -81,6 +81,12 @@ jobs:
           }
           EOF
 
+      - name: Align Android SDK for Google sign-in dependencies
+        run: |
+          sed -i 's/com.android.tools.build:gradle:8.7.2/com.android.tools.build:gradle:8.9.1/g' android/build.gradle
+          sed -i 's/compileSdkVersion = 35/compileSdkVersion = 36/g' android/variables.gradle
+          sed -i 's/targetSdkVersion = 35/targetSdkVersion = 36/g' android/variables.gradle
+
       - name: Sync Capacitor
         run: npx cap sync android
 
