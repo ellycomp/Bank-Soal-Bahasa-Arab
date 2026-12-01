@@ -63,7 +63,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onResetDefault,
   onPreviewExam,
 }) => {
-  const [activeSection, setActiveSection] = useState<AdminSection>(initialSection);
+  const [activeSection, setActiveSection] = useState<AdminSection>(initialSection === 'bank_soal' ? 'bank_pg' : initialSection);
   const currentQuestionType: QuestionType = activeSection === 'bank_isian' ? 'isian_singkat' : activeSection === 'bank_essay' ? 'essay' : 'pilihan_ganda';
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'draft'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -422,7 +422,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     {currentQuestionType === 'pilihan_ganda' ? 'Manajemen Soal Pilihan Ganda' : currentQuestionType === 'isian_singkat' ? 'Manajemen Soal Isian' : 'Manajemen Soal Essai'}
                   </h1>
                   <p className="text-xs text-[#54685F] mt-0.5">
-                    {stats.totalBank} total soal tersimpan · {stats.totalActive} aktif di naskah ujian ·{' '}
+                    {data.questions.filter((q) => q.type === currentQuestionType).length} soal tersimpan pada halaman ini · {filteredQuestions.filter((q) => q.includedInExam).length} dipilih pada tampilan ·{' '}
                     Skor total {stats.totalPoints} poin
                   </p>
                 </div>
