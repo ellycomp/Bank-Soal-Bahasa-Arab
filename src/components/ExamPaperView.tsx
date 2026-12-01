@@ -62,7 +62,7 @@ const normalizePromptHtml = (html: string): string => {
 
 const renderQuestionContext = (question: Question, questionNumber: number, numberingMode: ExamData['numberingMode'], promptContent?: React.ReactNode): React.ReactNode => {
   const lines = (question.statements || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const questionLabel = <span className="font-normal shrink-0 min-w-[28px] text-right">{formatArabicQuestionNumber(questionNumber, numberingMode)}</span>;
+  const questionLabel = <span className="font-normal shrink-0 min-w-[28px] text-right" style={question.illustrationUrl ? { fontSize: '18pt', lineHeight: 1.5 } : undefined}>{formatArabicQuestionNumber(questionNumber, numberingMode)}</span>;
   if (!lines.length && !question.illustrationUrl) {
     return promptContent ? (
       <div className="mb-2 flex items-baseline gap-2.5 font-arabic-exam">
