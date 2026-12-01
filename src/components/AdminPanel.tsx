@@ -35,6 +35,7 @@ interface AdminPanelProps {
   initialSection?: AdminSection;
   googleUser: User | null;
   googleAccessToken: string | null;
+  isAdministrator: boolean;
   isGoogleSigningIn: boolean;
   spreadsheetId: string;
   spreadsheetUrl: string;
@@ -51,6 +52,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   initialSection = 'bank_soal',
   googleUser,
   googleAccessToken,
+  isAdministrator,
   isGoogleSigningIn,
   spreadsheetId,
   spreadsheetUrl,
@@ -586,7 +588,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               <Copy className="w-3.5 h-3.5" />
                             </button>
 
-                            {confirmDeleteId === q.id ? (
+                            {isAdministrator && confirmDeleteId === q.id ? (
                               <div className="inline-flex items-center gap-1 ml-1">
                                 <button
                                   type="button"
@@ -603,7 +605,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   Batal
                                 </button>
                               </div>
-                            ) : (
+                            ) : isAdministrator ? (
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(q.id)}
@@ -612,7 +614,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
-                            )}
+                            ) : null}
                           </div>
                         </div>
 
@@ -1429,7 +1431,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onChange={handleImportJson}
                   />
 
-                  {confirmReset ? (
+                  {isAdministrator && confirmReset ? (
                     <div className="inline-flex items-center gap-2 ml-auto">
                       <span className="text-xs text-[#991B1B] font-medium">
                         Kembalikan seluruh data ke contoh awal?
@@ -1453,7 +1455,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         Batal
                       </button>
                     </div>
-                  ) : (
+                  ) : isAdministrator ? (
                     <button
                       type="button"
                       onClick={() => setConfirmReset(true)}
