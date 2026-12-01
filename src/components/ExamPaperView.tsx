@@ -336,7 +336,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
                       ? orderedOptions.length === 3
                         ? 'grid-cols-3 gap-x-5 gap-y-[1.5em]'
                         : 'grid-cols-4 gap-x-4 gap-y-[1.5em]'
-                      : 'grid-cols-2 gap-x-8 gap-y-[1.5em]';
+                      : 'grid-cols-2 gap-x-8 gap-y-[1em]';
 
                   return (
                     <div key={q.id} className="exam-question-item exam-question-multiple-choice">
