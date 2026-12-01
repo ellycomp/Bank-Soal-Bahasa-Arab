@@ -469,10 +469,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <option value="active">Aktif di Naskah</option>
                     <option value="draft">Cadangan Bank Soal</option>
                   </select>
-                  <div className="flex items-center gap-2 ml-auto">
-                    <button type="button" onClick={() => handleSetVisibleIncluded(true)} className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#0E6B47] text-white hover:bg-[#0A5437]">Pilih semua yang terlihat</button>
-                    <button type="button" onClick={() => handleSetVisibleIncluded(false)} className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#CFDAD4] bg-white text-[#33463E]">Kosongkan pilihan</button>
-                  </div>
+                  <label className="ml-auto inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#0E6B47] bg-white border border-[#CFDAD4] rounded-md cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      aria-label="Pilih semua soal yang terlihat"
+                      checked={filteredQuestions.length > 0 && filteredQuestions.every((q) => q.includedInExam)}
+                      disabled={filteredQuestions.length === 0}
+                      onChange={(e) => handleSetVisibleIncluded(e.target.checked)}
+                      className="h-4 w-4 accent-[#0E6B47] cursor-pointer"
+                    />
+                    Pilih Semua
+                  </label>
                 </div>
 
                 {/* Live Search */}
