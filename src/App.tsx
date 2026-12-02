@@ -545,7 +545,7 @@ export default function App() {
             {examData.identity.className}
           </span>
           <span>
-            Kertas {examData.paperSize} · Traditional Arabic 20pt (RTL) · Times New Roman 12pt
+            Kertas {examData.paperSize} · Amiri Quran 18pt (RTL) · Times New Roman 11pt
           </span>
         </div>
       </footer>
