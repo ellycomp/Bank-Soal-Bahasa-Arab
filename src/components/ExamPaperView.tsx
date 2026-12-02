@@ -237,7 +237,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
 
             {/* Multiple-choice layout switch */}
             <div
-              className="flex items-center gap-1 p-0.5 bg-[#EEF2F0] border border-[#DCE4E0] rounded-md"
+              className="mobile-compact-toggle flex items-center gap-1 p-0.5 bg-[#EEF2F0] border border-[#DCE4E0] rounded-md"
               role="group"
               aria-label="Tata letak opsi pilihan ganda"
             >
