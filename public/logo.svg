@@ -1,40 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">Bank Soal Bahasa Arab</title><desc id="desc">Lambang Bank Soal Bahasa Arab dengan masjid, lembar soal, pensil dan kitab.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#087c49"/><stop offset=".55" stop-color="#00613a"/><stop offset="1" stop-color="#003e2a"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff18a"/><stop offset=".45" stop-color="#ffc629"/><stop offset="1" stop-color="#c98700"/></linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#174f89"/><stop offset="1" stop-color="#061d46"/></linearGradient>
- <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e9f0f7"/></linearGradient>
- <pattern id="geo" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 0 48 24 24 48 0 24Z M0 0 48 48 M48 0 0 48" fill="none" stroke="#dfe6eb" stroke-width="2" opacity=".7"/></pattern>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe99a"/><stop offset="1" stop-color="#c58a12"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#07804b"/><stop offset="1" stop-color="#004b2d"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#123f70"/><stop offset="1" stop-color="#001c3d"/></linearGradient>
 </defs>
-<rect x="8" y="8" width="496" height="496" rx="74" fill="url(#green)"/>
-<rect x="22" y="22" width="468" height="468" rx="62" fill="url(#gold)"/>
-<rect x="31" y="31" width="450" height="450" rx="55" fill="url(#paper)"/>
-<rect x="31" y="31" width="450" height="450" rx="55" fill="url(#geo)" opacity=".45"/>
-<path d="M65 315V210Q65 165 112 147Q143 135 171 101Q208 57 256 57Q304 57 341 101Q369 135 400 147Q447 165 447 210V315Z" fill="url(#green)" stroke="url(#gold)" stroke-width="13" filter="url(#shadow)"/>
-<path d="M91 303V213Q91 179 129 169Q169 158 193 119Q218 82 256 82Q294 82 319 119Q343 158 383 169Q421 179 421 213V303Z" fill="#f9fcfb"/>
-<path d="M185 194Q188 146 256 128Q324 146 327 194V235H185Z" fill="#07945b"/>
-<path d="M246 112a17 17 0 1 0 25 17 20 20 0 1 1-25-17" fill="#00613a"/>
-<path d="M355 237V162h-13v-13h13v-10l8-20 8 20v10h13v13h-13v75Z" fill="#00613a"/>
-<path d="M347 188h28v8h-28z M351 211h20v8h-20z" fill="#f9fcfb"/>
-<g transform="rotate(-6 232 259)" filter="url(#shadow)">
- <rect x="123" y="176" width="219" height="173" rx="20" fill="url(#paper)" stroke="#0c416f" stroke-width="7"/>
- <text x="232" y="222" text-anchor="middle" font-size="27" font-weight="700" fill="#102d50" font-family="serif">بنك الأسئلة</text>
- <rect x="151" y="242" width="34" height="30" rx="6" fill="none" stroke="#0c416f" stroke-width="6"/>
- <path d="m157 254 10 10 19-24" fill="none" stroke="#087c49" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M202 252h105 M202 269h80" stroke="#0c416f" stroke-width="7" stroke-linecap="round"/>
- <rect x="151" y="292" width="34" height="30" rx="6" fill="none" stroke="#0c416f" stroke-width="6"/>
- <path d="M202 302h105 M202 319h80" stroke="#0c416f" stroke-width="7" stroke-linecap="round"/>
+<path d="M256 14 300 66 370 82 410 145 462 183 450 258 483 318 438 372 256 402 74 372 29 318 62 258 50 183 102 145 142 82 212 66Z" fill="url(#gold)"/>
+<path d="M256 34 293 82 362 99 394 153 440 188 428 254 457 311 418 352 256 382 94 352 55 311 84 254 72 188 118 153 150 99 219 82Z" fill="#00633e" stroke="#f6d46d" stroke-width="7"/>
+<path d="M256 74 296 119 352 143 388 197 385 260 416 302 382 337 256 360 130 337 96 302 127 260 124 197 160 143 216 119Z" fill="#f8fbf8"/>
+<path d="M172 211Q174 152 256 133Q338 152 340 211Z" fill="url(#green)"/>
+<path d="M246 111a19 19 0 1 0 29-19a16 16 0 1 1-29 19" fill="#00734a"/>
+<path d="M367 142h18v30h-18zM361 171h30v12h-30zM365 183h22v115h-22zM354 210h44v14h-44z" fill="#00633e"/>
+<path d="M372 130 376 106 380 130Z" fill="#00633e"/>
+<g transform="rotate(-7 247 260)">
+ <rect x="117" y="190" width="257" height="170" rx="24" fill="#fff" stroke="#104b7a" stroke-width="12"/>
+ <text x="246" y="235" font-size="27" text-anchor="middle" fill="#102b46" font-weight="bold">بنك الأسئلة</text>
+ <rect x="150" y="257" width="35" height="35" rx="5" fill="none" stroke="#104b7a" stroke-width="7"/>
+ <path d="m155 274 12 12 25-31" fill="none" stroke="#07804b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M206 267h130M206 295h112" stroke="#104b7a" stroke-width="10" stroke-linecap="round"/>
+ <rect x="150" y="315" width="35" height="27" rx="5" fill="none" stroke="#104b7a" stroke-width="7"/>
+ <path d="M206 327h118" stroke="#104b7a" stroke-width="10" stroke-linecap="round"/>
 </g>
-<g transform="rotate(28 330 281)" filter="url(#shadow)">
- <rect x="318" y="214" width="25" height="112" rx="7" fill="url(#blue)" stroke="#fff" stroke-width="3"/>
- <path d="M318 225h25v-15q-12-18-25 0Z" fill="url(#gold)"/>
- <path d="m318 326 12 22 13-22Z" fill="#e7b66b"/><path d="m327 343 3 8 4-8Z" fill="#17344e"/>
-</g>
-<path d="M66 340Q157 301 256 382Q355 301 446 340L446 390Q354 353 256 423Q158 353 66 390Z" fill="url(#gold)" stroke="#fff" stroke-width="5"/>
-<path d="M67 352Q161 323 256 399Q351 323 445 352L445 385Q354 356 256 429Q158 356 67 385Z" fill="url(#blue)"/>
-<text x="256" y="452" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="53" fill="#082b5b" stroke="#fff" stroke-width="1">Bank Soal</text>
-<rect x="72" y="461" width="368" height="42" rx="21" fill="url(#green)" stroke="url(#gold)" stroke-width="5"/>
-<text x="256" y="492" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff">Bahasa Arab</text>
+<path d="m292 339 77-101 23 18-77 101-37 18Z" fill="#073a68" stroke="#f4c33b" stroke-width="8"/>
+<path d="m368 238 17-23q10-12 22-2l8 7q10 10 1 22l-19 23Z" fill="#f4c33b"/>
+<path d="M45 360Q148 333 256 383Q364 333 467 360L256 447Z" fill="url(#blue)" stroke="#e6bd50" stroke-width="8"/>
+<path d="M52 356Q151 337 256 383Q361 337 460 356L256 418Z" fill="#fff"/>
+<path d="M42 367Q150 345 256 402Q362 345 470 367L256 455Z" fill="url(#blue)"/>
+<text x="256" y="478" font-size="58" font-weight="900" text-anchor="middle" fill="#052b53" stroke="#06264a" stroke-width="1">Bank Soal</text>
+<path d="M28 480Q256 458 484 480L465 509Q256 531 47 509Z" fill="url(#green)" stroke="url(#gold)" stroke-width="8"/>
+<text x="256" y="502" font-size="35" font-family="Georgia,serif" font-weight="bold" text-anchor="middle" fill="#fff">Bahasa Arab</text>
 </svg>
