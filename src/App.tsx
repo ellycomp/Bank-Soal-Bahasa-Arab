@@ -435,7 +435,7 @@ export default function App() {
       <header className="no-print sticky top-0 z-40 bg-white border-b border-[#DCE4E0] shadow-sm">
         <div className="max-w-[1360px] mx-auto px-3 sm:px-6 min-h-16 flex items-center justify-between gap-2">
           <button type="button" onClick={() => { setActiveTab('naskah'); setMobileMenuOpen(false); }} className="text-sm sm:text-base font-bold tracking-tight text-[#14211C] whitespace-nowrap shrink-0">
-            Bank Soal Bahasa Arab
+            <span className="flex items-center gap-2"><img src="./logo.svg" alt="Lambang Bank Soal Bahasa Arab" className="w-10 h-10 object-contain" /><span className="leading-tight"><span className="block">Bank Soal</span><span className="block text-[10px] sm:text-xs font-semibold text-[#0E6B47]">Bahasa Arab</span></span></span>
           </button>
           <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-5 text-sm font-medium">
             {([{ id: 'naskah', label: 'Naskah Soal' }, { id: 'kunci', label: 'Kunci Jawaban' }, { id: 'admin', label: 'Panel Admin' }] as const).map((nav) => (
