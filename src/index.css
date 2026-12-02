@@ -353,52 +353,55 @@
 }
 
 
-/* Android/HP: lembar A4/F4 diperkecil agar utuh terlihat, ukuran cetak tetap. */
-@media screen and (max-width: 767px) {
-  .print-only-container { display:block!important; width:100%; overflow:visible!important; padding:8px 0 24px!important; }
-  .exam-paper-sheet { zoom:calc((100vw - 24px) / 793.7); margin:0 auto!important; transform-origin:top center; }
-  .exam-paper-sheet.paper-a4 { width:210mm!important; min-height:297mm!important; }
-  .exam-paper-sheet.paper-f4 { width:215mm!important; min-height:330mm!important; }
-  .exam-paper-sheet .exam-score-table { min-width:0!important; width:100%!important; table-layout:fixed; font-size:8pt; }
-  .exam-paper-sheet .exam-score-table th,.exam-paper-sheet .exam-score-table td { padding-left:2px!important; padding-right:2px!important; overflow-wrap:anywhere; }
-}
-@media print {
-  .print-only-container { display:flex!important; overflow:visible!important; padding:0!important; }
-  .exam-paper-sheet { zoom:1!important; }
-}
-
-
-/* Phone-only layout: keep paper preview and workspace controls inside viewport. */
+/* Pratinjau HP: tampil selebar layar dan memanjang ke bawah.
+   Pengaturan ini hanya berlaku pada layar, bukan saat mencetak PDF. */
 @media screen and (max-width: 767px) {
   .print-only-container {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
     padding: 8px 0 24px !important;
   }
+
   .print-only-container .exam-paper-sheet {
-    zoom: calc((100vw - 48px) / 812.6) !important;
-    width: 215mm !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 7mm 5mm 10mm !important;
+    zoom: 1 !important;
     transform: none !important;
+    overflow: visible !important;
   }
-  .mobile-compact-toggle {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+  /* Pada HP, mode koran kembali menjadi satu kolom yang mudah dibaca. */
+  .exam-paper-sheet .exam-question-flow-newspaper {
+    column-count: 1 !important;
+    column-gap: 0 !important;
+    column-rule: 0 !important;
+  }
+
+  .exam-paper-sheet .exam-score-table {
     width: 100% !important;
     min-width: 0 !important;
-    flex: 1 1 100% !important;
-    gap: 3px !important;
+    table-layout: fixed !important;
+    font-size: 7pt !important;
   }
-  .mobile-compact-toggle button {
-    min-width: 0 !important;
-    width: 100% !important;
-    padding: 7px 3px !important;
-    font-size: 10px !important;
-    line-height: 1.25 !important;
-    white-space: normal !important;
+
+  .exam-paper-sheet .exam-score-table th,
+  .exam-paper-sheet .exam-score-table td {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
     overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  .exam-paper-sheet img {
+    max-width: 100%;
   }
 }
