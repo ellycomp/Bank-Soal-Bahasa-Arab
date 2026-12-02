@@ -274,7 +274,7 @@ jobs:
           s=p.read_text()
           signing='''\nsigningConfigs {\n    stableRelease {\n        storeFile file("bank-soal-release.jks")\n        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n        keyAlias System.getenv("ANDROID_KEY_ALIAS")\n        keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n    }\n}\n'''
           if "stableRelease" not in s:
-              s=s.replace("buildTypes {", signing + "\\nbuildTypes {\\n        debug { signingConfig signingConfigs.stableRelease }", 1)
+              s=s.replace("buildTypes {", signing + "\nbuildTypes {\n        debug { signingConfig signingConfigs.stableRelease }", 1)
               p.write_text(s)
           PY
 
