@@ -315,10 +315,30 @@
   direction: rtl;
   unicode-bidi: plaintext;
   text-align: right;
-  font-family: 'Amiri Quran', 'Amiri', serif;
-  font-size: 18pt;
-  line-height: 1.85;
+  font-family: 'Amiri Quran', 'Amiri', serif !important;
+  font-size: 18pt !important;
+  line-height: 1.8 !important;
   overflow-wrap: anywhere;
+}
+
+/* Restore the original compact line spacing for Arabic answer-entry fields. */
+.mixed-script-editor.answer-input-editor {
+  font-family: 'Amiri Quran', 'Amiri', serif !important;
+  font-size: 18pt !important;
+  line-height: 1.6 !important;
+  direction: rtl !important;
+  unicode-bidi: plaintext !important;
+  text-align: right !important;
+}
+
+/* Explicit Latin runs always retain the original Times New Roman input style. */
+.mixed-script-editor span[data-auto-script="latin"],
+.mixed-script-editor .latin-text,
+.font-latin-body {
+  font-family: 'Times New Roman', Times, serif !important;
+  font-size: 11pt !important;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .mixed-script-editor:empty::before {
   content: attr(data-placeholder);
