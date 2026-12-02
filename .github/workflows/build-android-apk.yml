@@ -226,6 +226,27 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Apply Bank Soal logo to Android launcher icons
+        run: |
+          mkdir -p public/icons
+          for size in 36 48 72 96 144 192 512; do
+            convert -background none public/logo.svg -resize ${size}x${size} public/icons/icon-${size}.png
+          done
+          convert -background none public/logo.svg -resize 180x180 public/icons/icon-180.png
+          for spec in 'mipmap-mdpi:48' 'mipmap-hdpi:72' 'mipmap-xhdpi:96' 'mipmap-xxhdpi:144' 'mipmap-xxxhdpi:192'; do
+            folder=${spec%%:*}; size=${spec##*:}
+            mkdir -p android/app/src/main/res/${folder}
+            convert -background none public/logo.svg -resize ${size}x${size} android/app/src/main/res/${folder}/ic_launcher.png
+            cp android/app/src/main/res/${folder}/ic_launcher.png android/app/src/main/res/${folder}/ic_launcher_round.png
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          s=s.replace('<application', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', 1)
+          p.write_text(s)
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: |
