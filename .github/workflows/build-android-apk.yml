@@ -274,8 +274,7 @@ jobs:
           s=p.read_text()
           signing='''\nsigningConfigs {\n    stableRelease {\n        storeFile file("bank-soal-release.jks")\n        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n        keyAlias System.getenv("ANDROID_KEY_ALIAS")\n        keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n    }\n}\n'''
           if "stableRelease" not in s:
-              s += signing
-              s=s.replace("buildTypes {", "buildTypes {\n        debug { signingConfig signingConfigs.stableRelease }")
+              s=s.replace("buildTypes {", signing + "\\nbuildTypes {\\n        debug { signingConfig signingConfigs.stableRelease }", 1)
               p.write_text(s)
           PY
 
@@ -287,7 +286,7 @@ jobs:
           p=Path("android/app/build.gradle")
           s=p.read_text()
           code=int(os.environ["GITHUB_RUN_NUMBER"])+100
-          s=re.sub(r'versionCode\\s+\\d+', f'versionCode {code}', s, count=1)
+          s=re.sub(r'versionCode\s+\d+', f'versionCode {code}', s, count=1)
           p.write_text(s)
           print(f"Android versionCode: {code}")
           PY
