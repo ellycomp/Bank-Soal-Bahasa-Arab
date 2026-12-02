@@ -215,7 +215,7 @@ export const ExamPaperView: React.FC<ExamPaperViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* Paper size toggle: A4 vs F4 */}
             <div
-              className="flex items-center gap-1 p-0.5 bg-[#EEF2F0] border border-[#DCE4E0] rounded-md"
+              className="mobile-compact-toggle flex items-center gap-1 p-0.5 bg-[#EEF2F0] border border-[#DCE4E0] rounded-md"
               role="group"
               aria-label="Pilih ukuran kertas"
             >
