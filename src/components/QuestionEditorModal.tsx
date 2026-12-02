@@ -1085,7 +1085,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   onPointerUp={() => { const s=window.getSelection(); if(s?.rangeCount && answerKeyEditorRef.current?.contains(s.anchorNode)) answerSelection.current=s.getRangeAt(0).cloneRange(); }}
                   onTouchEnd={() => { window.setTimeout(() => { const s=window.getSelection(); if(s?.rangeCount && answerKeyEditorRef.current?.contains(s.anchorNode)) answerSelection.current=s.getRangeAt(0).cloneRange(); }, 80); }}
                   data-placeholder={type === 'isian_singkat' ? 'اُكْتُبِ الإِجَابَةَ الصَّحِيحَةَ...' : 'اُكْتُبْ نَمُوذَجَ الإِجَابَةِ هُنَا...'}
-                  className="mixed-script-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
+                  className="mixed-script-editor answer-input-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
                   style={{textAlign:'right',whiteSpace:'pre-wrap'}}
                 />
               </div>
@@ -1129,7 +1129,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     onPointerUp={() => { const s=window.getSelection(); if(s?.rangeCount && alternativesEditorRef.current?.contains(s.anchorNode)) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }}
                     onTouchEnd={() => { window.setTimeout(() => { const s=window.getSelection(); if(s?.rangeCount && alternativesEditorRef.current?.contains(s.anchorNode)) alternativesSelection.current=s.getRangeAt(0).cloneRange(); }, 80); }}
                     data-placeholder="Contoh: بِخَيْرٍ، أَنَا بِخَيْرٍ"
-                    className="mixed-script-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
+                    className="mixed-script-editor answer-input-editor w-full px-4 py-2 min-h-[42px] bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47] font-arabic-exam"
                     style={{textAlign:'right',whiteSpace:'pre-wrap'}}
                   />
                 </div>
