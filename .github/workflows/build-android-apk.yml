@@ -202,26 +202,23 @@ jobs:
           EOF
 
           python3 - <<'PY'
+          import xml.etree.ElementTree as ET
           from pathlib import Path
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          A = "{http://schemas.android.com/apk/res/android}"
           p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          s = s.replace('<manifest ', '<manifest ')
-          if 'android.permission.REQUEST_INSTALL_PACKAGES' not in s:
-              s = s.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
-          provider = '''
-                  <provider
-                      android:name="androidx.core.content.FileProvider"
-                      android:authorities="${applicationId}.fileprovider"
-                      android:exported="false"
-                      android:grantUriPermissions="true">
-                      <meta-data
-                          android:name="android.support.FILE_PROVIDER_PATHS"
-                          android:resource="@xml/apk_file_paths" />
-                  </provider>
-          '''
-          if 'androidx.core.content.FileProvider' not in s:
-              s = s.replace('</application>', provider + '\n    </application>')
-          p.write_text(s)
+          tree = ET.parse(p)
+          root = tree.getroot()
+          permission = "android.permission.REQUEST_INSTALL_PACKAGES"
+          if not any(x.get(A + "name") == permission for x in root.findall("uses-permission")):
+              ET.SubElement(root, "uses-permission", {A + "name": permission})
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("Elemen application tidak ditemukan")
+          if not any(x.get(A + "name") == "androidx.core.content.FileProvider" for x in app.findall("provider")):
+              provider = ET.SubElement(app, "provider", {A+"name":"androidx.core.content.FileProvider", A+"authorities":"${applicationId}.fileprovider", A+"exported":"false", A+"grantUriPermissions":"true"})
+              ET.SubElement(provider, "meta-data", {A+"name":"android.support.FILE_PROVIDER_PATHS", A+"resource":"@xml/apk_file_paths"})
+          tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
 
           python3 - <<'PY'
@@ -246,11 +243,17 @@ jobs:
             cp android/app/src/main/res/${folder}/ic_launcher.png android/app/src/main/res/${folder}/ic_launcher_round.png
           done
           python3 - <<'PY'
+          import xml.etree.ElementTree as ET
           from pathlib import Path
-          p=Path('android/app/src/main/AndroidManifest.xml')
-          s=p.read_text()
-          s=s.replace('<application', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', 1)
-          p.write_text(s)
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          A = "{http://schemas.android.com/apk/res/android}"
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(p)
+          app = tree.getroot().find("application")
+          if app is None: raise SystemExit("Elemen application tidak ditemukan")
+          app.set(A+"icon", "@mipmap/ic_launcher")
+          app.set(A+"roundIcon", "@mipmap/ic_launcher_round")
+          tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
 
       - name: Build debug APK
