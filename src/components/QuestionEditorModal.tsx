@@ -709,30 +709,6 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
         {/* Modal Body */}
         <form id="question-editor-form" onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-5 flex-1">
-          {errorMessage && (
-            <div className="px-4 py-3 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
-              {errorMessage}
-            </div>
-          )}
-
-          {/* Topik materi — jenis soal mengikuti halaman bank yang sedang dibuka */}
-          <div>
-            <label
-              htmlFor="question-topic"
-              className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
-            >
-              Bab / Topik Materi
-            </label>
-            <input
-              id="question-topic"
-              type="text"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="Contoh: Peralatan Sekolah, Sapaan, Hewan"
-              className="w-full px-3.5 py-2 text-sm bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
-            />
-          </div>
-
           {/* Quick Arabic Harakat & Symbol Bar */}
           <div className="sticky top-0 z-40 w-full max-w-[760px] mx-auto mt-3 mb-3 bg-[#F7FAF8]/95 backdrop-blur border border-[#0E6B47]/40 border-b-2 rounded-xl p-2.5 shadow-xl">
             <div className="flex items-center justify-between gap-2 mb-2">
@@ -768,6 +744,32 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               ))}
             </div>
           </div>
+
+
+          {errorMessage && (
+            <div className="px-4 py-3 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#991B1B]">
+              {errorMessage}
+            </div>
+          )}
+
+          {/* Topik materi — jenis soal mengikuti halaman bank yang sedang dibuka */}
+          <div>
+            <label
+              htmlFor="question-topic"
+              className="block text-xs font-semibold text-[#2A3D35] mb-1.5"
+            >
+              Bab / Topik Materi
+            </label>
+            <input
+              id="question-topic"
+              type="text"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Contoh: Peralatan Sekolah, Sapaan, Hewan"
+              className="w-full px-3.5 py-2 text-sm bg-white border border-[#CFDAD4] rounded-md focus:outline-none focus:border-[#0E6B47]"
+            />
+          </div>
+
 
           <div className="mb-4 max-w-xs">
             <label className="block text-xs font-semibold text-[#2A3D35] mb-1">Klasifikasi Kelas Soal</label>
