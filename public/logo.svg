@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Bank Soal Bahasa Arab</title><desc id="desc">Buku terbuka, lembar soal, pensil, dan lengkungan masjid berwarna hijau, biru, dan emas.</desc>
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#FFE69A"/><stop offset="1" stop-color="#C58A18"/></linearGradient><linearGradient id="green" x2="0" y2="1"><stop stop-color="#15945D"/><stop offset="1" stop-color="#075B3C"/></linearGradient></defs>
+<path d="M256 18 442 118v172c0 93-74 158-186 196C144 448 70 383 70 290V118Z" fill="#fff" stroke="url(#gold)" stroke-width="18"/><path d="M256 49 412 135v151c0 75-58 132-156 170-98-38-156-95-156-170V135Z" fill="none" stroke="#087448" stroke-width="15"/>
+<path d="M190 207a66 66 0 0 1 132 0v50H190Z" fill="url(#green)"/><path d="M252 128a23 23 0 1 0 28 31 28 28 0 1 1-28-31Z" fill="#087448"/>
+<path d="M345 180h27v92h-27zM338 173h41l-20-35z" fill="#087448"/><rect x="133" y="205" width="215" height="174" rx="18" fill="#fff" stroke="#123F69" stroke-width="12" transform="rotate(-8 240 292)"/>
+<path d="m164 269 18 18 32-40m-50 91 18 18 32-40" fill="none" stroke="#138653" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M232 250h75m-75 50h75m-75 50h62" stroke="#123F69" stroke-width="10" stroke-linecap="round"/>
+<path d="M340 258 376 280 309 388l-39 18 4-43Z" fill="#123F69" stroke="url(#gold)" stroke-width="8"/><path d="m274 363 35 22-39 21Z" fill="#D6A12A"/>
+<path d="M40 405q108-54 216 8 108-62 216-8l-20 55q-98-36-196 17-98-53-196-17Z" fill="#123F69" stroke="url(#gold)" stroke-width="10"/><path d="M256 413v62" stroke="#E9C56C" stroke-width="7"/>
+</svg>
