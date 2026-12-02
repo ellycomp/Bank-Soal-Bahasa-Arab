@@ -40,26 +40,6 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Install ImageMagick for icon generation
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
-
-      - name: Generate web and mobile icon assets
-        run: |
-          mkdir -p public/icons
-          python3 - <<'PY'
-          import base64, re
-          from pathlib import Path
-          svg = Path("public/logo.svg").read_text()
-          match = re.search(r'data:image/png;base64,([A-Za-z0-9+/=]+)', svg)
-          if not match:
-              raise SystemExit("Logo PNG tertanam tidak ditemukan dalam public/logo.svg")
-          Path("/tmp/bank-soal-logo.png").write_bytes(base64.b64decode(match.group(1)))
-          PY
-          for size in 36 48 72 96 144 192 512; do
-            convert /tmp/bank-soal-logo.png -resize ${size}x${size} public/icons/icon-${size}.png
-          done
-          convert /tmp/bank-soal-logo.png -resize 180x180 public/icons/icon-180.png
-
       - name: Build web application
         run: npm run build
 
@@ -245,37 +225,6 @@ jobs:
 
       - name: Sync Capacitor
         run: npx cap sync android
-
-      - name: Apply logo to Android launcher icons
-        run: |
-          python3 - <<'PY'
-          import base64, re
-          from pathlib import Path
-          svg = Path("public/logo.svg").read_text()
-          match = re.search(r'data:image/png;base64,([A-Za-z0-9+/=]+)', svg)
-          if not match:
-              raise SystemExit("Logo PNG tertanam tidak ditemukan dalam public/logo.svg")
-          Path("/tmp/bank-soal-logo.png").write_bytes(base64.b64decode(match.group(1)))
-          PY
-          for spec in 'mipmap-mdpi:48' 'mipmap-hdpi:72' 'mipmap-xhdpi:96' 'mipmap-xxhdpi:144' 'mipmap-xxxhdpi:192'; do
-            folder=${spec%%:*}; size=${spec##*:}
-            mkdir -p android/app/src/main/res/${folder}
-            convert /tmp/bank-soal-logo.png -resize ${size}x${size} android/app/src/main/res/${folder}/ic_launcher.png
-            cp android/app/src/main/res/${folder}/ic_launcher.png android/app/src/main/res/${folder}/ic_launcher_round.png
-          done
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
-          A = "{http://schemas.android.com/apk/res/android}"
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          tree = ET.parse(p)
-          app = tree.getroot().find("application")
-          if app is None: raise SystemExit("Elemen application tidak ditemukan")
-          app.set(A+"icon", "@mipmap/ic_launcher")
-          app.set(A+"roundIcon", "@mipmap/ic_launcher_round")
-          tree.write(p, encoding="utf-8", xml_declaration=True)
-          PY
 
       - name: Configure stable Android signing key
         env:
