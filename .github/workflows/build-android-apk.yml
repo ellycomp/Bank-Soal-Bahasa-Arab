@@ -1,4 +1,5 @@
 name: Build Android APK
+# Stable signing and monotonic versionCode for install-over-existing updates
 
 on:
   workflow_dispatch:
