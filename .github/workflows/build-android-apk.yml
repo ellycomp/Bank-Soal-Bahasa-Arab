@@ -256,6 +256,42 @@ jobs:
           tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
 
+      - name: Configure stable Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Tambahkan GitHub Actions secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, dan ANDROID_KEY_PASSWORD terlebih dahulu. Kunci yang sama wajib dipakai untuk semua pembaruan."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/bank-soal-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          signing='''\nsigningConfigs {\n    stableRelease {\n        storeFile file("bank-soal-release.jks")\n        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n        keyAlias System.getenv("ANDROID_KEY_ALIAS")\n        keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n    }\n}\n'''
+          if "stableRelease" not in s:
+              s += signing
+              s=s.replace("buildTypes {", "buildTypes {\n        debug { signingConfig signingConfigs.stableRelease }")
+              p.write_text(s)
+          PY
+
+      - name: Set increasing Android version code
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          code=int(os.environ["GITHUB_RUN_NUMBER"])+100
+          s=re.sub(r'versionCode\\s+\\d+', f'versionCode {code}', s, count=1)
+          p.write_text(s)
+          print(f"Android versionCode: {code}")
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: |
@@ -271,7 +307,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: bank-soal-bahasa-arab-debug-apk
+          name: bank-soal-bahasa-arab-update-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
