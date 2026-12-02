@@ -1,4 +1,5 @@
 name: Build Android APK
+# Rebuild after correcting Android signing credentials
 # Stable signing and monotonic versionCode for install-over-existing updates
 
 on:
