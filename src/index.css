@@ -331,3 +331,18 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+
+/* Android/HP: lembar A4/F4 diperkecil agar utuh terlihat, ukuran cetak tetap. */
+@media screen and (max-width: 767px) {
+  .print-only-container { display:block!important; width:100%; overflow:visible!important; padding:8px 0 24px!important; }
+  .exam-paper-sheet { zoom:calc((100vw - 24px) / 793.7); margin:0 auto!important; transform-origin:top center; }
+  .exam-paper-sheet.paper-a4 { width:210mm!important; min-height:297mm!important; }
+  .exam-paper-sheet.paper-f4 { width:215mm!important; min-height:330mm!important; }
+  .exam-paper-sheet .exam-score-table { min-width:0!important; width:100%!important; table-layout:fixed; font-size:8pt; }
+  .exam-paper-sheet .exam-score-table th,.exam-paper-sheet .exam-score-table td { padding-left:2px!important; padding-right:2px!important; overflow-wrap:anywhere; }
+}
+@media print {
+  .print-only-container { display:flex!important; overflow:visible!important; padding:0!important; }
+  .exam-paper-sheet { zoom:1!important; }
+}
