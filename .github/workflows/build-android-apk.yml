@@ -37,6 +37,14 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Generate web and mobile icon assets
+        run: |
+          mkdir -p public/icons
+          for size in 36 48 72 96 144 192 512; do
+            convert -background none public/logo.svg -resize ${size}x${size} public/icons/icon-${size}.png
+          done
+          convert -background none public/logo.svg -resize 180x180 public/icons/icon-180.png
+
       - name: Build web application
         run: npm run build
 
@@ -241,14 +249,6 @@ jobs:
           s=s.replace('<application', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', 1)
           p.write_text(s)
           PY
-
-      - name: Generate web and mobile icon assets
-        run: |
-          mkdir -p public/icons
-          for size in 36 48 72 96 144 192 512; do
-            convert -background none public/logo.svg -resize ${size}x${size} public/icons/icon-${size}.png
-          done
-          convert -background none public/logo.svg -resize 180x180 public/icons/icon-180.png
 
       - name: Build debug APK
         working-directory: android
