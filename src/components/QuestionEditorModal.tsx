@@ -734,7 +734,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           </div>
 
           {/* Quick Arabic Harakat & Symbol Bar */}
-          <div className="sticky bottom-0 z-20 w-full max-w-[760px] mx-auto mt-3 mb-2 bg-[#F7FAF8]/95 backdrop-blur border border-[#0E6B47]/40 border-b-2 rounded-xl p-2.5 shadow-xl">
+          <div className="sticky top-0 z-40 w-full max-w-[760px] mx-auto mt-3 mb-3 bg-[#F7FAF8]/95 backdrop-blur border border-[#0E6B47]/40 border-b-2 rounded-xl p-2.5 shadow-xl">
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-xs font-medium text-[#344A40]">
                 Harakat & Simbol Arab — selalu tersedia saat mengetik
