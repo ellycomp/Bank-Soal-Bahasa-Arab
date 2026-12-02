@@ -46,6 +46,19 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Apply Bank Soal emblem to Android launcher
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin imagemagick
+          mkdir -p /tmp/bank-soal-icons
+          rsvg-convert -w 512 -h 512 public/logo.svg -o /tmp/bank-soal-icons/icon.png
+          for spec in 'mipmap-mdpi:48' 'mipmap-hdpi:72' 'mipmap-xhdpi:96' 'mipmap-xxhdpi:144' 'mipmap-xxxhdpi:192'; do
+            folder=${spec%%:*}; size=${spec##*:}
+            mkdir -p android/app/src/main/res/${folder}
+            convert /tmp/bank-soal-icons/icon.png -resize ${size}x${size} android/app/src/main/res/${folder}/ic_launcher.png
+            cp android/app/src/main/res/${folder}/ic_launcher.png android/app/src/main/res/${folder}/ic_launcher_round.png
+          done
+
       - name: Configure native Google login activity
         run: |
           mkdir -p android/app/src/main/java/com/sitqudwah/banksoalbahasaarab
